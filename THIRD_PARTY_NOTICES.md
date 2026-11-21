@@ -24,7 +24,7 @@ If you are a rights holder and want it removed, please [open an issue](https://g
 
 ## Sounds
 
-Files: [`assets/sounds/`](assets/sounds/)
+Files: [`assets/sounds/interval.mp3`](assets/sounds/interval.mp3) and [`assets/sounds/end.mp3`](assets/sounds/end.mp3)
 
 These sounds were taken from an online sound library whose exact source is no longer known. They are not covered by the MIT License and will be replaced by sounds under a known free license.
 
