@@ -49,6 +49,12 @@ class GameDto
                 ->addViolation();
         }
 
+        if ($this->team !== null && $this->round !== null && $this->team->getRefereeGroup() !== $this->round->getRefereeGroup()) {
+            $context->buildViolation('L\'équipe et le bingo doivent être du même groupe.')
+                ->atPath('round')
+                ->addViolation();
+        }
+
         if (!$this->hasCountdown) {
             return;
         }

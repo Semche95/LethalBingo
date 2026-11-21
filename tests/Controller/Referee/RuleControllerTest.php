@@ -188,7 +188,7 @@ class RuleControllerTest extends ControllerTestCase
 
     private function findComputedRule(): Rule
     {
-        $rule = $this->em->getRepository(Rule::class)->findOneBy(['computedMeasure' => ComputedMeasure::ValidatedSquares]);
+        $rule = $this->em->getRepository(Rule::class)->findOneBy(['computedMeasure' => ComputedMeasure::ValidatedSquares, 'refereeGroup' => $this->defaultGroup()]);
         self::assertNotNull($rule);
 
         return $rule;

@@ -52,7 +52,7 @@ Avant de modifier un fichier, lire la ou les règles de `.claude/rules/` qui cou
 
 ```
 src/Controller/ (Referee/ = espace arbitre, Admin/ = espace administrateur), DataFixtures/, Dto/, Entity/, Form/,
-    Repository/, LiveComponent/ (extensions d'hydratation Live), Service/, Twig/Components/ (Live Components), Validator/
+    Repository/, Doctrine/ (filtre de groupe), EventListener/, LiveComponent/ (extensions d'hydratation Live), Service/, Twig/Components/ (Live Components), Validator/
 templates/components/, layouts/ (base, main, referee), referee/, admin/, game/, security/
 assets/controllers/ (component/ = UX), styles/ (importés par app.css), icons/, sounds/
 ```
@@ -77,6 +77,7 @@ assets/controllers/ (component/ = UX), styles/ (importés par app.css), icons/, 
 
 ## Domaine
 
+- Les arbitres sont répartis en groupes (`RefereeGroup`) : un arbitre a un seul groupe, l'administrateur aucun. Équipes, bingos, parties et règles de scoring appartiennent à un groupe ; le filtre Doctrine `RefereeGroupFilter` cache à un arbitre tout ce qui est hors de son groupe (404 par id). Seul l'administrateur gère les groupes (page des comptes, supprimables vides seulement). Toute requête DQL passe par ce filtre : ne jamais le désactiver pour un arbitre.
 - Seuls les arbitres et les administrateurs ont un compte (`User`). Les joueurs n'en ont pas : ce sont des `TeamMember` qui suivent leur partie via son lien unique.
 - Aucun pseudo de compte n'est jamais affiché aux joueurs : rien de ce qui est visible côté joueur ne dépend du `username`.
 - Le temps qui arrive à zéro ne termine jamais la partie : l'arrêt dévoile toutes les cases aux joueurs, seul l'arbitre le décide. À zéro, la partie reste en cours et l'arbitre peut encore remettre du temps.

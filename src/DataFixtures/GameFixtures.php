@@ -36,10 +36,13 @@ class GameFixtures extends Fixture implements DependentFixtureInterface
         $faker = self::getFaker();
         $teams = $manager->getRepository(Team::class)->findAll();
 
+        $groupIndexes = array_flip(RefereeGroupFixtures::NAMES);
         foreach ($teams as $team) {
+            // The games of a team use the bingos of its group.
+            $groupIndex = $groupIndexes[(string) $team->getRefereeGroup()];
             // Create a game for each team in each round of the first season
             for ($round = 1; $round <= GameRoundFixtures::ROUND_COUNT; ++$round) {
-                $gameRound = $this->getReference('game_round_1_' . $round, GameRound::class);
+                $gameRound = $this->getReference(GameRoundFixtures::reference($groupIndex, 1, $round), GameRound::class);
 
                 $game = new Game();
                 // Same format as Game::generateSlug(), but stable across fixture loads.

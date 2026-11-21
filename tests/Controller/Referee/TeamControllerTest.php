@@ -30,6 +30,16 @@ class TeamControllerTest extends ControllerTestCase
         self::assertSelectorNotExists('h1.dashboard-title');
     }
 
+    public function testListIsNotFoundForATeamOfAnotherGroup(): void
+    {
+        $team = $this->createTeam($this->createGroup());
+        $this->em->clear(); // the request must load what it asks for, as in production
+
+        $this->client->request('GET', '/referee/team/' . $team->getId());
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
     public function testAddPageIsNotFoundOutsideTheModal(): void
     {
         $this->client->request('GET', '/referee/team/add');

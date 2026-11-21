@@ -6,9 +6,11 @@ namespace App\Controller\Referee;
 
 use App\Dto\GameDto;
 use App\Entity\Game;
+use App\Entity\RefereeGroup;
 use App\Form\GameFormType;
 use App\Repository\TeamRepository;
 use App\Service\CsrfGuard;
+use App\Service\CurrentRefereeGroup;
 use App\Service\GameService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -29,16 +31,27 @@ class GameController extends AbstractController
         return $this->render('referee/game/index.html.twig');
     }
 
-    #[Route('/add', name: 'app_referee_game_add')]
-    public function add(Request $request, GameService $gameService, TeamRepository $teamRepository): Response
+    // A referee creates in their own group; an administrator in the group of the URL.
+    #[Route('/add/{group}', name: 'app_referee_game_add', requirements: ['group' => '\d+'], defaults: ['group' => null])]
+    public function add(Request $request, GameService $gameService, TeamRepository $teamRepository, CurrentRefereeGroup $currentGroup, ?RefereeGroup $group = null): Response
     {
-        return $this->handleForm($request, $gameService, $teamRepository, new GameDto(), null);
+        if (!$currentGroup->isAdmin()) {
+            if ($group !== null && $group->getId() !== $currentGroup->get()?->getId()) {
+                throw $this->createNotFoundException();
+            }
+            $group = $currentGroup->get();
+        }
+        if ($group === null) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->handleForm($request, $gameService, $teamRepository, new GameDto(), null, $group);
     }
 
     #[Route('/edit/{id}', name: 'app_referee_game_edit', requirements: ['id' => '\d+'])]
     public function edit(Request $request, GameService $gameService, TeamRepository $teamRepository, Game $game): Response
     {
-        return $this->handleForm($request, $gameService, $teamRepository, $gameService->entityToDto($game), $game);
+        return $this->handleForm($request, $gameService, $teamRepository, $gameService->entityToDto($game), $game, $game->getRefereeGroup());
     }
 
     // Stable entry to the game page by id: it follows the link when it is regenerated.
@@ -49,10 +62,10 @@ class GameController extends AbstractController
     }
 
     // Shared by add ($game null) and edit: a started game can no longer be changed.
-    private function handleForm(Request $request, GameService $gameService, TeamRepository $teamRepository, GameDto $gameDto, ?Game $game): Response
+    private function handleForm(Request $request, GameService $gameService, TeamRepository $teamRepository, GameDto $gameDto, ?Game $game, ?RefereeGroup $group): Response
     {
         $readOnly = $game?->isReadOnly() ?? false;
-        $form = $this->createForm(GameFormType::class, $gameDto, ['disabled' => $readOnly]);
+        $form = $this->createForm(GameFormType::class, $gameDto, ['disabled' => $readOnly, 'referee_group' => $group]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid() && !$readOnly) {

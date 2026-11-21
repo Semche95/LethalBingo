@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\DataFixtures;
 
+use App\Entity\RefereeGroup;
 use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 use LogicException;
 use SensitiveParameter;
@@ -15,7 +17,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 /**
  * Fixture for loading users data.
  */
-class UserFixtures extends Fixture
+class UserFixtures extends Fixture implements DependentFixtureInterface
 {
     /**
      * @param UserPasswordHasherInterface $passwordHasher Service to hash user passwords
@@ -37,17 +39,25 @@ class UserFixtures extends Fixture
             throw new LogicException('Define FIXTURES_PASSWORD in .env.local before loading the fixtures.');
         }
 
+        // Username => [roles, index of the group of a referee; the administrator has none].
         $users = [
-            'bracken' => ['ROLE_ADMIN'],
-            'yippee' => ['ROLE_REFEREE'],
+            'bracken' => [['ROLE_ADMIN'], null],
+            'yippee' => [['ROLE_REFEREE'], 0],
+            'coilhead' => [['ROLE_REFEREE'], 1],
         ];
-        foreach ($users as $username => $roles) {
+        foreach ($users as $username => [$roles, $groupIndex]) {
             $user = new User();
             $user->setUsername($username)
                 ->setRoles($roles)
+                ->setRefereeGroup($groupIndex === null ? null : $this->getReference(RefereeGroupFixtures::reference($groupIndex), RefereeGroup::class))
                 ->setPassword($this->passwordHasher->hashPassword($user, $this->password));
             $manager->persist($user);
         }
         $manager->flush();
+    }
+
+    public function getDependencies(): array
+    {
+        return [RefereeGroupFixtures::class];
     }
 }

@@ -6,7 +6,10 @@ namespace App\Form;
 
 use App\Dto\GameDto;
 use App\Entity\GameRound;
+use App\Entity\RefereeGroup;
 use App\Entity\Team;
+use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -29,10 +32,15 @@ class GameFormType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        // The game takes the group of its team: only the teams and rounds of that group are offered.
+        $inGroup = static fn (EntityRepository $repository): QueryBuilder => $repository->createQueryBuilder('o')
+            ->where('o.refereeGroup = :group')
+            ->setParameter('group', $options['referee_group']);
         $builder
             ->add('team', EntityType::class, [
                 'class' => Team::class,
                 'label' => 'Équipe',
+                'query_builder' => $inGroup,
                 ...self::SELECT_OPTIONS,
                 'attr' => [
                     ...self::SELECT_OPTIONS['attr'],
@@ -41,6 +49,7 @@ class GameFormType extends AbstractType
             ])
             ->add('round', EntityType::class, [
                 'class' => GameRound::class,
+                'query_builder' => $inGroup,
                 'label' => 'Bingo',
                 ...self::SELECT_OPTIONS,
                 'choice_label' => fn (GameRound $gameRound): string => $gameRound->isComplete() ? (string) $gameRound : $gameRound . ' (incomplet)',
@@ -76,5 +85,7 @@ class GameFormType extends AbstractType
         $resolver->setDefaults([
             'data_class' => GameDto::class,
         ]);
+        $resolver->setRequired('referee_group');
+        $resolver->setAllowedTypes('referee_group', ['null', RefereeGroup::class]);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\GameRound;
+use App\Entity\RefereeGroup;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
@@ -44,33 +45,35 @@ class GameRoundRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find game rounds grouped by season, aggregated as JSON.
+     * Find game rounds grouped by group then season, aggregated as JSON.
      *
-     * @return list<array{season: int, rounds: string}>
+     * @return list<array{group_id: int, season: int, rounds: string}>
      */
     public function findGroupedBySeason(): array
     {
         return $this->createQueryBuilder('r')
-            ->select('r.season AS season')
+            ->select('IDENTITY(r.refereeGroup) AS group_id', 'r.season AS season')
             ->addSelect("JSON_AGG(JSON_BUILD_OBJECT('id', r.id, 'number', r.number) ORDER BY r.number) AS rounds")
-            ->groupBy('r.season')
+            ->groupBy('r.refereeGroup, r.season')
             ->orderBy('r.season', 'DESC')
             ->getQuery()
             ->getScalarResult();
     }
 
-    public function findMaxNumberForSeason(int $season): int
+    public function findMaxNumberForSeason(RefereeGroup $group, int $season): int
     {
-        return (int) $this->bySeason($season)
+        return (int) $this->bySeason($group, $season)
             ->select('COALESCE(MAX(gr.number), 0)')
             ->getQuery()
             ->getSingleScalarResult();
     }
 
-    public function findMaxSeason(): int
+    public function findMaxSeason(RefereeGroup $group): int
     {
         return (int) $this->createQueryBuilder('gr')
             ->select('COALESCE(MAX(gr.season), 0)')
+            ->where('gr.refereeGroup = :group')
+            ->setParameter('group', $group)
             ->getQuery()
             ->getSingleScalarResult();
     }
@@ -78,18 +81,20 @@ class GameRoundRepository extends ServiceEntityRepository
     /**
      * @return list<int>
      */
-    public function findNumbersForSeason(int $season): array
+    public function findNumbersForSeason(RefereeGroup $group, int $season): array
     {
-        return $this->bySeason($season)
+        return $this->bySeason($group, $season)
             ->select('gr.number')
             ->getQuery()
             ->getSingleColumnResult();
     }
 
-    private function bySeason(int $season): QueryBuilder
+    private function bySeason(RefereeGroup $group, int $season): QueryBuilder
     {
         return $this->createQueryBuilder('gr')
-            ->where('gr.season = :season')
+            ->where('gr.refereeGroup = :group')
+            ->andWhere('gr.season = :season')
+            ->setParameter('group', $group)
             ->setParameter('season', $season);
     }
 

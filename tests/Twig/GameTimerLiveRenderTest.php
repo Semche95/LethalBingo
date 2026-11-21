@@ -6,6 +6,7 @@ namespace App\Tests\Twig;
 
 use App\Entity\Game;
 use App\Entity\GameRound;
+use App\Entity\RefereeGroup;
 use App\Entity\Team;
 use App\Repository\GameRepository;
 use App\Service\GameService;
@@ -27,9 +28,12 @@ class GameTimerLiveRenderTest extends KernelTestCase
 
         $suffix = bin2hex(random_bytes(6));
         $slug = 'live-render-' . $suffix;
+        $group = new RefereeGroup()->setName('Test group ' . $suffix);
         $team = new Team();
+        $team->setRefereeGroup($group);
         $team->setName('Test team ' . $suffix);
         $round = new GameRound();
+        $round->setRefereeGroup($group);
         $round->setNumber(1);
         $round->setSeason(2026);
         $game = new Game();
@@ -38,6 +42,7 @@ class GameTimerLiveRenderTest extends KernelTestCase
         $game->setRound($round);
         $game->setStartedAt(new DateTimeImmutable('-10 minutes'));
 
+        $em->persist($group);
         $em->persist($team);
         $em->persist($round);
         $em->persist($game);
@@ -81,13 +86,16 @@ class GameTimerLiveRenderTest extends KernelTestCase
             if ($cleanupGame instanceof Game) {
                 $roundToRemove = $cleanupGame->getRound();
                 $teamToRemove = $cleanupGame->getTeam();
+                $groupToRemove = $teamToRemove->getRefereeGroup();
 
                 $cleanupEm->remove($cleanupGame);
                 $cleanupEm->flush();
 
                 $cleanupEm->remove($roundToRemove);
                 $cleanupEm->remove($teamToRemove);
+                $cleanupEm->flush();
 
+                $cleanupEm->remove($groupToRemove);
                 $cleanupEm->flush();
             }
         }

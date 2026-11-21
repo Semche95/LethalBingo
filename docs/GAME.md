@@ -20,6 +20,10 @@ La page est la même pour tout le monde : les joueurs la suivent, l'arbitre la p
 - **Arbitre** (`ROLE_REFEREE`), en plus : panneau Notes, carte des actions de la partie (date, retour au tableau de bord, Démarrer / Arrêter / Réinitialiser, temps forts une fois la partie terminée), boutons de chaque case, carte Étapes, panneau Historique, commandes du timer.
 - **Administrateur** (`ROLE_ADMIN`) : comme l'arbitre, plus les boutons de debug du timer si `DEBUG_TIMER=true` (`docs/TIMER.md`, section 3).
 
+### Groupes d'arbitres
+
+Un arbitre appartient à un groupe et ne voit que les équipes, bingos, parties et règles de son groupe (filtre Doctrine `RefereeGroupFilter`, `docs/SECURITY.md`) ; une partie appartient au groupe de son équipe, qui est aussi celui de son bingo. Sur la page d'une partie, un arbitre n'ouvre donc pas la partie d'un autre groupe. L'administrateur voit tous les groupes.
+
 ### Garanties côté serveur
 
 L'endpoint des Live Components est public : masquer un bouton ne suffit jamais. Chaque mutation est protégée par le rôle côté serveur :

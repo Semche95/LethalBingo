@@ -57,6 +57,17 @@
                         Ce bingo est incomplet. Complétez les cases manquantes avant de pouvoir l'utiliser dans une partie.
                     </twig:Alert>
                 {% endif %}
+                {% if form.refereeGroup is defined %}
+                    <div class="mb-3">
+                        {{ form_label(form.refereeGroup) }}
+                        {{ form_widget(form.refereeGroup, {attr: {
+                            'data-referee--bingo-form-target': 'group',
+                            'data-action': 'referee--bingo-form#filterRules',
+                        }}) }}
+                        {{ form_help(form.refereeGroup) }}
+                        {{ form_errors(form.refereeGroup) }}
+                    </div>
+                {% endif %}
                 <div class="d-flex gap-3 mb-3">
                     <div>
                         {{ form_label(form.round) }}

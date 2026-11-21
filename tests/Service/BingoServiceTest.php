@@ -10,6 +10,7 @@ use App\Entity\BingoSquareCategory;
 use App\Entity\Game;
 use App\Entity\GameRound;
 use App\Entity\GameRuleValue;
+use App\Entity\RefereeGroup;
 use App\Entity\Rule;
 use App\Repository\GameRoundRepository;
 use App\Service\BingoService;
@@ -143,7 +144,7 @@ class BingoServiceTest extends TestCase
         $em->expects($this->once())->method('persist')->with($this->isInstanceOf(GameRound::class));
         $em->expects($this->once())->method('flush');
 
-        $result = $this->createBingoService(em: $em)->createEmptyRound(2, 5);
+        $result = $this->createBingoService(em: $em)->createEmptyRound(new RefereeGroup(), 2, 5);
 
         $this->assertSame(2, $result->getSeason());
         $this->assertSame(5, $result->getNumber());

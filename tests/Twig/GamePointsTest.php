@@ -18,9 +18,7 @@ class GamePointsTest extends ControllerTestCase
     public function testTheRefereeEntersTheFreeValuesOnceTheGameIsStoppedAndSeesThePoints(): void
     {
         $game = $this->createPlayedGame()->setFinishedAt(new DateTimeImmutable());
-        $validatedSquares = $this->em->getRepository(Rule::class)->findOneBy(['computedMeasure' => ComputedMeasure::ValidatedSquares])
-            ?? new Rule()->setComputedMeasure(ComputedMeasure::ValidatedSquares)->setCoefficient(100);
-        $this->em->persist($validatedSquares);
+        $validatedSquares = $this->em->getRepository(Rule::class)->findOneBy(['computedMeasure' => ComputedMeasure::ValidatedSquares, 'refereeGroup' => $this->defaultGroup()]);
         $freeRule = $this->createFreeRule('Days', -50);
         $game->getRound()->addRule($validatedSquares)->addRule($freeRule);
         $this->em->flush();

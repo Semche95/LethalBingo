@@ -28,25 +28,27 @@ class BingoSquareFixtures extends Fixture implements DependentFixtureInterface
         $bingosCount = GameRoundFixtures::SEASON_COUNT * GameRoundFixtures::ROUND_COUNT;
         $squaresCount = GameRound::EXPECTED_SQUARES;
 
-        for ($bingo = 1; $bingo <= $bingosCount; ++$bingo) {
-            $season = (int) ceil($bingo / GameRoundFixtures::ROUND_COUNT);
-            $round = ($bingo - 1) % GameRoundFixtures::ROUND_COUNT + 1;
+        foreach (array_keys(RefereeGroupFixtures::NAMES) as $groupIndex) {
+            for ($bingo = 1; $bingo <= $bingosCount; ++$bingo) {
+                $season = (int) ceil($bingo / GameRoundFixtures::ROUND_COUNT);
+                $round = ($bingo - 1) % GameRoundFixtures::ROUND_COUNT + 1;
 
-            for ($square = 1; $square <= $squaresCount; ++$square) {
-                $row = (int) ceil($square / GameRound::MAX_COLS);
-                $col = ($square - 1) % GameRound::MAX_COLS + 1;
+                for ($square = 1; $square <= $squaresCount; ++$square) {
+                    $row = (int) ceil($square / GameRound::MAX_COLS);
+                    $col = ($square - 1) % GameRound::MAX_COLS + 1;
 
-                $gameRound = $this->getReference(GameRoundFixtures::reference($season, $round), GameRound::class);
-                $category = $this->getReference(BingoSquareCategoryFixtures::reference($faker->numberBetween(0, 4)), BingoSquareCategory::class);
+                    $gameRound = $this->getReference(GameRoundFixtures::reference($groupIndex, $season, $round), GameRound::class);
+                    $category = $this->getReference(BingoSquareCategoryFixtures::reference($faker->numberBetween(0, 4)), BingoSquareCategory::class);
 
-                $bingoSquare = new BingoSquare()
-                    ->setRound($gameRound)
-                    ->setCategory($category)
-                    ->setLabel($faker->text)
-                    ->setRow($row)
-                    ->setCol($col)
-                    ->setVisible(BingoService::isSquareVisible($row, $col));
-                $manager->persist($bingoSquare);
+                    $bingoSquare = new BingoSquare()
+                        ->setRound($gameRound)
+                        ->setCategory($category)
+                        ->setLabel($faker->text)
+                        ->setRow($row)
+                        ->setCol($col)
+                        ->setVisible(BingoService::isSquareVisible($row, $col));
+                    $manager->persist($bingoSquare);
+                }
             }
         }
 

@@ -15,8 +15,10 @@ use Symfony\Component\String\ByteString;
 #[ORM\UniqueConstraint(fields: ['slug'])]
 #[ORM\UniqueConstraint(fields: ['team', 'round'])]
 #[DoctrineAssert\UniqueEntity(fields: ['team', 'round'])]
-class Game
+class Game implements RefereeGroupOwnerInterface
 {
+    use BelongsToRefereeGroupTrait;
+
     public const int DEFAULT_COUNTDOWN_DURATION_SECONDS = 5400;
 
     #[ORM\Id]
@@ -145,6 +147,8 @@ class Game
     public function setTeam(Team $team): static
     {
         $this->team = $team;
+        // A game belongs to the group of its team.
+        $this->refereeGroup = $team->getRefereeGroup();
 
         return $this;
     }

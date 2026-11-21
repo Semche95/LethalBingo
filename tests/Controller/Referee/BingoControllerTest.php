@@ -348,6 +348,19 @@ class BingoControllerTest extends ControllerTestCase
         $this->client->submit($form);
     }
 
+    public function testAdministratorGetsTheRulesTaggedWithTheirGroup(): void
+    {
+        $group = $this->createGroup();
+        $rule = $this->createFreeRule('Tagged measure', group: $group);
+        $this->client->loginUser($this->createUser(['ROLE_ADMIN']));
+
+        $crawler = $this->client->request('GET', '/referee/bingo/add');
+
+        $input = $crawler->filter('input[name="bingo_form[rules][]"][value="' . $rule->getId() . '"]');
+        self::assertSame((string) $group->getId(), $input->attr('data-group-id'));
+        self::assertSame('Tagged measure', trim($input->closest('label')->filter('.form-selectgroup-label')->getNode(0)->firstChild->textContent));
+    }
+
     private function findRound(int $season, int $number): ?GameRound
     {
         $this->em->clear();

@@ -21,8 +21,13 @@ class TeamController extends AbstractController
 {
     // With a team, the list opens its modal on load.
     #[Route('/{id}', name: 'app_referee_team', requirements: ['id' => '\d+'], defaults: ['id' => null])]
-    public function index(?Team $team = null): Response
+    public function index(Request $request, ?Team $team = null): Response
     {
+        // A team out of reach (other group) resolves to null: an id that finds nothing is a 404.
+        if ($team === null && $request->attributes->get('id') !== null) {
+            throw $this->createNotFoundException();
+        }
+
         return $this->render('referee/team/index.html.twig', [
             'team' => $team,
         ]);

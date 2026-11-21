@@ -3,32 +3,48 @@
     (g.season ~ '_' ~ g.round_number ~ '_' ~ g.team_id): g
 }), {}) %}
 
-{% set seasons = this.games|reduce((acc, g) =>
-    g.season in acc ? acc : acc|merge([g.season]),
-[])|sort|reverse %}
-
 <div {{ attributes }}>
     {% component PageHeader with {title: 'Parties', spacing: 3} %}
         {% block actions %}
-            <a href="{{ path('app_referee_game_add') }}" class="btn btn-primary">
-                {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }}&nbsp;Nouvelle partie
-            </a>
+            {% import 'macros.html.twig' as macros %}
+            {# An administrator creates a game in a group, from its section. #}
+            {% if not is_granted('ROLE_ADMIN') %}
+                {{ macros.new_game_button() }}
+            {% endif %}
         {% endblock %}
     {% endcomponent %}
 
-    {% if seasons is empty %}
+    {% if this.games is empty and this.groups is empty %}
         {{ macros.empty_state('Aucune partie créée', false) }}
     {% else %}
         <div {{ stimulus_controller('referee--game-season-accordion') }}>
+            {# An administrator sees the games group by group, a referee a single list. #}
+            {% for section in this.groups|default([null]) %}
+            {% set sectionGames = this.games|filter(g => section is null or g.group_id == section.id) %}
+            {% set seasons = sectionGames|reduce((acc, g) =>
+                g.season in acc ? acc : acc|merge([g.season]),
+            [])|sort|reverse %}
+            {% if section %}
+                <div class="d-flex align-items-center gap-2 mt-4 mb-3">
+                    <h2 class="h3 mb-0">{{ section.name }}</h2>
+                    {{ macros.new_game_button(section.id, 'btn-outline-primary') }}
+                </div>
+                {% if seasons is empty %}
+                    {{ macros.empty_state('Aucune partie créée', false) }}
+                {% endif %}
+            {% endif %}
             {% for season in seasons %}
-                {% set seasonId = 'game-season-' ~ season %}
-                {% set isOpen = (season ~ '') in this.seasonsOpen %}
+                {% set groupId = (sectionGames|first).group_id %}
+                {# Same key as GameList::seasonKey() #}
+                {% set seasonKey = groupId ~ '-' ~ season %}
+                {% set seasonId = 'game-season-' ~ seasonKey %}
+                {% set isOpen = seasonKey in this.seasonsOpen %}
 
-                {% set teams = this.games|filter(g => g.season == season)|reduce((acc, g) =>
+                {% set teams = sectionGames|filter(g => g.season == season)|reduce((acc, g) =>
                     g.team_id in acc|column('id') ? acc : acc|merge([{id: g.team_id, name: g.team_name}]),
                 [])|sort((a, b) => a.name|lower <=> b.name|lower) %}
 
-                {% set roundNumbers = this.games|filter(g => g.season == season)|reduce((acc, g) =>
+                {% set roundNumbers = sectionGames|filter(g => g.season == season)|reduce((acc, g) =>
                     g.round_number in acc ? acc : acc|merge([g.round_number]),
                 [])|sort %}
 
@@ -49,7 +65,7 @@
                     <div
                         id="{{ seasonId }}"
                         class="collapse{{ isOpen ? ' show' : '' }}"
-                        data-season="{{ season }}"
+                        data-season="{{ seasonKey }}"
                         data-referee--game-season-accordion-target="panel"
                     >
                         <div class="table-responsive">
@@ -95,6 +111,7 @@
                         </div>
                     </div>
                 </div>
+            {% endfor %}
             {% endfor %}
         </div>
     {% endif %}

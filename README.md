@@ -99,7 +99,7 @@ The **timer** relies on server time only: each browser recomputes the countdown 
 
 ## Security
 
-- Players need no account; the referee area requires a referee account, and the admin role only adds timer debug shortcuts
+- Players need no account; the referee area requires a referee account, and the admin role also manages the accounts and the referee groups, and adds timer debug shortcuts
 - CSRF protection on login and every mutation, login throttling
 - Automatic logout after a period of inactivity
 - Content Security Policy and HTTP security headers
@@ -166,7 +166,7 @@ See [docs/SECURITY.md](docs/SECURITY.md) for details.
 
    From now on, `just dev` is enough: it also starts the containers.
 
-The fixtures create two accounts, both using the `FIXTURES_PASSWORD` password: `bracken` (admin) and `yippee` (referee).
+The fixtures create three accounts, all using the `FIXTURES_PASSWORD` password: `bracken` (admin, no group), `yippee` (referee, Compagnie Alpha) and `coilhead` (referee, Compagnie Beta).
 
 ## Development
 
@@ -237,15 +237,21 @@ docs/                        # Security guide and timer specification
 
 ```mermaid
 erDiagram
+    RefereeGroup {
+        int id PK
+        string name UK
+    }
     User {
         int id PK
         string username UK
         json roles
         string password
+        int referee_group_id FK
     }
     Team {
         int id PK
-        string name UK
+        string name
+        int referee_group_id FK
     }
     TeamMember {
         int id PK
@@ -257,12 +263,14 @@ erDiagram
         int id PK
         int number
         int season
+        int referee_group_id FK
     }
     Game {
         int id PK
         string slug UK
         int team_id FK
         int round_id FK
+        int referee_group_id FK
         datetime startedAt
         datetime finishedAt
         text notes
@@ -316,10 +324,17 @@ erDiagram
     }
     Rule {
         int id PK
-        string computedMeasure UK
+        string computedMeasure
         string measure
         int coefficient
+        int referee_group_id FK
     }
+
+    RefereeGroup |o--o{ User : "groups"
+    RefereeGroup ||--o{ Team : "owns"
+    RefereeGroup ||--o{ GameRound : "owns"
+    RefereeGroup ||--o{ Game : "owns"
+    RefereeGroup ||--o{ Rule : "owns"
 
     Team ||--o{ TeamMember : "has members"
     Team ||--o{ Game : "plays"
@@ -336,8 +351,10 @@ erDiagram
     GameRound }o--o{ Rule : "applies"
 ```
 
-- `User` holds the referee and admin accounts; it has no relationship with the game data
-- `Rule` holds the scoring rules, shared by all games: `computedMeasure` is set for a rule the application computes, `measure` for a free rule the referee fills in; each round applies the rules the referee chooses in its form (`game_round_rule` join table), and a deleted rule leaves the rounds
+- `RefereeGroup` splits the referees: teams, bingos (`GameRound`), games and rules belong to a group, and a referee only sees those of their own group; a game is in the group of its team and of its bingo
+- `User` holds the referee and admin accounts: a referee belongs to exactly one group, an administrator to none
+- `Team.name` is unique within a group, as is `Rule.computedMeasure`: each group has its own set of computed rules
+- `Rule` holds the scoring rules of a group: `computedMeasure` is set for a rule the application computes, `measure` for a free rule the referee fills in; each round applies the rules of its group the referee chooses in its form (`game_round_rule` join table), and a deleted rule leaves the rounds
 
 ## License
 

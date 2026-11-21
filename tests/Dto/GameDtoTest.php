@@ -7,6 +7,7 @@ namespace App\Tests\Dto;
 use App\Dto\GameDto;
 use App\Entity\BingoSquare;
 use App\Entity\GameRound;
+use App\Entity\RefereeGroup;
 use App\Entity\Team;
 use App\Repository\GameRepository;
 use App\Validator\UniqueTeamRoundValidator;
@@ -28,6 +29,17 @@ class GameDtoTest extends TestCase
                 UniqueTeamRoundValidator::class => new UniqueTeamRoundValidator($this->createStub(GameRepository::class)),
             ]))
             ->getValidator();
+    }
+
+    public function testTeamAndRoundMustBeOfTheSameGroup(): void
+    {
+        $round = $this->createRound(complete: true)->setRefereeGroup(new RefereeGroup());
+        $team = new Team()->setRefereeGroup(new RefereeGroup());
+
+        $violations = $this->validator->validate(new GameDto(team: $team, round: $round));
+
+        $this->assertCount(1, $violations);
+        $this->assertSame('round', $violations->get(0)->getPropertyPath());
     }
 
     public function testValidDtoHasNoViolations(): void

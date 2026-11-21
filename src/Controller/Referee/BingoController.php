@@ -6,10 +6,12 @@ namespace App\Controller\Referee;
 
 use App\Dto\BingoDto;
 use App\Entity\GameRound;
+use App\Entity\RefereeGroup;
 use App\Form\BingoFormType;
 use App\Repository\GameRoundRepository;
 use App\Service\BingoService;
 use App\Service\CsrfGuard;
+use App\Service\CurrentRefereeGroup;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -36,12 +38,13 @@ class BingoController extends AbstractController
     }
 
     #[Route('/add-round/{season}', name: 'app_referee_bingo_add_round', requirements: ['season' => '\d+'], methods: [Request::METHOD_POST])]
-    public function addRound(Request $request, int $season, BingoService $bingo, GameRoundRepository $gameRoundRepository, CsrfGuard $csrfGuard): RedirectResponse
+    public function addRound(Request $request, int $season, BingoService $bingo, GameRoundRepository $gameRoundRepository, CurrentRefereeGroup $currentGroup, CsrfGuard $csrfGuard): RedirectResponse
     {
         $csrfGuard->assertValid('add-round-' . $season, $request->getPayload()->getString('token'));
 
-        $maxRound = $gameRoundRepository->findMaxNumberForSeason($season);
-        $gameRound = $bingo->createEmptyRound($season, $maxRound + 1);
+        $group = $this->actionGroup($request, $currentGroup);
+        $maxRound = $gameRoundRepository->findMaxNumberForSeason($group, $season);
+        $gameRound = $bingo->createEmptyRound($group, $season, $maxRound + 1);
 
         $this->addFlash('success', sprintf('Round %d de la saison %d créé', $gameRound->getNumber(), $season));
 
@@ -49,13 +52,13 @@ class BingoController extends AbstractController
     }
 
     #[Route('/add-season', name: 'app_referee_bingo_add_season', methods: [Request::METHOD_POST])]
-    public function addSeason(Request $request, BingoService $bingo, GameRoundRepository $gameRoundRepository, CsrfGuard $csrfGuard): RedirectResponse
+    public function addSeason(Request $request, BingoService $bingo, GameRoundRepository $gameRoundRepository, CurrentRefereeGroup $currentGroup, CsrfGuard $csrfGuard): RedirectResponse
     {
         $csrfGuard->assertValid('add-season', $request->getPayload()->getString('token'));
 
-        $maxSeason = $gameRoundRepository->findMaxSeason();
-        $newSeason = $maxSeason + 1;
-        $bingo->createEmptyRound($newSeason, 1);
+        $group = $this->actionGroup($request, $currentGroup);
+        $newSeason = $gameRoundRepository->findMaxSeason($group) + 1;
+        $bingo->createEmptyRound($group, $newSeason, 1);
 
         $this->addFlash('success', sprintf('Saison %d créée (round 1)', $newSeason));
 
@@ -63,11 +66,11 @@ class BingoController extends AbstractController
     }
 
     #[Route('/fill-gaps/{season}', name: 'app_referee_bingo_fill_gaps', requirements: ['season' => '\d+'], methods: [Request::METHOD_POST])]
-    public function fillGaps(Request $request, int $season, BingoService $bingo, CsrfGuard $csrfGuard): RedirectResponse
+    public function fillGaps(Request $request, int $season, BingoService $bingo, CurrentRefereeGroup $currentGroup, CsrfGuard $csrfGuard): RedirectResponse
     {
         $csrfGuard->assertValid('fill-gaps-' . $season, $request->getPayload()->getString('token'));
 
-        $bingo->fillSeasonGaps($season);
+        $bingo->fillSeasonGaps($this->actionGroup($request, $currentGroup), $season);
 
         $this->addFlash('success', sprintf('Les rounds manquants de la saison %d ont été ajoutés', $season));
 
@@ -83,11 +86,20 @@ class BingoController extends AbstractController
         return $this->handleForm($request, $bingo, $bingo->entityToFormDto($gameRound), $gameRound);
     }
 
+    // The group of a bingo list action: the referee's own, or the one the administrator picked in the list (query "group").
+    private function actionGroup(Request $request, CurrentRefereeGroup $currentGroup): RefereeGroup
+    {
+        return $currentGroup->forAction($request->query->getInt('group')) ?? throw $this->createNotFoundException();
+    }
+
     // Shared by add ($gameRound null) and edit: a round with a started game can no longer be changed.
     private function handleForm(Request $request, BingoService $bingo, BingoDto $bingoDto, ?GameRound $gameRound): Response
     {
         $locked = $gameRound?->hasStartedGame() ?? false;
-        $form = $this->createForm(BingoFormType::class, $bingoDto, ['disabled' => $locked]);
+        $form = $this->createForm(BingoFormType::class, $bingoDto, [
+            'disabled' => $locked,
+            'group_locked' => !($gameRound?->getGames()->isEmpty() ?? true),
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid() && !$locked) {

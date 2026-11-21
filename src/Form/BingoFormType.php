@@ -21,11 +21,14 @@ class BingoFormType extends AbstractType
 {
     public function __construct(
         private readonly RuleRepository $ruleRepository,
+        private readonly RefereeGroupField $groupField,
     ) {
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $this->groupField->add($builder, $options['group_locked'], 'Impossible de changer le groupe d\'un bingo qui a des parties');
+
         $builder
             ->add('round', IntegerType::class, ['attr' => ['min' => 1, 'pattern' => '[0-9]*']])
             ->add('season', IntegerType::class, ['label' => 'Saison', 'attr' => ['min' => 1, 'pattern' => '[0-9]*']])
@@ -35,7 +38,9 @@ class BingoFormType extends AbstractType
                 'help_attr' => ['class' => 'mb-2'],
                 'class' => Rule::class,
                 'choices' => $this->ruleRepository->findAllOrdered(),
-                'choice_label' => fn (Rule $rule): string => $rule->getLabel(),
+                'choice_label' => static fn (Rule $rule): string => $rule->getLabel(),
+                // The bingo form only shows the rules of the chosen group (referee--bingo-form).
+                'choice_attr' => static fn (Rule $rule): array => ['data-group-id' => $rule->getRefereeGroup()?->getId()],
                 'multiple' => true,
                 'expanded' => true,
                 'required' => false,
@@ -57,7 +62,10 @@ class BingoFormType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => BingoDto::class,
+            // The games of a bingo are in its group: it stays there while it has games.
+            'group_locked' => false,
             'translation_domain' => false,
         ]);
+        $resolver->setAllowedTypes('group_locked', 'bool');
     }
 }

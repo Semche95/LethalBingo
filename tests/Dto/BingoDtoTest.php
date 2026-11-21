@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Dto;
 
 use App\Dto\BingoDto;
+use App\Entity\RefereeGroup;
+use App\Entity\Rule;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -22,11 +24,33 @@ class BingoDtoTest extends TestCase
 
     public function testValidDtoHasNoViolations(): void
     {
-        $dto = new BingoDto(season: 1, round: 1, squares: []);
+        $dto = new BingoDto(season: 1, round: 1, squares: [])->setRefereeGroup(new RefereeGroup());
 
         $violations = $this->validator->validate($dto);
 
         $this->assertCount(0, $violations);
+    }
+
+    public function testAGroupIsRequired(): void
+    {
+        $violations = $this->validator->validate(new BingoDto(season: 1, round: 1));
+
+        $this->assertCount(1, $violations);
+        $this->assertSame('refereeGroup', $violations->get(0)->getPropertyPath());
+    }
+
+    public function testRulesMustBeOfTheGroupOfTheBingo(): void
+    {
+        $group = new RefereeGroup();
+        $dto = new BingoDto(season: 1, round: 1, rules: [
+            new Rule()->setRefereeGroup($group),
+            new Rule()->setRefereeGroup(new RefereeGroup()),
+        ])->setRefereeGroup($group);
+
+        $violations = $this->validator->validate($dto);
+
+        $this->assertCount(1, $violations);
+        $this->assertSame('rules', $violations->get(0)->getPropertyPath());
     }
 
     public function testSeasonMustBePositive(): void
@@ -49,7 +73,7 @@ class BingoDtoTest extends TestCase
 
     public function testNullSeasonAndRoundAreRejected(): void
     {
-        $dto = new BingoDto(season: null, round: null);
+        $dto = new BingoDto(season: null, round: null)->setRefereeGroup(new RefereeGroup());
 
         $violations = $this->validator->validate($dto);
 
@@ -202,7 +226,7 @@ class BingoDtoTest extends TestCase
 
     public function testEmptySquaresArrayIsValid(): void
     {
-        $dto = new BingoDto(season: 1, round: 1, squares: []);
+        $dto = new BingoDto(season: 1, round: 1, squares: [])->setRefereeGroup(new RefereeGroup());
 
         $violations = $this->validator->validate($dto);
 

@@ -2,18 +2,33 @@
 <div {{ attributes }}>
     {% component PageHeader with {title: 'Bingos', spacing: 5} %}
         {% block after_title %}
-            <twig:PostForm :action="path('app_referee_bingo_add_season')" :tokenId="'add-season'">
-                <button type="submit" class="btn btn-outline-primary px-2">
-                    {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }} Nouvelle saison
-                </button>
-            </twig:PostForm>
+            {% if not is_granted('ROLE_ADMIN') %}
+                <twig:PostForm :action="path('app_referee_bingo_add_season')" :tokenId="'add-season'">
+                    <button type="submit" class="btn btn-outline-primary px-2">
+                        {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }} Nouvelle saison
+                    </button>
+                </twig:PostForm>
+            {% endif %}
         {% endblock %}
     {% endcomponent %}
 
-    {% if this.bingosBySeason is empty %}
+    {% if this.bingosBySeason is empty and this.groups is empty %}
         {{ macros.empty_state('Aucun bingo créé', false) }}
     {% else %}
-        {% for row in this.bingosBySeason %}
+        {# An administrator sees the bingos group by group, a referee a single list. #}
+        {% for section in this.groups|default([null]) %}
+        {% set groupQuery = section ? {group: section.id} : {} %}
+        {% if section %}
+            <div class="d-flex align-items-center gap-2 mt-4 mb-3">
+                <h2 class="h3 mb-0">{{ section.name }}</h2>
+                <twig:PostForm :action="path('app_referee_bingo_add_season', groupQuery)" :tokenId="'add-season'">
+                    <button type="submit" class="btn btn-outline-primary px-2">
+                        {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }} Nouvelle saison
+                    </button>
+                </twig:PostForm>
+            </div>
+        {% endif %}
+        {% for row in this.bingosBySeason|filter(r => section is null or r.group_id == section.id) %}
             {% set rounds = row.rounds|json_decode %}
             {% set season = row.season %}
             {% set numbers = rounds|column('number') %}
@@ -36,7 +51,7 @@
                     <div class="d-flex align-items-center mb-2 gap-2">
                         <h3 class="card-title mb-2">Saison {{ season }}</h3>
                         <span class="badge season-count-badge">{{ rounds|length }} rounds</span>
-                        <twig:PostForm :action="path('app_referee_bingo_add_round', {season: season})" :tokenId="'add-round-' ~ season">
+                        <twig:PostForm :action="path('app_referee_bingo_add_round', groupQuery|merge({season: season}))" :tokenId="'add-round-' ~ season">
                             <button type="submit" class="btn btn-sm btn-outline-primary">
                                 {{ ux_icon('tabler:plus', {height: '14', width: '14'}) }}&nbsp;Nouveau round
                             </button>
@@ -70,7 +85,7 @@
                     {% if gaps is not empty %}
                         <div class="alert alert-warning py-2 px-3 mb-0 d-flex align-items-center gap-2">
                             <span>{{ gapLabel }}.</span>
-                            <twig:PostForm :action="path('app_referee_bingo_fill_gaps', {season: season})" :tokenId="'fill-gaps-' ~ season" class="d-inline">
+                            <twig:PostForm :action="path('app_referee_bingo_fill_gaps', groupQuery|merge({season: season}))" :tokenId="'fill-gaps-' ~ season" class="d-inline">
                                 <button type="submit" class="btn btn-sm btn-warning">
                                     Combler
                                 </button>
@@ -79,6 +94,7 @@
                     {% endif %}
                 </div>
             </div>
+        {% endfor %}
         {% endfor %}
 
     {% endif %}

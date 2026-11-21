@@ -12,6 +12,14 @@
         {% endif %}
         {# Also disables the captain buttons, written by hand. #}
         <fieldset{% if this.locked %} disabled{% endif %}>
+            {% if form.refereeGroup is defined %}
+                <div class="mb-3">
+                    {{ form_label(form.refereeGroup, null, {label_attr: {class: 'form-label text-nowrap'}}) }}
+                    {{ form_widget(form.refereeGroup) }}
+                    {{ form_help(form.refereeGroup) }}
+                    {{ form_errors(form.refereeGroup) }}
+                </div>
+            {% endif %}
             <div class="mb-3">
                 {{ form_label(form.name, 'Nom de l\'équipe', {label_attr: {class: 'form-label text-nowrap'}}) }}
                 {{ form_widget(form.name) }}

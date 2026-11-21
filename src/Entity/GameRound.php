@@ -9,8 +9,9 @@ use Doctrine\ORM\Mapping as ORM;
 use Stringable;
 
 #[ORM\Entity(repositoryClass: GameRoundRepository::class)]
-class GameRound implements Stringable
+class GameRound implements Stringable, RefereeGroupOwnerInterface
 {
+    use BelongsToRefereeGroupTrait;
     use HasStartedGameTrait;
 
     public const int MAX_ROWS = 5;

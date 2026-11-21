@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Dto;
 
+use App\Entity\RefereeGroup;
+use App\Entity\RefereeGroupOwnerInterface;
 use App\Entity\Rule;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
@@ -16,8 +18,11 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  * @phpstan-type BingoSquareData array{id?: int|string|null, category: int|string|null, label: string|null, visible: int|string}
  * @phpstan-type BingoSquareGrid array<int, array<int, BingoSquareData>>
  */
-class BingoDto
+class BingoDto implements RefereeGroupOwnerInterface
 {
+    // Null until chosen: set for a referee by the form, picked by an administrator.
+    private ?RefereeGroup $refereeGroup = null;
+
     /** @var list<string> coordinates ("row-col") of the squares sharing a label */
     public array $duplicateCoords = [];
 
@@ -37,9 +42,36 @@ class BingoDto
     ) {
     }
 
+    public function getRefereeGroup(): ?RefereeGroup
+    {
+        return $this->refereeGroup;
+    }
+
+    public function setRefereeGroup(?RefereeGroup $refereeGroup): static
+    {
+        $this->refereeGroup = $refereeGroup;
+
+        return $this;
+    }
+
     #[Assert\Callback]
     public function validate(ExecutionContextInterface $context, mixed $payload): void
     {
+        if ($this->refereeGroup === null) {
+            $context->buildViolation('Veuillez choisir un groupe')
+                ->atPath('refereeGroup')
+                ->addViolation();
+        }
+        foreach ($this->rules as $rule) {
+            if ($rule->getRefereeGroup() !== $this->refereeGroup) {
+                $context->buildViolation('Les règles doivent être celles du groupe du bingo.')
+                    ->atPath('rules')
+                    ->addViolation();
+
+                break;
+            }
+        }
+
         $seen = [];
         $duplicates = [];
         foreach ($this->squares as $row => $cols) {

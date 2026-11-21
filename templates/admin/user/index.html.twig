@@ -4,7 +4,7 @@
 {% block title %}Comptes | {{ parent() }}{% endblock %}
 
 {% block content %}
-    <twig:PageHeader title="Comptes" subtitle="Créez les comptes arbitres, changez leur rôle et réinitialisez leur mot de passe" />
+    <twig:PageHeader title="Comptes" subtitle="Créez les comptes arbitres, changez leur rôle ou leur groupe et réinitialisez leur mot de passe" />
 
     {% if generated %}
         <twig:Alert type="warning" icon="lock" class="admin-generated-password">
@@ -13,10 +13,13 @@
         </twig:Alert>
     {% endif %}
 
+    <h2 class="h3 mb-3">Comptes</h2>
+
     <div class="card mb-4">
         {{ macros.card_header('Nouveau compte arbitre', 'plus', 'Le mot de passe est généré et affiché une seule fois après la création.') }}
         {{ form_start(form, {attr: {class: 'card-body'}}) }}
             {{ form_row(form.username) }}
+            {{ form_row(form.refereeGroup) }}
             <div class="d-flex justify-content-end">
                 <button type="submit" class="btn btn-primary">
                     {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }}&nbsp;Créer le compte
@@ -31,7 +34,7 @@
                 <thead>
                     <tr>
                         <th>Identifiant</th>
-                        <th>Rôle</th>
+                        <th>Rôle et groupe</th>
                         <th class="w-1"></th>
                     </tr>
                 </thead>
@@ -51,7 +54,13 @@
                                                 <option value="{{ role }}"{{ role in user.roles ? ' selected' }}>{{ role == 'ROLE_ADMIN' ? 'Administrateur' : 'Arbitre' }}</option>
                                             {% endfor %}
                                         </select>
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Changer le rôle</button>
+                                        <select name="group" class="form-select form-select-sm w-auto" aria-label="Groupe de {{ user.username }}">
+                                            <option value="">- Groupe -</option>
+                                            {% for group in groupChoices %}
+                                                <option value="{{ group.id }}"{{ user.refereeGroup is same as(group) ? ' selected' }}>{{ group.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Enregistrer</button>
                                     </twig:PostForm>
                                 {% endif %}
                             </td>
@@ -88,6 +97,79 @@
             </table>
         </div>
     </div>
+
+    <h2 class="h3 mt-5 mb-3">Groupes</h2>
+
+    <div class="card mb-4">
+        {{ macros.card_header('Nouveau groupe', 'plus', 'Un groupe réunit des arbitres qui préparent et arbitrent ensemble leurs propres bingos.') }}
+        <twig:PostForm :action="path('app_admin_group_add')" tokenId="group-add" class="card-body d-flex gap-2">
+            <input type="text" name="name" class="form-control" maxlength="{{ constant('App\\Entity\\RefereeGroup::NAME_MAX_LENGTH') }}" required aria-label="Nom du groupe" placeholder="Nom du groupe">
+            <button type="submit" class="btn btn-primary flex-shrink-0">
+                {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }}&nbsp;Créer le groupe
+            </button>
+        </twig:PostForm>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Contenu</th>
+                        <th class="w-1"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for group in groups %}
+                        <tr>
+                            <td>
+                                <twig:PostForm :action="path('app_admin_group_rename', {id: group.id})" tokenId="group-rename" class="d-flex gap-2">
+                                    <input type="text" name="name" value="{{ group.name }}" class="form-control form-control-sm" maxlength="{{ constant('App\\Entity\\RefereeGroup::NAME_MAX_LENGTH') }}" required aria-label="Nom du groupe {{ group.name }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Renommer</button>
+                                </twig:PostForm>
+                            </td>
+                            <td class="text-secondary small">
+                                {{ macros.count_label(group.referees, 'arbitre', 'arbitres') }}, {{ macros.count_label(group.teams, 'équipe', 'équipes') }}, {{ macros.count_label(group.bingos, 'bingo', 'bingos') }}, {{ macros.count_label(group.games, 'partie', 'parties') }}, {{ macros.count_label(group.rules, 'règle', 'règles') }}
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-end">
+                                    {% if group.isEmpty %}
+                                        <button type="button" class="btn btn-sm btn-delete-icon" title="Supprimer le groupe"
+                                                data-bs-toggle="modal" data-bs-target="#delete-group-modal-{{ group.id }}">
+                                            {{ ux_icon('tabler:trash', {height: '18', width: '18'}) }}
+                                        </button>
+                                    {% else %}
+                                        {# A disabled button emits no mouse event: the wrapper carries the tooltip. #}
+                                        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="Un groupe ne se supprime que s'il est vide">
+                                            <button type="button" class="btn btn-sm btn-delete-icon" disabled>
+                                                {{ ux_icon('tabler:trash', {height: '18', width: '18'}) }}
+                                            </button>
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% for group in groups|filter(group => group.isEmpty) %}
+        {% component ConfirmModal with {
+            id: 'delete-group-modal-' ~ group.id,
+            title: 'Supprimer le groupe',
+            confirmLabel: 'Supprimer',
+            confirmIcon: 'trash',
+            action: path('app_admin_group_delete', {id: group.id}),
+            tokenId: 'delete-group',
+        } %}
+            {% block content %}
+                Supprimer le groupe <strong>{{ group.name }}</strong>&nbsp;? Cette action est irréversible.
+            {% endblock %}
+        {% endcomponent %}
+    {% endfor %}
 
     {% for user in users|filter(user => user.id != app.user.id) %}
         {% component ConfirmModal with {

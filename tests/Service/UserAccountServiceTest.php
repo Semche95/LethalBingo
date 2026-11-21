@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service;
 
+use App\Entity\RefereeGroup;
 use App\Entity\User;
 use App\Service\UserAccountService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,7 +19,7 @@ class UserAccountServiceTest extends TestCase
         $em = $this->createMock(EntityManagerInterface::class);
         $em->expects(self::once())->method('persist');
         $em->expects(self::once())->method('flush');
-        $user = new User()->setUsername('newcomer');
+        $user = new User()->setUsername('newcomer')->setRefereeGroup(new RefereeGroup());
 
         $password = $this->service($em)->createReferee($user);
 
@@ -31,7 +32,7 @@ class UserAccountServiceTest extends TestCase
     {
         $service = $this->service($this->createStub(EntityManagerInterface::class));
 
-        self::assertNotSame($service->createReferee(new User()), $service->createReferee(new User()));
+        self::assertNotSame($service->createReferee(new User()->setRefereeGroup(new RefereeGroup())), $service->createReferee(new User()->setRefereeGroup(new RefereeGroup())));
     }
 
     public function testChangingTheRoleClosesTheOpenSessions(): void

@@ -9,9 +9,11 @@ use App\Entity\BingoSquare;
 use App\Entity\BingoSquareCategory;
 use App\Entity\Game;
 use App\Entity\GameRound;
+use App\Entity\RefereeGroup;
 use App\Entity\Rule;
 use App\Repository\GameRoundRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * @phpstan-import-type BingoSquareGrid from BingoDto
@@ -52,7 +54,8 @@ readonly class BingoService
             $squares[$bingoSquare->getRow()][$bingoSquare->getCol()] = $data;
         }
 
-        return new BingoDto($gameRound->getSeason(), $gameRound->getNumber(), $squares);
+        return new BingoDto($gameRound->getSeason(), $gameRound->getNumber(), $squares)
+            ->setRefereeGroup($gameRound->getRefereeGroup());
     }
 
     // The round as edited in the referee form: its squares and its rules.
@@ -97,6 +100,7 @@ readonly class BingoService
     public function create(BingoDto $bingoDto): GameRound
     {
         $gameRound = new GameRound()
+            ->setRefereeGroup($bingoDto->getRefereeGroup())
             ->setNumber($bingoDto->round)
             ->setSeason($bingoDto->season);
         $this->em->persist($gameRound);
@@ -111,6 +115,7 @@ readonly class BingoService
     public function update(BingoDto $bingoDto, GameRound $gameRound): void
     {
         $gameRound
+            ->setRefereeGroup($bingoDto->getRefereeGroup())
             ->setNumber($bingoDto->round)
             ->setSeason($bingoDto->season);
         $this->em->persist($gameRound);
@@ -120,9 +125,10 @@ readonly class BingoService
         $this->em->flush();
     }
 
-    public function createEmptyRound(int $season, int $round): GameRound
+    public function createEmptyRound(RefereeGroup $group, int $season, int $round): GameRound
     {
         $gameRound = new GameRound()
+            ->setRefereeGroup($group)
             ->setNumber($round)
             ->setSeason($season);
         $this->em->persist($gameRound);
@@ -131,9 +137,9 @@ readonly class BingoService
         return $gameRound;
     }
 
-    public function fillSeasonGaps(int $season): void
+    public function fillSeasonGaps(RefereeGroup $group, int $season): void
     {
-        $numbers = $this->gameRoundRepository->findNumbersForSeason($season);
+        $numbers = $this->gameRoundRepository->findNumbersForSeason($group, $season);
 
         if ($numbers === []) {
             return;
@@ -144,7 +150,7 @@ readonly class BingoService
 
         for ($i = 1; $i < $max; ++$i) {
             if (!isset($existing[$i])) {
-                $this->createEmptyRound($season, $i);
+                $this->createEmptyRound($group, $season, $i);
             }
         }
     }
@@ -175,13 +181,19 @@ readonly class BingoService
         }
     }
 
+    // A submitted square id only designates a square of the round itself: any other one (a bingo of another group) is not found.
     private function fillCollection(BingoDto $bingoDto, GameRound $gameRound): void
     {
+        $roundSquares = [];
+        foreach ($gameRound->getBingoSquares() as $roundSquare) {
+            $roundSquares[$roundSquare->getId()] = $roundSquare;
+        }
+
         foreach ($bingoDto->squares as $row => $cols) {
             foreach ($cols as $col => $data) {
                 ['id' => $id, 'category' => $category, 'label' => $label, 'visible' => $visible] = $data + ['id' => null];
                 if ($id !== null && $id !== '') {
-                    $bingoSquare = $this->em->getReference(BingoSquare::class, $id);
+                    $bingoSquare = $roundSquares[(int) $id] ?? throw new NotFoundHttpException();
                 } else {
                     $bingoSquare = new BingoSquare()
                         ->setRound($gameRound)

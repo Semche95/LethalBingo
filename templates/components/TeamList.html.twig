@@ -28,6 +28,7 @@
                 <div class="team-card" style="border-top: 3px solid {{ team_color(team.id) }};">
                     <div class="team-card-header">
                         <span class="team-card-name">{{ team.name }}</span>
+                        {% if is_granted('ROLE_ADMIN') %}<span class="badge bg-secondary-lt">{{ team.group_name }}</span>{% endif %}
                         <twig:ModalLoaderLink :href="path('app_referee_team_edit', {id: team.id})" title="Modifier l'équipe" class="btn btn-sm btn-primary-icon">
                             {{ ux_icon('tabler:pencil', {height: '18', width: '18'}) }}
                         </twig:ModalLoaderLink>

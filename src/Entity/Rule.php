@@ -14,15 +14,18 @@ use Symfony\Component\Validator\Constraints as Assert;
  * enters the value of a free rule when the game is stopped.
  */
 #[ORM\Entity(repositoryClass: RuleRepository::class)]
-class Rule
+#[ORM\UniqueConstraint(fields: ['refereeGroup', 'computedMeasure'])]
+class Rule implements RefereeGroupOwnerInterface
 {
+    use BelongsToRefereeGroupTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
     // Null for a free rule.
-    #[ORM\Column(length: 30, unique: true, nullable: true, enumType: ComputedMeasure::class)]
+    #[ORM\Column(length: 30, nullable: true, enumType: ComputedMeasure::class)]
     private ?ComputedMeasure $computedMeasure = null;
 
     // Null for a computed rule.

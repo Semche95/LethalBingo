@@ -8,12 +8,15 @@ use App\Entity\BingoSquare;
 use App\Entity\BingoSquareCategory;
 use App\Entity\BingoSquareRevealed;
 use App\Entity\BingoSquareValidated;
+use App\Entity\ComputedMeasure;
 use App\Entity\Game;
 use App\Entity\GameRound;
+use App\Entity\RefereeGroup;
 use App\Entity\Rule;
 use App\Entity\Team;
 use App\Entity\TeamMember;
 use App\Entity\User;
+use App\Service\GroupService;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use Doctrine\ORM\EntityManagerInterface;
@@ -36,6 +39,8 @@ abstract class ControllerTestCase extends WebTestCase
 
     protected KernelBrowser $client;
     protected EntityManagerInterface $em;
+
+    private ?int $defaultGroupId = null;
 
     protected function setUp(): void
     {
@@ -61,45 +66,80 @@ abstract class ControllerTestCase extends WebTestCase
     }
 
     /**
+     * Group of what the helpers create when none is given, and of the referees they create.
+     */
+    protected function defaultGroup(): RefereeGroup
+    {
+        $group = $this->defaultGroupId === null ? null : $this->em->find(RefereeGroup::class, $this->defaultGroupId);
+        if ($group === null) {
+            $group = $this->createGroup();
+            $this->defaultGroupId = $group->getId();
+        }
+
+        return $group;
+    }
+
+    protected function createGroup(): RefereeGroup
+    {
+        $group = self::getContainer()->get(GroupService::class)->create('Group ' . bin2hex(random_bytes(6)));
+        // The coefficients the migration gives to the computed rules of the default group.
+        $coefficients = [
+            ComputedMeasure::ValidatedSquares->value => 100,
+            ComputedMeasure::FourSquareLines->value => 100,
+            ComputedMeasure::FiveSquareLines->value => 200,
+        ];
+        foreach ($this->em->getRepository(Rule::class)->findBy(['refereeGroup' => $group]) as $rule) {
+            $rule->setCoefficient($coefficients[$rule->getComputedMeasure()->value]);
+        }
+        $this->em->flush();
+
+        return $group;
+    }
+
+    /**
      * @param list<string> $roles
      */
-    protected function createUser(array $roles = []): User
+    protected function createUser(array $roles = [], ?RefereeGroup $group = null): User
     {
         $user = new User()
             ->setUsername('user-' . bin2hex(random_bytes(6)))
-            ->setRoles($roles);
+            ->setRoles($roles)
+            ->setRefereeGroup(in_array('ROLE_REFEREE', $roles, true) ? $group ?? $this->defaultGroup() : null);
         $user->setPassword(self::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($user, self::PASSWORD));
 
         return $this->save($user);
     }
 
-    protected function loginAsReferee(): User
+    protected function loginAsReferee(?RefereeGroup $group = null): User
     {
-        $user = $this->createUser(['ROLE_REFEREE']);
+        $user = $this->createUser(['ROLE_REFEREE'], $group);
         $this->client->loginUser($user);
 
         return $user;
     }
 
-    protected function createTeam(): Team
+    protected function createTeam(?RefereeGroup $group = null): Team
     {
         $team = new Team()
+            ->setRefereeGroup($group ?? $this->defaultGroup())
             ->setName('Team ' . bin2hex(random_bytes(6)))
             ->addMember(new TeamMember()->setName('Captain')->setCaptain(true));
 
         return $this->save($team);
     }
 
-    protected function createFreeRule(string $measure = 'Free measure', int $coefficient = 10): Rule
+    protected function createFreeRule(string $measure = 'Free measure', int $coefficient = 10, ?RefereeGroup $group = null): Rule
     {
         return $this->save(new Rule()
+            ->setRefereeGroup($group ?? $this->defaultGroup())
             ->setMeasure($measure)
             ->setCoefficient($coefficient));
     }
 
-    protected function createRound(int $season, int $number, bool $complete = false): GameRound
+    protected function createRound(int $season, int $number, bool $complete = false, ?RefereeGroup $group = null): GameRound
     {
         $round = new GameRound()
+            ->setRefereeGroup($group ?? $this->defaultGroup())
             ->setSeason($season)
             ->setNumber($number);
         $this->em->persist($round);
@@ -125,9 +165,10 @@ abstract class ControllerTestCase extends WebTestCase
 
     protected function createGame(?GameRound $round = null): Game
     {
+        $round ??= $this->createRound(1, 1, complete: true);
         $game = new Game()
-            ->setTeam($this->createTeam())
-            ->setRound($round ?? $this->createRound(1, 1, complete: true));
+            ->setTeam($this->createTeam($round->getRefereeGroup()))
+            ->setRound($round);
 
         return $this->save($game);
     }

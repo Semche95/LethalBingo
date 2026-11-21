@@ -30,13 +30,15 @@
     <h2 class="dashboard-section-title">Activité récente</h2>
 
     <div class="row g-4">
+        {# An administrator creates games and bingos in a group, from the list. #}
+        {% set isAdmin = is_granted('ROLE_ADMIN') %}
         {% for activity in [
             {
                 variant: 'game',
                 title: 'Dernières parties',
                 items: recent_games|map(game => {url: path('app_referee_game_edit', {id: game.id}), label: game.team ~ ' · Round ' ~ game.round.number ~ ' Saison ' ~ game.round.season}),
                 empty: 'Aucune partie créée pour l\'instant.',
-                addRoute: 'app_referee_game_add',
+                addRoute: isAdmin ? 'app_referee_game' : 'app_referee_game_add',
                 addLabel: 'Créer une partie',
             },
             {
@@ -44,7 +46,7 @@
                 title: 'Derniers bingos',
                 items: recent_game_rounds|map(round => {url: path('app_referee_bingo_edit', {id: round.id}), label: 'Round ' ~ round.number ~ ' Saison ' ~ round.season}),
                 empty: 'Aucun bingo créé pour l\'instant.',
-                addRoute: 'app_referee_bingo_add',
+                addRoute: isAdmin ? 'app_referee_bingo' : 'app_referee_bingo_add',
                 addLabel: 'Créer un bingo',
             },
             {

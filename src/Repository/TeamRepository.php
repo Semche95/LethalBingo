@@ -20,15 +20,16 @@ class TeamRepository extends ServiceEntityRepository
     /**
      * Find teams with their members aggregated as JSON, optionally filtered by search term.
      *
-     * @return list<array{id: int, name: string, members: string}>
+     * @return list<array{id: int, name: string, group_name: string, members: string}>
      */
     public function findWithMembers(?string $search = null): array
     {
         $qb = $this->createQueryBuilder('t')
-            ->select('t.id AS id, t.name AS name')
+            ->select('t.id AS id, t.name AS name, g.name AS group_name')
             ->addSelect("JSON_AGG(JSON_BUILD_OBJECT('name', m.name, 'captain', m.captain) ORDER BY m.captain DESC, m.name ASC) FILTER (WHERE m.id IS NOT NULL) AS members")
+            ->join('t.refereeGroup', 'g')
             ->leftJoin('t.members', 'm')
-            ->groupBy('t.id, t.name')
+            ->groupBy('t.id, t.name, g.name')
             ->orderBy('t.name', 'ASC');
 
         if ($search !== null && $search !== '') {

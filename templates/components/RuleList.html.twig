@@ -17,6 +17,7 @@
                 <table class="table table-vcenter card-table">
                     <thead>
                         <tr>
+                            {% if is_granted('ROLE_ADMIN') %}<th>Groupe</th>{% endif %}
                             <th>Mesure</th>
                             <th>Coefficient</th>
                             <th>Valeur</th>
@@ -26,6 +27,7 @@
                     <tbody>
                         {% for rule in rules %}
                             <tr>
+                                {% if is_granted('ROLE_ADMIN') %}<td>{{ rule.refereeGroup }}</td>{% endif %}
                                 <td><span class="fw-medium">{{ rule.label }}</span></td>
                                 <td class="rules-coefficient-cell">{{ macros.coefficient(rule.coefficient) }}</td>
                                 <td>

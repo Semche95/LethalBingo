@@ -24,15 +24,15 @@ class GameRoundRepositoryTest extends ControllerTestCase
         $this->createRound(901, 4);
         $this->createRound(902, 2);
 
-        self::assertSame(4, $this->repository->findMaxNumberForSeason(901));
-        self::assertSame(902, $this->repository->findMaxSeason());
-        self::assertEqualsCanonicalizing([1, 4], $this->repository->findNumbersForSeason(901));
+        self::assertSame(4, $this->repository->findMaxNumberForSeason($this->defaultGroup(), 901));
+        self::assertSame(902, $this->repository->findMaxSeason($this->defaultGroup()));
+        self::assertEqualsCanonicalizing([1, 4], $this->repository->findNumbersForSeason($this->defaultGroup(), 901));
     }
 
     public function testEmptySeason(): void
     {
-        self::assertSame(0, $this->repository->findMaxNumberForSeason(999));
-        self::assertSame([], $this->repository->findNumbersForSeason(999));
+        self::assertSame(0, $this->repository->findMaxNumberForSeason($this->defaultGroup(), 999));
+        self::assertSame([], $this->repository->findNumbersForSeason($this->defaultGroup(), 999));
     }
 
     public function testBlankLabelCountsAsIncomplete(): void

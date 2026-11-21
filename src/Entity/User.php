@@ -49,6 +49,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\Column(options: ['default' => 0])]
     private int $sessionVersion = 0;
 
+    /** Group of a referee, always set for one; an administrator has none */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?RefereeGroup $refereeGroup = null;
+
     #[ORM\Column(nullable: true)]
     private ?DateTimeImmutable $lastLoginAt = null;
 
@@ -118,6 +123,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     public function setPassword(string $password): static
     {
         $this->password = $password;
+
+        return $this;
+    }
+
+    public function getRefereeGroup(): ?RefereeGroup
+    {
+        return $this->refereeGroup;
+    }
+
+    public function setRefereeGroup(?RefereeGroup $refereeGroup): static
+    {
+        $this->refereeGroup = $refereeGroup;
 
         return $this;
     }

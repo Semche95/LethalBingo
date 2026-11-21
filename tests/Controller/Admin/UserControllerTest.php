@@ -48,7 +48,9 @@ class UserControllerTest extends ControllerTestCase
     {
         $this->client->loginUser($this->admin);
 
-        $this->submitCreation(['user_form[username]' => 'new-referee']);
+        $group = $this->createGroup();
+
+        $this->submitCreation(['user_form[username]' => 'new-referee', 'user_form[refereeGroup]' => (string) $group->getId()]);
 
         self::assertResponseRedirects('/admin/users');
         $this->client->followRedirect();
@@ -58,10 +60,22 @@ class UserControllerTest extends ControllerTestCase
         self::assertNotNull($user);
         self::assertContains('ROLE_REFEREE', $user->getRoles());
         self::assertNotContains('ROLE_ADMIN', $user->getRoles());
+        self::assertSame($group->getId(), $user->getRefereeGroup()?->getId());
         self::assertTrue($this->isPasswordValid($user, $password));
 
         $this->client->request('GET', '/admin/users');
         self::assertSelectorNotExists('.admin-generated-password');
+    }
+
+    public function testRejectsARefereeWithoutGroup(): void
+    {
+        $this->client->loginUser($this->admin);
+
+        $this->submitCreation(['user_form[username]' => 'groupless-referee']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('.invalid-feedback', 'Veuillez choisir un groupe');
+        self::assertNull($this->em->getRepository(User::class)->findOneBy(['username' => 'groupless-referee']));
     }
 
     public function testRejectsAnUsernameAlreadyUsed(): void
@@ -88,6 +102,48 @@ class UserControllerTest extends ControllerTestCase
         $reloaded = $this->reload(User::class, $referee->getId());
         self::assertContains('ROLE_ADMIN', $reloaded->getRoles());
         self::assertSame(1, $reloaded->getSessionVersion());
+    }
+
+    public function testChangingToAdministratorClearsTheGroup(): void
+    {
+        $referee = $this->createUser(['ROLE_REFEREE']);
+        $this->client->loginUser($this->admin);
+
+        $this->client->request('POST', '/admin/users/' . $referee->getId() . '/role', [
+            'token' => $this->fetchToken('/admin/users', 'form[action="/admin/users/' . $referee->getId() . '/role"]'),
+            'role' => 'ROLE_ADMIN',
+            'group' => (string) $referee->getRefereeGroup()->getId(),
+        ]);
+
+        self::assertNull($this->reload(User::class, $referee->getId())->getRefereeGroup());
+    }
+
+    public function testChangingToRefereeRequiresAGroup(): void
+    {
+        $admin = $this->createUser(['ROLE_ADMIN']);
+        $this->client->loginUser($this->admin);
+        $token = $this->fetchToken('/admin/users', 'form[action="/admin/users/' . $admin->getId() . '/role"]');
+
+        $this->client->request('POST', '/admin/users/' . $admin->getId() . '/role', ['token' => $token, 'role' => 'ROLE_REFEREE']);
+
+        self::assertResponseRedirects('/admin/users');
+        $this->client->followRedirect();
+        self::assertFlash('error', 'Choisissez le groupe de l\'arbitre');
+        self::assertContains('ROLE_ADMIN', $this->reload(User::class, $admin->getId())->getRoles());
+    }
+
+    public function testChangingToRefereeAssignsTheGroup(): void
+    {
+        $admin = $this->createUser(['ROLE_ADMIN']);
+        $group = $this->createGroup();
+        $this->client->loginUser($this->admin);
+        $token = $this->fetchToken('/admin/users', 'form[action="/admin/users/' . $admin->getId() . '/role"]');
+
+        $this->client->request('POST', '/admin/users/' . $admin->getId() . '/role', ['token' => $token, 'role' => 'ROLE_REFEREE', 'group' => (string) $group->getId()]);
+
+        $reloaded = $this->reload(User::class, $admin->getId());
+        self::assertContains('ROLE_REFEREE', $reloaded->getRoles());
+        self::assertSame($group->getId(), $reloaded->getRefereeGroup()?->getId());
     }
 
     public function testRejectsAnUnassignableRole(): void

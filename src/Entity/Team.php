@@ -12,10 +12,11 @@ use Symfony\Bridge\Doctrine\Validator\Constraints as DoctrineAssert;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: TeamRepository::class)]
-#[ORM\UniqueConstraint(fields: ['name'])]
-#[DoctrineAssert\UniqueEntity(fields: ['name'])]
-class Team implements Stringable
+#[ORM\UniqueConstraint(fields: ['refereeGroup', 'name'])]
+#[DoctrineAssert\UniqueEntity(fields: ['refereeGroup', 'name'], errorPath: 'name')]
+class Team implements Stringable, RefereeGroupOwnerInterface
 {
+    use BelongsToRefereeGroupTrait;
     use HasStartedGameTrait;
 
     #[ORM\Id]

@@ -6,9 +6,11 @@ namespace App\Controller\Admin;
 
 use App\Entity\User;
 use App\Form\UserFormType;
+use App\Repository\RefereeGroupRepository;
 use App\Repository\UserRepository;
 use App\Service\CsrfGuard;
 use App\Service\UserAccountService;
+use DomainException;
 use InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -27,7 +29,7 @@ class UserController extends AbstractController
     private const string GENERATED_KEY = 'admin_generated_password';
 
     #[Route('', name: 'app_admin_user')]
-    public function index(Request $request, UserRepository $users, UserAccountService $accounts): Response
+    public function index(Request $request, UserRepository $users, RefereeGroupRepository $groupRepository, UserAccountService $accounts): Response
     {
         $session = $request->getSession();
         $form = $this->createForm(UserFormType::class, new User());
@@ -47,6 +49,8 @@ class UserController extends AbstractController
 
         return $this->render('admin/user/index.html.twig', [
             'users' => $users->findBy([], ['username' => 'ASC']),
+            'groups' => $groupRepository->findAllWithCounts(),
+            'groupChoices' => $groupRepository->findBy([], ['name' => 'ASC']),
             'form' => $form,
             'generated' => $generated,
             'roles' => UserAccountService::ASSIGNABLE_ROLES,
@@ -59,6 +63,7 @@ class UserController extends AbstractController
         User $user,
         #[CurrentUser] User $currentUser,
         UserAccountService $accounts,
+        RefereeGroupRepository $groups,
         CsrfGuard $csrfGuard,
     ): RedirectResponse {
         $csrfGuard->assertValid('user-role', $request->getPayload()->getString('token'));
@@ -69,10 +74,15 @@ class UserController extends AbstractController
             return $this->redirectToRoute('app_admin_user');
         }
 
+        $groupId = $request->getPayload()->getInt('group');
         try {
-            $accounts->changeRole($user, $request->getPayload()->getString('role'));
+            $accounts->changeRole($user, $request->getPayload()->getString('role'), $groupId > 0 ? $groups->find($groupId) : null);
         } catch (InvalidArgumentException $e) {
             throw new BadRequestHttpException($e->getMessage(), $e);
+        } catch (DomainException) {
+            $this->addFlash('error', 'Choisissez le groupe de l\'arbitre');
+
+            return $this->redirectToRoute('app_admin_user');
         }
 
         $this->addFlash('success', 'Rôle modifié, les sessions ouvertes du compte sont fermées');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Repository\GameHighlightRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -12,7 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
  * the final video. The elapsed time is counted from the start of the game and
  * includes the pauses and the time spent at zero: the recording goes on.
  */
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: GameHighlightRepository::class)]
 class GameHighlight
 {
     #[ORM\Id]

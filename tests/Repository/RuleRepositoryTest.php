@@ -16,7 +16,10 @@ class RuleRepositoryTest extends ControllerTestCase
         $first = $this->createFreeRule('First');
         $second = $this->createFreeRule('Second');
 
-        $rules = self::getContainer()->get(RuleRepository::class)->findAllOrdered();
+        $rules = array_values(array_filter(
+            self::getContainer()->get(RuleRepository::class)->findAllOrdered(),
+            fn (Rule $rule): bool => $rule->getRefereeGroup() === $this->defaultGroup(),
+        ));
 
         $computedCount = \count(ComputedMeasure::cases());
         self::assertSame(

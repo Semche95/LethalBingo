@@ -227,4 +227,70 @@ class GameControllerTest extends ControllerTestCase
 
         $this->client->submit($form);
     }
+
+    public function testAdministratorCreatesAGameInTheGroupOfTheUrl(): void
+    {
+        $group = $this->createGroup();
+        $team = $this->createTeam($group);
+        $round = $this->createRound(1, 1, complete: true, group: $group);
+        $otherTeam = $this->createTeam($this->createGroup());
+        $this->client->loginUser($this->createUser(['ROLE_ADMIN']));
+
+        $crawler = $this->client->request('GET', '/referee/game/add/' . $group->getId());
+
+        self::assertSame((string) $team, $crawler->filter('#game_form_team option[value="' . $team->getId() . '"]')->text());
+        self::assertSame('Round 1 Saison 1', $crawler->filter('#game_form_round option[value="' . $round->getId() . '"]')->text());
+        self::assertSelectorNotExists('#game_form_team option[value="' . $otherTeam->getId() . '"]');
+
+        $this->submitGameForm('/referee/game/add/' . $group->getId(), $team->getId(), $round->getId());
+
+        $game = $this->em->getRepository(Game::class)->findOneBy(['team' => $team]);
+        self::assertNotNull($game);
+        self::assertSame($group->getId(), $game->getRefereeGroup()?->getId());
+    }
+
+    public function testAdministratorGetsA404WithoutAGroup(): void
+    {
+        $this->client->loginUser($this->createUser(['ROLE_ADMIN']));
+
+        $this->client->request('GET', '/referee/game/add');
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testRefereeGetsA404OnTheGroupOfAnotherReferee(): void
+    {
+        $this->client->request('GET', '/referee/game/add/' . $this->createGroup()->getId());
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testRefereeSeesNoGroupInTheForm(): void
+    {
+        $this->loginAsReferee();
+        $team = $this->createTeam();
+
+        $crawler = $this->client->request('GET', '/referee/game/add');
+
+        self::assertSame((string) $team, $crawler->filter('#game_form_team option[value="' . $team->getId() . '"]')->text());
+    }
+
+    public function testAdministratorSeesTheGamesGroupByGroup(): void
+    {
+        $alpha = $this->createGroup();
+        $beta = $this->createGroup();
+        $this->createGame($this->createRound(2, 1, complete: true, group: $alpha));
+        $this->createGame($this->createRound(2, 1, complete: true, group: $beta));
+        $this->client->loginUser($this->createUser(['ROLE_ADMIN']));
+
+        $this->client->request('GET', '/referee/game');
+
+        self::assertAnySelectorTextSame('h2', $alpha->getName());
+        self::assertAnySelectorTextSame('h2', $beta->getName());
+        self::assertSelectorExists('a[href="/referee/game/add/' . $alpha->getId() . '"]');
+        self::assertSelectorNotExists('a[href="/referee/game/add"]');
+        // Each group opens its own season 2, its latest one.
+        self::assertSelectorExists('[data-season="' . $alpha->getId() . '-2"].show');
+        self::assertSelectorExists('[data-season="' . $beta->getId() . '-2"].show');
+    }
 }

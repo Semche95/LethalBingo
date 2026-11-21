@@ -11,6 +11,7 @@ use App\Service\CsrfGuard;
 use App\Service\GameService;
 use App\Service\RefreshEvent;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -66,7 +67,7 @@ class GameHighlightController extends AbstractController
         requirements: ['id' => '\d+'],
         methods: [Request::METHOD_POST],
     )]
-    public function note(Request $request, GameHighlight $highlight, #[MapRequestPayload] GameHighlightNoteDto $payload): Response
+    public function note(Request $request, #[MapEntity(expr: 'repository.findOneWithGame(id)')] GameHighlight $highlight, #[MapRequestPayload] GameHighlightNoteDto $payload): Response
     {
         $this->assertEditable($request, $highlight->getGame());
 
@@ -83,7 +84,7 @@ class GameHighlightController extends AbstractController
         requirements: ['id' => '\d+'],
         methods: [Request::METHOD_POST],
     )]
-    public function delete(Request $request, GameHighlight $highlight): Response
+    public function delete(Request $request, #[MapEntity(expr: 'repository.findOneWithGame(id)')] GameHighlight $highlight): Response
     {
         $this->assertEditable($request, $highlight->getGame());
 

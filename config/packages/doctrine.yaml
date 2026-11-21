@@ -16,6 +16,10 @@ doctrine:
         identity_generation_preferences:
             Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
         auto_mapping: true
+        filters:
+            referee_group:
+                class: App\Doctrine\RefereeGroupFilter
+                enabled: false
         mappings:
             App:
                 type: attribute
