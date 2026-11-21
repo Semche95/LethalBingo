@@ -29,8 +29,8 @@ class ChangePasswordFormType extends AbstractType
     public static function newPasswordCriteria(): array
     {
         return [
-            new Length(min: 12, max: 4096, minMessage: 'Au moins 12 caractères', maxMessage: 'Au plus 4096 caractères'),
-            new PasswordStrength(minScore: PasswordStrength::STRENGTH_MEDIUM, message: 'Mélangez lettres, chiffres et symboles, ou une phrase de plusieurs mots'),
+            new Length(min: 12, max: 4096, minMessage: 'password.criteria.min_length', maxMessage: 'password.criteria.max_length'),
+            new PasswordStrength(minScore: PasswordStrength::STRENGTH_MEDIUM, message: 'password.criteria.strength'),
             new NotContainingUsername(),
             new NotCurrentPassword(),
         ];
@@ -40,40 +40,36 @@ class ChangePasswordFormType extends AbstractType
     {
         $builder
             ->add('currentPassword', PasswordType::class, [
-                'label' => 'Mot de passe actuel',
-                'translation_domain' => false,
+                'label' => 'form.password.current',
                 'always_empty' => false,
                 'attr' => [
                     'autocomplete' => 'current-password',
                 ],
                 'constraints' => [
-                    new NotBlank(message: 'Veuillez entrer votre mot de passe actuel'),
-                    new UserPassword(message: 'Le mot de passe actuel est incorrect.'),
+                    new NotBlank(message: 'password.current.required'),
+                    new UserPassword(message: 'password.current.incorrect'),
                 ],
             ])
             ->add('plainPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
-                'translation_domain' => false,
                 'options' => [
                     'always_empty' => false,
                 ],
                 'first_options' => [
-                    'label' => 'Nouveau mot de passe',
-                    'translation_domain' => false,
+                    'label' => 'form.password.new',
                     'attr' => [
                         'autocomplete' => 'new-password',
                     ],
                 ],
                 'second_options' => [
-                    'label' => 'Confirmer le nouveau mot de passe',
-                    'translation_domain' => false,
+                    'label' => 'form.password.confirm',
                     'attr' => [
                         'autocomplete' => 'new-password',
                     ],
                 ],
-                'invalid_message' => 'Les mots de passe doivent correspondre.',
+                'invalid_message' => 'password.mismatch',
                 'constraints' => [
-                    new NotBlank(message: 'Veuillez entrer un mot de passe'),
+                    new NotBlank(message: 'password.required'),
                     ...self::newPasswordCriteria(),
                 ],
             ])

@@ -21,10 +21,10 @@ class TeamFormType extends AbstractType
     {
         // The games of a team are in its group: it stays there while it has games.
         $hasGames = $builder->getData() instanceof Team && !$builder->getData()->getGames()->isEmpty();
-        $this->groupField->add($builder, $hasGames, 'Impossible de changer le groupe d\'une équipe qui a des parties');
+        $this->groupField->add($builder, $hasGames, 'form.team.group_locked');
 
         $builder
-            ->add('name', options: ['label' => 'Nom', 'empty_data' => ''])
+            ->add('name', options: ['label' => 'form.team.name', 'empty_data' => ''])
             ->add('members', LiveCollectionType::class, [
                 'entry_type' => TeamMemberFormType::class,
                 'entry_options' => ['label' => false],

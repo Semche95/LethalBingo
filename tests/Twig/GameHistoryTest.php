@@ -35,22 +35,22 @@ class GameHistoryTest extends ControllerTestCase
         $crawler = $this->renderHistory($game);
 
         self::assertSame('6', $crawler->filter('.game-history-header .badge')->text());
-        self::assertStringContainsString('Partie en cours', $crawler->filter('.game-history-header')->text());
+        self::assertStringContainsString('Game in progress', $crawler->filter('.game-history-header')->text());
         self::assertCount(1, $crawler->filter('.game-history-header .status-dot-animated'));
         $clock = static fn (int $seconds): string => $startedAt->modify($seconds . ' seconds')->format('H:i:s');
         self::assertSame([
-            $clock(-120) . ' A1 dévoilée ' . $this->squareLabel($game, 1, 1),
-            $clock(-60) . ' A1 masquée ' . $this->squareLabel($game, 1, 1),
-            'Lancement · ' . $clock(0),
-            '00:01:05 ' . $clock(65) . ' A3 validée ' . $this->squareLabel($game, 1, 3),
-            '00:02:00 ' . $clock(120) . ' Temps fort Premier mort',
-            '00:03:20 ' . $clock(200) . ' Temps fort Sans note',
-            '00:05:00 ' . $clock(300) . ' B2 invalidée ' . $this->squareLabel($game, 2, 2),
+            $clock(-120) . ' A1 revealed ' . $this->squareLabel($game, 1, 1),
+            $clock(-60) . ' A1 hidden ' . $this->squareLabel($game, 1, 1),
+            'Launch · ' . $clock(0),
+            '00:01:05 ' . $clock(65) . ' A3 validated ' . $this->squareLabel($game, 1, 3),
+            '00:02:00 ' . $clock(120) . ' Highlight Premier mort',
+            '00:03:20 ' . $clock(200) . ' Highlight No note',
+            '00:05:00 ' . $clock(300) . ' B2 invalidated ' . $this->squareLabel($game, 2, 2),
         ], $crawler->filter('.game-history-list > li')->each(static fn (Crawler $row): string => $row->text()));
         self::assertCount(2, $crawler->filter('.game-history-highlight'));
         self::assertCount(2, $crawler->filter('.game-history-time > span.text-secondary'), 'The actions done before the launch only show their time, in grey.');
         self::assertSame(
-            $startedAt->modify('+65 seconds')->format('d/m/Y à H:i:s'),
+            $startedAt->modify('+65 seconds')->format('j M Y H:i:s'),
             $crawler->filter('.game-history-time')->eq(2)->attr('title'),
         );
     }
@@ -62,9 +62,9 @@ class GameHistoryTest extends ControllerTestCase
         $crawler = $this->renderHistory($this->createGame());
 
         self::assertSame('0', $crawler->filter('.game-history-header .badge')->text());
-        self::assertStringContainsString('Partie non démarrée', $crawler->filter('.game-history-header')->text());
+        self::assertStringContainsString('Game not started', $crawler->filter('.game-history-header')->text());
         self::assertCount(0, $crawler->filter('.game-history-list'));
-        self::assertStringContainsString("Aucune action pour l'instant.", $crawler->filter('.game-history-empty')->text());
+        self::assertStringContainsString('No action yet.', $crawler->filter('.game-history-empty')->text());
     }
 
     public function testStaysReadableOnceTheGameIsOver(): void
@@ -76,10 +76,10 @@ class GameHistoryTest extends ControllerTestCase
 
         $crawler = $this->renderHistory($game);
 
-        self::assertStringContainsString('Partie terminée', $crawler->filter('.game-history-header')->text());
+        self::assertStringContainsString('Game finished', $crawler->filter('.game-history-header')->text());
         self::assertCount(0, $crawler->filter('.game-history-header .status-dot'));
         self::assertSame(
-            ['Lancement · ' . $startedAt->format('H:i:s'), '00:00:30 ' . $startedAt->modify('+30 seconds')->format('H:i:s') . ' A1 dévoilée ' . $this->squareLabel($game, 1, 1)],
+            ['Launch · ' . $startedAt->format('H:i:s'), '00:00:30 ' . $startedAt->modify('+30 seconds')->format('H:i:s') . ' A1 revealed ' . $this->squareLabel($game, 1, 1)],
             $crawler->filter('.game-history-list > li')->each(static fn (Crawler $row): string => $row->text()),
         );
     }

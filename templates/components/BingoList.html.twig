@@ -1,11 +1,11 @@
 {% import 'macros.html.twig' as macros %}
 <div {{ attributes }}>
-    {% component PageHeader with {title: 'Bingos', spacing: 5} %}
+    {% component PageHeader with {title: 'nav.referee.bingos'|trans, spacing: 5} %}
         {% block after_title %}
             {% if not is_granted('ROLE_ADMIN') %}
                 <twig:PostForm :action="path('app_referee_bingo_add_season')" :tokenId="'add-season'">
                     <button type="submit" class="btn btn-outline-primary px-2">
-                        {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }} Nouvelle saison
+                        {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }} {{ 'bingo.list.new_season'|trans }}
                     </button>
                 </twig:PostForm>
             {% endif %}
@@ -13,7 +13,7 @@
     {% endcomponent %}
 
     {% if this.bingosBySeason is empty and this.groups is empty %}
-        {{ macros.empty_state('Aucun bingo créé', false) }}
+        {{ macros.empty_state('bingo.list.empty'|trans, false) }}
     {% else %}
         {# An administrator sees the bingos group by group, a referee a single list. #}
         {% for section in this.groups|default([null]) %}
@@ -23,7 +23,7 @@
                 <h2 class="h3 mb-0">{{ section.name }}</h2>
                 <twig:PostForm :action="path('app_referee_bingo_add_season', groupQuery)" :tokenId="'add-season'">
                     <button type="submit" class="btn btn-outline-primary px-2">
-                        {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }} Nouvelle saison
+                        {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }} {{ 'bingo.list.new_season'|trans }}
                     </button>
                 </twig:PostForm>
             </div>
@@ -41,19 +41,15 @@
                     {% set gaps = gaps|merge([i]) %}
                 {% endif %}
             {% endfor %}
-            {% if gaps|length == 1 %}
-                {% set gapLabel = 'Le round ' ~ gaps|join(', ') ~ ' est manquant' %}
-            {% elseif gaps|length > 1 %}
-                {% set gapLabel = 'Les rounds ' ~ gaps|join(', ') ~ ' sont manquants' %}
-            {% endif %}
+            {% set gapLabel = 'bingo.list.missing_rounds'|trans({'%count%': gaps|length, '%rounds%': gaps|join(', ')}) %}
             <div class="{% if not loop.first %}mt-4{% endif %}">
                 <div class="season-accent season-accent-{{ loop.index0 % 6 + 1 }}">
                     <div class="d-flex align-items-center mb-2 gap-2">
-                        <h3 class="card-title mb-2">Saison {{ season }}</h3>
-                        <span class="badge season-count-badge">{{ rounds|length }} rounds</span>
+                        <h3 class="card-title mb-2">{{ 'season.label'|trans({'%season%': season}) }}</h3>
+                        <span class="badge season-count-badge">{{ 'round.count'|trans({'%count%': rounds|length}) }}</span>
                         <twig:PostForm :action="path('app_referee_bingo_add_round', groupQuery|merge({season: season}))" :tokenId="'add-round-' ~ season">
                             <button type="submit" class="btn btn-sm btn-outline-primary">
-                                {{ ux_icon('tabler:plus', {height: '14', width: '14'}) }}&nbsp;Nouveau round
+                                {{ ux_icon('tabler:plus', {height: '14', width: '14'}) }}&nbsp;{{ 'bingo.list.new_round'|trans }}
                             </button>
                         </twig:PostForm>
                     </div>
@@ -65,15 +61,15 @@
                             {% set isIncomplete = (comp ? comp.square_count : 0) < constant('App\\Entity\\GameRound::EXPECTED_SQUARES') or (comp ? comp.incomplete_content : false) %}
                             {% set tooltipParts = [] %}
                             {% if isDuplicate %}
-                                {% set tooltipParts = tooltipParts|merge(['Doublon détecté, modifiez le numéro de round sur la fiche pour corriger']) %}
+                                {% set tooltipParts = tooltipParts|merge(['bingo.list.duplicate'|trans]) %}
                             {% endif %}
                             {% if isIncomplete %}
-                                {% set tooltipParts = tooltipParts|merge(['Bingo incomplet']) %}
+                                {% set tooltipParts = tooltipParts|merge(['bingo.list.incomplete'|trans]) %}
                             {% endif %}
                             <a href="{{ path('app_referee_bingo_edit', {id: bingo.id}) }}"
                                class="round-pill{% if isDuplicate %} round-pill--duplicate{% endif %}{% if isIncomplete %} round-pill--incomplete{% endif %}"
                                {% if tooltipParts|length > 0 %}data-bs-toggle="tooltip" data-bs-title="{{ tooltipParts|join(' · ') }}"{% endif %}>
-                                Round {{ bingo.number }}
+                                {{ 'round.number'|trans({'%number%': bingo.number}) }}
                                 {{ ux_icon('tabler:pencil', {height: '16', width: '16'}) }}
                                 {% if isIncomplete or isDuplicate %}
                                     {{ ux_icon('tabler:alert-triangle', {height: '14', width: '14'}) }}
@@ -84,10 +80,10 @@
 
                     {% if gaps is not empty %}
                         <div class="alert alert-warning py-2 px-3 mb-0 d-flex align-items-center gap-2">
-                            <span>{{ gapLabel }}.</span>
+                            <span>{{ gapLabel }}</span>
                             <twig:PostForm :action="path('app_referee_bingo_fill_gaps', groupQuery|merge({season: season}))" :tokenId="'fill-gaps-' ~ season" class="d-inline">
                                 <button type="submit" class="btn btn-sm btn-warning">
-                                    Combler
+                                    {{ 'bingo.list.fill_gaps'|trans }}
                                 </button>
                             </twig:PostForm>
                         </div>

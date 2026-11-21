@@ -5,10 +5,10 @@
     <table class="game-points">
         <thead>
             <tr>
-                <th>Règle</th>
-                <th>Valeur</th>
-                <th>Coefficient</th>
-                <th>Points</th>
+                <th>{{ 'game.points.rule'|trans }}</th>
+                <th>{{ 'game.points.value'|trans }}</th>
+                <th>{{ 'form.rule.coefficient'|trans }}</th>
+                <th>{{ 'game.points.points'|trans }}</th>
             </tr>
         </thead>
         <tbody>
@@ -19,7 +19,7 @@
                     <td class="hud-num">
                         {% if editable and not rule.computed %}
                             <input type="number" step="1" class="form-control form-control-sm game-points-input"
-                                   aria-label="Valeur : {{ rule.label }}"
+                                   aria-label="{{ 'game.points.value_of'|trans({'%rule%': rule.label}) }}"
                                    data-model="ruleValues[{{ rule.id }}]"
                                    value="{{ ruleValues[rule.id] ?? 0 }}">
                         {% else %}
@@ -33,7 +33,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <th colspan="3">Total</th>
+                <th colspan="3">{{ 'game.points.total'|trans }}</th>
                 <th class="game-points-value hud-num">{{ macros.signed(score.total) }}</th>
             </tr>
         </tfoot>
@@ -44,7 +44,7 @@
                     data-action="live#action"
                     data-live-action-param="saveRuleValues">
                 {{ ux_icon('tabler:device-floppy') }}
-                Enregistrer les valeurs
+                {{ 'game.points.save'|trans }}
             </button>
         </div>
     {% endif %}

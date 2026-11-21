@@ -8,7 +8,7 @@
     {{ form_errors(form) }}
     <div class="card-body">
         {% if this.locked %}
-            <twig:Alert type="info" icon="lock">Cette équipe a une partie en cours ou terminée&nbsp;: elle ne peut plus être modifiée.</twig:Alert>
+            <twig:Alert type="info" icon="lock">{{ 'team.form.locked'|trans }}</twig:Alert>
         {% endif %}
         {# Also disables the captain buttons, written by hand. #}
         <fieldset{% if this.locked %} disabled{% endif %}>
@@ -21,15 +21,15 @@
                 </div>
             {% endif %}
             <div class="mb-3">
-                {{ form_label(form.name, 'Nom de l\'équipe', {label_attr: {class: 'form-label text-nowrap'}}) }}
+                {{ form_label(form.name, 'team.form.name'|trans, {label_attr: {class: 'form-label text-nowrap'}}) }}
                 {{ form_widget(form.name) }}
                 {{ form_errors(form.name) }}
             </div>
 
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="form-label mb-0">Membres</span>
+                <span class="form-label mb-0">{{ 'team.form.members'|trans }}</span>
                 {{ form_widget(form.members.vars.button_add, {
-                    label: ux_icon('tabler:plus', {height: '18', width: '18'})~'&nbsp;Nouveau membre',
+                    label: ux_icon('tabler:plus', {height: '18', width: '18'})~'&nbsp;'~'team.form.add_member'|trans,
                     label_html: true,
                     attr: {
                         class: 'btn-outline-primary',
@@ -57,8 +57,8 @@
                                         class="btn-captain {% if member_form.captain.vars.data %}btn-captain-active{% endif %}"
                                         data-referee--team-form-target="button"
                                         data-action="click->referee--team-form#selectCaptain"
-                                        title="{% if not member_form.captain.vars.data %}Faire de ce membre le capitaine{% endif %}"
-                                        aria-label="{% if not member_form.captain.vars.data %}Faire de ce membre le capitaine{% endif %}">
+                                        title="{% if not member_form.captain.vars.data %}{{ 'team.form.make_captain'|trans }}{% endif %}"
+                                        aria-label="{% if not member_form.captain.vars.data %}{{ 'team.form.make_captain'|trans }}{% endif %}">
                                     {{ ux_icon('tabler:crown', {height: '18', width: '18'}) }}
                                 </button>
                             </td>
@@ -74,7 +74,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="3" class="text-body-secondary text-center">Aucun membre pour l'instant.</td>
+                            <td colspan="3" class="text-body-secondary text-center">{{ 'team.form.no_members'|trans }}</td>
                         </tr>
                     {% endfor %}
                     </tbody>
@@ -85,7 +85,7 @@
     <div class="card-footer mt-3">
         <twig:FormFooterActions
             :deleteAction="mode == 'edit' ? 'click->referee--team-form#openDeleteModal' : null"
-            :deleteDisabledReason="mode == 'edit' and team.games is not empty ? 'Impossible de supprimer une équipe qui a des parties' : null"
+            :deleteDisabledReason="mode == 'edit' and team.games is not empty ? 'team.form.delete_disabled'|trans : null"
             :canSave="not this.locked"
         />
     </div>
@@ -94,14 +94,14 @@
     {% if mode == 'edit' %}
         {% component ConfirmModal with {
             id: 'delete-team-modal',
-            title: 'Confirmation de la suppression',
-            confirmLabel: 'Supprimer',
+            title: 'team.delete.title'|trans,
+            confirmLabel: 'common.delete'|trans,
             confirmIcon: 'trash',
             action: path('app_referee_team_delete', {id: team.id}),
             tokenId: 'delete-team',
         } %}
             {% block content %}
-                Supprimer l'équipe <strong>{{ team }}</strong>&nbsp;?
+                {{ 'team.delete.confirm'|trans({'%name%': team|e})|raw }}
             {% endblock %}
         {% endcomponent %}
     {% endif %}

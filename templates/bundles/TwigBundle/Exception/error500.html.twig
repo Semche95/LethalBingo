@@ -1,5 +1,5 @@
 {% extends '@Twig/Exception/error.html.twig' %}
 
-{% block error_title %}Erreur serveur{% endblock %}
-{% block error_description %}Une erreur inattendue s'est produite sur le serveur. Veuillez réessayer ultérieurement.{% endblock %}
+{% block error_title %}{{ 'error.500.title'|trans }}{% endblock %}
+{% block error_description %}{{ 'error.500.description'|trans }}{% endblock %}
 {% block error_gif %}dropship.gif{% endblock %}

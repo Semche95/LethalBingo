@@ -1,4 +1,5 @@
-{# One highlight of the list, rendered on the page and returned when a highlight is marked #}
+{# One highlight of the list, rendered on the page and returned when a highlight is marked.
+   editable: the note can be changed and the highlight deleted (game in progress only) #}
 {% import 'macros.html.twig' as macros %}
 {# During the game, the time of day the referee can relate to; once it is over, the elapsed time since the start too #}
 {% set markedAt = highlight.markedAt|date('H:i:s') %}
@@ -13,18 +14,18 @@
     <div class="game-highlight-line{{ editable ? '' : ' align-items-baseline' }}" data-game-highlight-view>
         <span class="font-monospace">{{ markedAt }}</span>
         {% if not editable %}
-            <span class="font-monospace text-secondary" title="Depuis le lancement">{{ elapsed }}</span>
+            <span class="font-monospace text-secondary" title="{{ 'game.highlights.since_launch'|trans }}">{{ elapsed }}</span>
         {% endif %}
         {% if editable %}
             <input type="text"
                    class="form-control form-control-sm"
                    value="{{ highlight.note }}"
-                   placeholder="Note"
-                   aria-label="Note du temps fort de {{ markedAt }}"
+                   placeholder="{{ 'game.highlights.note'|trans }}"
+                   aria-label="{{ 'game.highlights.note_of'|trans({'%time%': markedAt}) }}"
                    data-action="input->game--game-highlights#saveNote">
             <button type="button"
                     class="btn btn-sm btn-icon btn-ghost-secondary game-highlight-delete"
-                    aria-label="Supprimer le temps fort de {{ markedAt }}"
+                    aria-label="{{ 'game.highlights.delete_of'|trans({'%time%': markedAt}) }}"
                     data-action="game--game-highlights#askDelete">
                 {{ ux_icon('tabler:trash', {height: '18', width: '18'}) }}
             </button>
@@ -34,12 +35,12 @@
     </div>
     {% if editable %}
         <div class="game-highlight-line d-none" data-game-highlight-confirm>
-            <span class="flex-fill">Supprimer {{ markedAt }}&nbsp;?</span>
+            <span class="flex-fill">{{ 'game.highlights.confirm_delete'|trans({'%time%': markedAt}) }}</span>
             <button type="button" class="btn btn-sm btn-ghost-secondary" data-action="game--game-highlights#cancelDelete">
-                Annuler
+                {{ 'common.cancel'|trans }}
             </button>
             <button type="button" class="btn btn-sm btn-danger" data-action="game--game-highlights#delete">
-                Supprimer
+                {{ 'common.delete'|trans }}
             </button>
         </div>
     {% endif %}

@@ -3,3 +3,427 @@ locale:
         label: Language
     en: English
     fr: French
+
+common:
+    close: "Close"
+    cancel: "Cancel"
+    back: "Back"
+    save: "Save"
+    delete: "Delete"
+    colon: ":"
+
+demo:
+    banner: "<strong>Demo mode</strong>: no data is saved, changes disappear on the next page."
+    role:
+        referee: "Referee"
+        admin: "Administrator"
+    accounts:
+        title: "Demo accounts"
+
+nav:
+    home: "Home"
+    dashboard: "Dashboard"
+    accounts: "Accounts"
+    login: "Log in"
+    logout: "Log out"
+    profile: "Profile"
+    referee:
+        dashboard: "Dashboard"
+        games: "Games"
+        bingos: "Bingos"
+        teams: "Teams"
+        rules: "Rules"
+
+theme:
+    label: "Theme"
+    light: "Light"
+    dark: "Dark"
+    system: "System"
+
+login:
+    title: "Log in"
+    logo_alt: "Logo"
+    subtitle: "Access your Lethal Bingo space"
+    username: "Username"
+    username_placeholder: "Enter your username"
+    password: "Password"
+    password_placeholder: "Enter your password"
+    remember_me: "Remember me"
+    submit: "Log in"
+
+profile:
+    role:
+        admin: "Administrator"
+        referee: "Referee"
+    last_login: "Previous login on %date%"
+    first_login: "First login"
+    shortcuts: "Shortcuts"
+    password:
+        title: "Password"
+        subtitle: "Enter your current password, then choose a new one."
+        submit: "Change password"
+        changed: "Your password has been changed."
+    sessions:
+        title: "Sessions"
+        subtitle: "Logs out every other browser signed in to this account. Changing the password has the same effect."
+        logout_others: "Log out other sessions"
+
+error:
+    back_home: "Back to home"
+    unknown:
+        title: "An error occurred"
+        description: "An unknown error occurred while processing your request."
+    403:
+        title: "Access denied"
+        description: "You do not have the permissions required to access this page."
+    404:
+        title: "Page not found"
+        description: "The page you are looking for does not exist or has been moved."
+    500:
+        title: "Server error"
+        description: "An unexpected error occurred on the server. Please try again later."
+
+home:
+    hero:
+        description: "Create, manage and take part in bingo games set in the world of Lethal Company."
+    player:
+        title: "Player area"
+        features:
+            grid: "Access your personal bingo grid"
+            progress: "Follow your progress in real time"
+            results: "Browse the results of finished games"
+        tag: "Simple access, focused on the game"
+    referee:
+        title: "Referee area"
+        features:
+            games: "Create and manage bingo games"
+            grids: "Set up custom grids"
+            teams: "Manage the participating teams"
+            validate: "Validate squares in real time"
+        tag: "Full administration dashboard"
+    rules:
+        title: "Game rules"
+        intro: "To keep the experience fair for every participant:"
+        no_mods: "No mods allowed, pure vanilla only"
+        no_remake: "No remake (except a crash at the start of the game)"
+        no_outside_communication: "No communicating through any channel other than the game"
+        shovel: "At the start of each day, except on a selling day, kill the admin with a shovel and leave the shovel in the ship"
+    cta:
+        guest:
+            title: "Ready to start?"
+            description: "Log in to reach the dashboard and manage bingo games."
+        referee:
+            title: "Welcome back!"
+            description: "Go to your dashboard to manage the games."
+        player:
+            title: "Welcome!"
+            description: "Ask your referee for access to your bingo grid."
+
+dashboard:
+    title: "Dashboard"
+    subtitle: "Run your games, bingos and teams"
+    cards:
+        game:
+            title: "Games"
+            desc: "Create and manage your bingo games"
+            link: "Manage games"
+        bingo:
+            title: "Bingos"
+            desc: "Create and customize your bingo grids"
+            link: "Manage bingos"
+        team:
+            title: "Teams"
+            desc: "Organize and manage your teams"
+            link: "Manage teams"
+    recent:
+        title: "Recent activity"
+        games:
+            title: "Latest games"
+            empty: "No game created yet."
+            add: "Create a game"
+        bingos:
+            title: "Latest bingos"
+            empty: "No bingo created yet."
+            add: "Create a bingo"
+        teams:
+            title: "Latest teams"
+            empty: "No team created yet."
+            add: "Create a team"
+
+round:
+    label: "Round %number% Season %season%"
+    number: "Round %number%"
+
+season:
+    label: "Season %season%"
+
+team:
+    modal:
+        new: "New team"
+        edit: "Edit team"
+    saved: "Team saved"
+    form:
+        locked: "This team has a game in progress or finished: it can no longer be edited."
+        name: "Team name"
+        members: "Members"
+        add_member: "New member"
+        make_captain: "Make this member the captain"
+        no_members: "No members yet."
+        delete_disabled: "Cannot delete a team that has games"
+    delete:
+        title: "Confirm deletion"
+        confirm: "Delete the team <strong>%name%</strong>?"
+    list:
+        search: "Search for a team or a member"
+        new: "New team"
+        no_match: "No team matches your search."
+        empty: "No teams yet."
+
+rule:
+    modal:
+        new: "New rule"
+        edit: "Edit rule"
+    form:
+        measure_placeholder: "E.g. Days in a row"
+        measure_hint: "What you will count during the game, for example days or money."
+        computed_hint: "Computed by the application from the game grid."
+        coefficient_hint: "Points per unit of the measure, for example 100 points per day in a row. A negative number removes points."
+    list:
+        title: "Scoring rules"
+        new: "New rule"
+        empty: "No scoring rules yet."
+        value: "Value"
+        computed: "Computed by the application"
+        entered: "Entered by the referee"
+        delete_disabled: "Rule computed by the application: only its coefficient can be changed"
+    delete:
+        title: "Delete rule"
+        confirm: "The rule \"<strong>%name%</strong>\" will be permanently deleted and removed from the rounds that apply it."
+
+bingo:
+    square:
+        category_placeholder: "- Category -"
+        visible: "Visible square"
+        hidden: "Hidden square"
+        reveal: "Reveal the square"
+        conceal: "Hide the square"
+        validate: "Validate the square"
+        invalidate: "Invalidate the square"
+    list:
+        new_season: "New season"
+        new_round: "New round"
+        empty: "No bingo created"
+        duplicate: "Duplicate detected, change the round number on the form to fix it"
+        incomplete: "Incomplete bingo"
+        fill_gaps: "Fill in"
+    form:
+        new: "New bingo"
+        edit: "Bingo details"
+        locked: "This bingo is used by a game in progress or finished: it can no longer be edited."
+        incomplete: "This bingo is incomplete. Fill in the missing squares before you can use it in a game."
+        delete_disabled: "Cannot delete a bingo that has games"
+    delete:
+        title: "Confirm deletion"
+        confirm: "Delete the bingo <strong>%name%</strong>?"
+
+game:
+    back_home: "Back to home"
+    notes:
+        title: "Notes"
+        placeholder: "Take notes here..."
+        autosaved: "Notes saved automatically"
+        toggle: "Show or hide the notes"
+        show: "Show the notes"
+    status:
+        finished: "Finished"
+        in_progress: "In progress"
+        upcoming: "Upcoming"
+        not_started: "Not started"
+    title:
+        team: "Team %team%"
+        bingo: "Bingo %round%"
+    list:
+        new: "New game"
+        empty: "No game created"
+    points:
+        rule: "Rule"
+        value: "Value"
+        points: "Points"
+        total: "Total"
+        save: "Save values"
+        value_of: "Value: %rule%"
+        saved: "Values saved"
+    highlights:
+        mark: "Mark a highlight"
+        title: "Highlights"
+        none: "No highlights"
+        since_launch: "Since launch"
+        note: "Note"
+        note_of: "Note of the highlight at %time%"
+        delete_of: "Delete the highlight at %time%"
+        confirm_delete: "Delete %time%?"
+    history:
+        launch: "Launch · %time%"
+        actions:
+            reveal: "revealed"
+            conceal: "hidden"
+            validate: "validated"
+            invalidate: "invalidated"
+        panel: "Game history"
+        title: "History"
+        status:
+            finished: "Game finished"
+            in_progress: "Game in progress"
+            not_started: "Game not started"
+        close: "Close the history"
+        empty: "No action yet.<br>Revealed, hidden, validated or invalidated squares and highlights will appear here."
+        highlight: "Highlight"
+        no_note: "No note"
+        toggle: "Show or hide the history"
+        show: "Show the history"
+    frame:
+        duration: "Game duration"
+        started_at: "Game started on <span class='hud-num'>%date%</span> at <span class='hud-num'>%time%</span>"
+        finished_at: "Game finished on <span class='hud-num'>%date%</span> at <span class='hud-num'>%time%</span>"
+        back_to_dashboard: "Back to the dashboard"
+        start: "Start the game"
+        stop: "Stop the game"
+        reset: "Reset"
+        points: "Points"
+        steps: "Steps"
+        rules: "Rules"
+    start_modal:
+        title: "Previous round not finished"
+        message: "Team <strong>%team%</strong> has not finished round <span class='hud-num'>%round%</span>: %reason%. Start the game anyway?"
+        reasons:
+            no_game: "no game was created for this round"
+            not_started: "its game has not been started yet"
+            in_progress: "its game is still in progress"
+    reset_modal:
+        title: "Confirm reset"
+        message: "Reset the game? This cannot be undone: every square returns to its initial state and the game is considered never played."
+    stop_modal:
+        title: "Confirm stopping the game"
+        message: "Stop the game? This will end the game in progress."
+    form:
+        new: "New game"
+        edit: "Game details"
+        subtitle: "Choose the bingo and the team that will play it"
+        started_at: "started on %date%"
+        finished_at: "finished on %date%"
+        finished: "The game is finished: the bingo, the team and the timer can no longer be edited."
+        in_progress: "The game is in progress: the bingo, the team and the timer can no longer be edited."
+        settings:
+            title: "Settings"
+            subtitle: "The bingo played, the team taking part and the timer."
+        duration: "Duration"
+        duration_hint: "%hours% h %minutes% min at most. Without a time limit, the timer shows the time elapsed since launch."
+        unit:
+            hours: "h"
+            minutes: "min"
+        delete_disabled: "Cannot delete a game that has started or finished"
+        link_pending: "The link to send to the players will be created when the game is saved."
+        players:
+            title: "Player access"
+            subtitle_live: "Players follow the game with this link, no account needed."
+            subtitle_finished: "Players find the summary with this link."
+            link: "Game link"
+            copy: "Copy the link"
+            new_link: "New link"
+            join: "Join the game"
+            summary: "Summary"
+    delete:
+        title: "Confirm deletion"
+        confirm: "Delete the game of <strong>%team%</strong> on <strong>%round%</strong>?"
+    regenerate:
+        title: "Generate a new link"
+        confirm_label: "Generate"
+        question: "Generate a new link for the game?"
+        warning: "The old link will stop working: you will have to send the new one to the players."
+
+timer:
+    elapsed: "Elapsed time"
+    remaining: "Time remaining"
+    paused: "PAUSED"
+    enable_sound: "Enable alert sounds"
+    adjust: "Adjust the time"
+    duration_label: "Duration (min:s)"
+    duration_invalid: "Expected format: min:s, for example 2:30"
+    remove: "Remove"
+    add: "Add"
+    debug_set: "Set to %time%"
+    resume: "Resume the game"
+    pause: "Pause"
+
+admin:
+    accounts:
+        subtitle: "Create referee accounts, change their role or group and reset their password"
+        generated: "Password of <strong>%username%</strong>, shown only once: pass it on to its owner, who will change it from their profile."
+        new:
+            title: "New referee account"
+            subtitle: "The password is generated and shown only once after creation."
+            submit: "Create the account"
+        table:
+            username: "Username"
+            role_group: "Role and group"
+        own_role: "Your own role cannot be changed"
+        role_of: "Role of %username%"
+        group_of: "Group of %username%"
+        group_placeholder: "- Group -"
+        reset_password: "Reset the password"
+        own_password: "Change your password from your profile"
+        own_delete: "You cannot delete your own account"
+        delete:
+            title: "Delete the account"
+            confirm: "Delete the account of <strong>%username%</strong>? This cannot be undone."
+    groups:
+        title: "Groups"
+        name: "Group name"
+        name_of: "Name of the group %name%"
+        rename: "Rename"
+        delete_disabled: "A group can only be deleted when it is empty"
+        new:
+            title: "New group"
+            subtitle: "A group gathers referees who prepare and referee their own bingos together."
+            submit: "Create the group"
+        table:
+            name: "Name"
+            content: "Content"
+        delete:
+            title: "Delete the group"
+            confirm: "Delete the group <strong>%name%</strong>? This cannot be undone."
+
+form:
+    placeholder:
+        choose: "- Choose -"
+    user:
+        username: "Username"
+    group:
+        label: "Group"
+    team_member:
+        name: "Member"
+        captain: "Captain"
+    team:
+        name: "Name"
+        group_locked: "Cannot change the group of a team that has games"
+    bingo:
+        round: "Round"
+        season: "Season"
+        rules: "Rules"
+        rules_help: "Scoring rules applied to the games of this round"
+        group_locked: "Cannot change the group of a bingo that has games"
+    rule:
+        measure: "Measure"
+        coefficient: "Coefficient"
+        group_locked: "Cannot change the group of a rule that is computed or applied by a bingo"
+    game:
+        team: "Team"
+        round: "Bingo"
+        round_incomplete: "%round% (incomplete)"
+        has_countdown: "Limit the time"
+        countdown_hours: "Hours"
+        countdown_minutes: "Minutes"
+    password:
+        current: "Current password"
+        new: "New password"
+        confirm: "Confirm the new password"

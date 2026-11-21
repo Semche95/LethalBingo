@@ -27,20 +27,21 @@ class BingoFormType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $this->groupField->add($builder, $options['group_locked'], 'Impossible de changer le groupe d\'un bingo qui a des parties');
+        $this->groupField->add($builder, $options['group_locked'], 'form.bingo.group_locked');
 
         $builder
-            ->add('round', IntegerType::class, ['attr' => ['min' => 1, 'pattern' => '[0-9]*']])
-            ->add('season', IntegerType::class, ['label' => 'Saison', 'attr' => ['min' => 1, 'pattern' => '[0-9]*']])
+            ->add('round', IntegerType::class, ['label' => 'form.bingo.round', 'attr' => ['min' => 1, 'pattern' => '[0-9]*']])
+            ->add('season', IntegerType::class, ['label' => 'form.bingo.season', 'attr' => ['min' => 1, 'pattern' => '[0-9]*']])
             ->add('rules', EntityType::class, [
-                'label' => 'Règles',
-                'help' => 'Règles de scoring appliquées aux parties de ce round',
+                'label' => 'form.bingo.rules',
+                'help' => 'form.bingo.rules_help',
                 'help_attr' => ['class' => 'mb-2'],
                 'class' => Rule::class,
                 'choices' => $this->ruleRepository->findAllOrdered(),
                 'choice_label' => static fn (Rule $rule): string => $rule->getLabel(),
                 // The bingo form only shows the rules of the chosen group (referee--bingo-form).
                 'choice_attr' => static fn (Rule $rule): array => ['data-group-id' => $rule->getRefereeGroup()?->getId()],
+                'choice_translation_domain' => false,
                 'multiple' => true,
                 'expanded' => true,
                 'required' => false,
@@ -64,7 +65,6 @@ class BingoFormType extends AbstractType
             'data_class' => BingoDto::class,
             // The games of a bingo are in its group: it stays there while it has games.
             'group_locked' => false,
-            'translation_domain' => false,
         ]);
         $resolver->setAllowedTypes('group_locked', 'bool');
     }

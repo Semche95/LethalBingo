@@ -7,8 +7,8 @@
     <div class="position-fixed game-top-actions end-0 me-3 d-flex gap-2 z-1{{ is_granted('ROLE_REFEREE') ? ' game-top-actions-beside-history' }}">
         <twig:ThemeSwitcher buttonClass="btn btn-icon btn-overlay" iconSize="20" />
         <twig:LocaleSwitcher buttonClass="btn btn-icon btn-overlay" iconSize="20" />
-        <a href="{{ path('app_home') }}" class="btn btn-icon btn-overlay" aria-label="Retour à l'accueil"
-           title="Retour à l'accueil">
+        <a href="{{ path('app_home') }}" class="btn btn-icon btn-overlay" aria-label="{{ 'game.back_home'|trans }}"
+           title="{{ 'game.back_home'|trans }}">
             {{ ux_icon('mdi:home', {height: '20', width: '20'}) }}
         </a>
     </div>
@@ -23,17 +23,17 @@
                 'data-game--game-notes-target': 'token',
             }) }}
             <div class="notes-sidebar" {{ stimulus_target('game--game-notes', 'panel') }}>
-                <h3 class="hud-label hud-label-green m-0">Notes</h3>
+                <h3 class="hud-label hud-label-green m-0">{{ 'game.notes.title'|trans }}</h3>
                 <textarea
                         class="form-control resize-vertical notes-textarea"
                         rows="50"
-                        placeholder="Prenez des notes ici..."
-                        aria-label="Notes"
+                        placeholder="{{ 'game.notes.placeholder'|trans }}"
+                        aria-label="{{ 'game.notes.title'|trans }}"
                     {{ stimulus_target('game--game-notes', 'notes') }}
                     data-action="input->game--game-notes#saveNotes resize->game--game-notes#saveTextareaHeight"
                 >{{ game.notes }}</textarea>
                 <div class="text-secondary small" {{ stimulus_target('game--game-notes', 'status') }}>
-                    Notes sauvegardées automatiquement
+                    {{ 'game.notes.autosaved'|trans }}
                 </div>
             </div>
 
@@ -42,8 +42,8 @@
                     class="btn btn-icon btn-overlay notes-toggle-btn"
                     {{ stimulus_target('game--game-notes', 'toggle') }}
                     data-action="click->game--game-notes#togglePanel"
-                    aria-label="Afficher/masquer les notes"
-                    title="Afficher les notes">
+                    aria-label="{{ 'game.notes.toggle'|trans }}"
+                    title="{{ 'game.notes.show'|trans }}">
                 {{ ux_icon('mdi:note-text', {height: '20', width: '20'}) }}
             </button>
         </div>

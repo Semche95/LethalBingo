@@ -4,6 +4,6 @@
 <div{{ attributes.defaults({class: 'nav-item ' ~ macros.active_class(activePrefix ?: route, activePrefix is not same as(false))}) }}>
     <a class="nav-link" href="{{ path(route) }}">
         {{ ux_icon('tabler:' ~ icon, {class: 'w-4 h-4'}) }}
-        <span class="nav-link-title">{{ label }}</span>
+        <span class="nav-link-title">{{ label|trans }}</span>
     </a>
 </div>

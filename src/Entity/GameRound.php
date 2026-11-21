@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Stringable;
+use Symfony\Component\Translation\TranslatableMessage;
 
 #[ORM\Entity(repositoryClass: GameRoundRepository::class)]
 class GameRound implements Stringable, RefereeGroupOwnerInterface
@@ -132,6 +133,14 @@ class GameRound implements Stringable, RefereeGroupOwnerInterface
     public function getSeason(): int
     {
         return $this->season;
+    }
+
+    /**
+     * Title of the round, as « Round 3 Season 2 », translated where it is displayed.
+     */
+    public function getLabel(): TranslatableMessage
+    {
+        return new TranslatableMessage('round.label', ['%number%' => $this->number, '%season%' => $this->season]);
     }
 
     public function setSeason(int $season): static

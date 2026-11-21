@@ -29,10 +29,10 @@ class RuleControllerTest extends ControllerTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('table', 'Cases validées');
-        self::assertSelectorTextContains('table', 'Calculée par l\'application');
+        self::assertSelectorTextContains('table', 'Computed by the application');
         self::assertSelectorTextContains('table', 'Jours passés d\'affilée');
         self::assertSelectorTextContains('table', '×−100');
-        self::assertSelectorTextContains('table', 'Saisie par l\'arbitre');
+        self::assertSelectorTextContains('table', 'Entered by the referee');
     }
 
     public function testComputedRulesCannotBeDeletedFromTheList(): void

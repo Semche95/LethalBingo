@@ -27,7 +27,7 @@ class GameHighlightControllerTest extends ControllerTestCase
         $highlights = $this->findHighlights($game);
         self::assertCount(1, $highlights);
         $markedAt = $highlights[0]->getMarkedAt()->format('H:i:s');
-        self::assertSelectorExists('li.game-highlight input[aria-label="Note du temps fort de ' . $markedAt . '"]');
+        self::assertSelectorExists('li.game-highlight input[aria-label="Note of the highlight at ' . $markedAt . '"]');
         self::assertSelectorTextNotContains('li.game-highlight', '00:12:', 'The elapsed time is shown once the game is over only.');
         self::assertGreaterThanOrEqual(12 * 60, $highlights[0]->getElapsedSeconds());
         self::assertNull($highlights[0]->getNote());
@@ -168,7 +168,7 @@ class GameHighlightControllerTest extends ControllerTestCase
         $this->client->request('GET', '/game/' . $game->getSlug());
 
         self::assertSelectorExists('[data-game--game-highlights-target="listButton"][disabled]');
-        self::assertSelectorExists('[data-game--game-highlights-target="listTooltip"][data-bs-title="Aucun temps fort"]');
+        self::assertSelectorExists('[data-game--game-highlights-target="listTooltip"][data-bs-title="No highlights"]');
     }
 
     public function testPlayerSeesNoHighlight(): void

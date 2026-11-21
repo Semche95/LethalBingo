@@ -8,15 +8,15 @@ twig:
         demo:
             enabled: '%env(bool:DEMO_MODE)%'
             accounts:
-                - { role: Arbitre, username: !php/const App\DataFixtures\DemoAccounts::REFEREE_USERNAME, password: !php/const App\DataFixtures\DemoAccounts::PASSWORD }
-                - { role: Administrateur, username: !php/const App\DataFixtures\DemoAccounts::ADMIN_USERNAME, password: !php/const App\DataFixtures\DemoAccounts::PASSWORD }
+                - { role: demo.role.referee, username: !php/const App\DataFixtures\DemoAccounts::REFEREE_USERNAME, password: !php/const App\DataFixtures\DemoAccounts::PASSWORD }
+                - { role: demo.role.admin, username: !php/const App\DataFixtures\DemoAccounts::ADMIN_USERNAME, password: !php/const App\DataFixtures\DemoAccounts::PASSWORD }
         # Sections of the referee area, shared by its tabs and the profile shortcuts
         referee_sections:
-            - { route: app_referee_dashboard, icon: layout-dashboard, label: 'Tableau de bord' }
-            - { route: app_referee_game, icon: device-gamepad-2, label: Parties }
-            - { route: app_referee_bingo, icon: grid-3x3, label: Bingos }
-            - { route: app_referee_team, icon: users-group, label: Équipes }
-            - { route: app_referee_rule, icon: list-check, label: Règles }
+            - { route: app_referee_dashboard, icon: layout-dashboard, label: nav.referee.dashboard }
+            - { route: app_referee_game, icon: device-gamepad-2, label: nav.referee.games }
+            - { route: app_referee_bingo, icon: grid-3x3, label: nav.referee.bingos }
+            - { route: app_referee_team, icon: users-group, label: nav.referee.teams }
+            - { route: app_referee_rule, icon: list-check, label: nav.referee.rules }
 
 when@test:
     twig:

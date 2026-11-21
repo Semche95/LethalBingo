@@ -58,7 +58,7 @@ class BingoControllerTest extends ControllerTestCase
     public function testRejectsAnEmptySeasonAndRound(): void
     {
         $crawler = $this->client->request('GET', '/referee/bingo/add');
-        $form = $crawler->selectButton('Enregistrer')->form();
+        $form = $crawler->selectButton('Save')->form();
         $form->disableValidation();
         $form['bingo_form[season]'] = '';
         $form['bingo_form[round]'] = '';
@@ -138,7 +138,7 @@ class BingoControllerTest extends ControllerTestCase
         ]]);
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('.alert-info', 'Ce bingo est utilisé par une partie en cours ou terminée');
+        self::assertSelectorTextContains('.alert-info', 'This bingo is used by a game in progress or finished');
         self::assertSelectorExists('#bingo-form fieldset[disabled]');
         self::assertSelectorNotExists('.card-footer button[type="submit"]');
         $reloaded = $this->reload(GameRound::class, $round->getId());
@@ -198,7 +198,7 @@ class BingoControllerTest extends ControllerTestCase
         $this->em->flush();
 
         $crawler = $this->client->request('GET', '/referee/bingo/edit/' . $round->getId());
-        $form = $crawler->selectButton('Enregistrer')->form();
+        $form = $crawler->selectButton('Save')->form();
         $checkboxes = $form['bingo_form[rules]'];
         self::assertIsArray($checkboxes);
         foreach ($checkboxes as $checkbox) {
@@ -337,7 +337,7 @@ class BingoControllerTest extends ControllerTestCase
     private function submitBingoForm(string $url, int $season, int $round, array $squares): void
     {
         $crawler = $this->client->request('GET', $url);
-        $form = $crawler->selectButton('Enregistrer')->form();
+        $form = $crawler->selectButton('Save')->form();
         $form->disableValidation();
         $form['bingo_form[season]'] = (string) $season;
         $form['bingo_form[round]'] = (string) $round;

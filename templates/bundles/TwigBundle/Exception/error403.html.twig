@@ -1,5 +1,5 @@
 {% extends '@Twig/Exception/error.html.twig' %}
 
-{% block error_title %}Accès interdit{% endblock %}
-{% block error_description %}Vous n'avez pas les permissions nécessaires pour accéder à cette page.{% endblock %}
+{% block error_title %}{{ 'error.403.title'|trans }}{% endblock %}
+{% block error_description %}{{ 'error.403.description'|trans }}{% endblock %}
 {% block error_gif %}missed-jump.gif{% endblock %}

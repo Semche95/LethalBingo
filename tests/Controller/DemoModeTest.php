@@ -39,7 +39,7 @@ class DemoModeTest extends ControllerTestCase
 
         $this->client->request('GET', '/user/login');
 
-        self::assertSelectorTextContains('[role="status"]', 'Mode démo');
+        self::assertSelectorTextContains('[role="status"]', 'Demo mode');
         self::assertSelectorTextContains('.login-card', DemoAccounts::REFEREE_USERNAME);
         self::assertSelectorTextContains('.login-card', DemoAccounts::ADMIN_USERNAME);
         self::assertSelectorTextContains('.login-card', DemoAccounts::PASSWORD);
@@ -51,7 +51,7 @@ class DemoModeTest extends ControllerTestCase
         $user = $this->createUser(['ROLE_REFEREE']);
 
         $this->client->request('GET', '/user/login');
-        $this->client->submitForm('Se connecter', [
+        $this->client->submitForm('Log in', [
             '_username' => $user->getUsername(),
             '_password' => self::PASSWORD,
         ]);
@@ -68,7 +68,7 @@ class DemoModeTest extends ControllerTestCase
         $round = $this->createRound(1, 1, complete: true);
 
         $crawler = $this->client->request('GET', '/referee/game/add');
-        $form = $crawler->selectButton('Enregistrer')->form();
+        $form = $crawler->selectButton('Save')->form();
         $form->disableValidation();
         $form['game_form[team]'] = (string) $team->getId();
         $form['game_form[round]'] = (string) $round->getId();
@@ -86,7 +86,7 @@ class DemoModeTest extends ControllerTestCase
         $this->loginAsReferee();
 
         $crawler = $this->client->request('GET', '/referee/bingo/add');
-        $form = $crawler->selectButton('Enregistrer')->form();
+        $form = $crawler->selectButton('Save')->form();
         $form->disableValidation();
         $form['bingo_form[season]'] = '12';
         $form['bingo_form[round]'] = '4';
@@ -105,7 +105,7 @@ class DemoModeTest extends ControllerTestCase
         $game = $this->createGame();
 
         $crawler = $this->client->request('GET', '/referee/game/edit/' . $game->getId());
-        $this->client->submit($crawler->selectButton('Enregistrer')->form());
+        $this->client->submit($crawler->selectButton('Save')->form());
 
         self::assertResponseRedirects('/referee/game/edit/' . $game->getId());
     }
@@ -125,7 +125,7 @@ class DemoModeTest extends ControllerTestCase
         self::assertResponseRedirects('/user/profile');
         $this->client->request('GET', '/user/profile');
         self::assertResponseIsSuccessful();
-        self::assertFlash('success', 'Votre mot de passe a été modifié avec succès.');
+        self::assertFlash('success', 'Your password has been changed.');
     }
 
     public function testLoggingOutOtherSessionsKeepsTheVisitorSignedInInDemoMode(): void
@@ -199,7 +199,7 @@ class DemoModeTest extends ControllerTestCase
         $round = $this->createRound(1, 1, complete: true);
 
         $crawler = $this->client->request('GET', '/referee/game/add');
-        $form = $crawler->selectButton('Enregistrer')->form();
+        $form = $crawler->selectButton('Save')->form();
         $form->disableValidation();
         $form['game_form[team]'] = '2000000000';
         $form['game_form[round]'] = (string) $round->getId();
@@ -216,7 +216,7 @@ class DemoModeTest extends ControllerTestCase
         $round = $this->createRound(1, 1, complete: true);
 
         $crawler = $this->client->request('GET', '/referee/game/add');
-        $form = $crawler->selectButton('Enregistrer')->form();
+        $form = $crawler->selectButton('Save')->form();
         $form->disableValidation();
         $form['game_form[team]'] = '2000000000';
         $form['game_form[round]'] = (string) $round->getId();
@@ -278,7 +278,7 @@ class DemoModeTest extends ControllerTestCase
     private function loginWithRememberMe(User $user): void
     {
         $this->client->request('GET', '/user/login');
-        $this->client->submitForm('Se connecter', [
+        $this->client->submitForm('Log in', [
             '_username' => $user->getUsername(),
             '_password' => self::PASSWORD,
             '_remember_me' => true,

@@ -1,26 +1,26 @@
 {% import 'macros.html.twig' as macros %}
 <div {{ attributes }}>
-    {% component PageHeader with {title: 'Équipes', spacing: 3} %}
+    {% component PageHeader with {title: 'nav.referee.teams'|trans, spacing: 3} %}
         {% block actions %}
             <div class="team-search input-icon">
                 {{ ux_icon('tabler:search', {class: 'input-icon-svg'}) }}
                 <input
                     type="search"
                     class="form-control"
-                    placeholder="Rechercher une équipe ou un membre"
-                    title="Rechercher une équipe ou un membre"
+                    placeholder="{{ 'team.list.search'|trans }}"
+                    title="{{ 'team.list.search'|trans }}"
                     data-model="on(input)|search"
                     data-live-debounce="300"
                 >
             </div>
-            <twig:ModalLoaderLink :href="path('app_referee_team_add')" title="Nouvelle équipe" class="btn btn-primary flex-shrink-0">
-                {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }}&nbsp;Nouvelle équipe
+            <twig:ModalLoaderLink :href="path('app_referee_team_add')" title="{{ 'team.modal.new'|trans }}" class="btn btn-primary flex-shrink-0">
+                {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }}&nbsp;{{ 'team.list.new'|trans }}
             </twig:ModalLoaderLink>
         {% endblock %}
     {% endcomponent %}
 
     {% if this.teams is empty %}
-        {{ macros.empty_state(this.search is not empty ? 'Aucune équipe ne correspond à votre recherche.' : 'Aucune équipe pour le moment.') }}
+        {{ macros.empty_state(this.search is not empty ? 'team.list.no_match'|trans : 'team.list.empty'|trans) }}
     {% else %}
         <div class="team-grid">
             {% for team in this.teams %}
@@ -29,7 +29,7 @@
                     <div class="team-card-header">
                         <span class="team-card-name">{{ team.name }}</span>
                         {% if is_granted('ROLE_ADMIN') %}<span class="badge bg-secondary-lt">{{ team.group_name }}</span>{% endif %}
-                        <twig:ModalLoaderLink :href="path('app_referee_team_edit', {id: team.id})" title="Modifier l'équipe" class="btn btn-sm btn-primary-icon">
+                        <twig:ModalLoaderLink :href="path('app_referee_team_edit', {id: team.id})" title="{{ 'team.modal.edit'|trans }}" class="btn btn-sm btn-primary-icon">
                             {{ ux_icon('tabler:pencil', {height: '18', width: '18'}) }}
                         </twig:ModalLoaderLink>
                     </div>

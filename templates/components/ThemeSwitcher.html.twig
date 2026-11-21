@@ -2,14 +2,14 @@
    right from the first paint; public/theme-init.js applies and stores the choice. #}
 {% props buttonClass = 'btn', iconSize = 18 %}
 {% set choices = [
-    {preference: 'light', label: 'Clair', icon: 'tabler:sun'},
-    {preference: 'dark', label: 'Sombre', icon: 'tabler:moon'},
-    {preference: 'auto', label: 'Système', icon: 'tabler:device-desktop'},
+    {preference: 'light', label: 'theme.light'|trans, icon: 'tabler:sun'},
+    {preference: 'dark', label: 'theme.dark'|trans, icon: 'tabler:moon'},
+    {preference: 'auto', label: 'theme.system'|trans, icon: 'tabler:device-desktop'},
 ] %}
 
 <div{{ attributes.defaults({class: 'dropdown theme-switcher'}|merge(stimulus_controller('theme-switcher').toArray())) }}>
     <button type="button" class="{{ buttonClass }}" data-bs-toggle="dropdown" aria-expanded="false"
-            aria-label="Thème" title="Thème">
+            aria-label="{{ 'theme.label'|trans }}" title="{{ 'theme.label'|trans }}">
         {% for choice in choices %}
             <span class="theme-switcher-icon theme-switcher-icon-{{ choice.preference }}">
                 {{- ux_icon(choice.icon, {height: iconSize, width: iconSize}) -}}

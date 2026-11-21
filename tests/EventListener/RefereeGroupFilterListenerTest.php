@@ -91,7 +91,7 @@ class RefereeGroupFilterListenerTest extends ControllerTestCase
 
         $this->client->request('GET', '/referee/bingo');
 
-        self::assertSelectorTextContains('body', 'Saison 7');
+        self::assertSelectorTextContains('body', 'Season 7');
         self::assertSelectorTextNotContains('body', 'Saison 8');
     }
 

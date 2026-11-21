@@ -27,7 +27,7 @@ class GameFrameTest extends ControllerTestCase
         $crawler = $this->createLiveComponent('GameFrame', ['game' => $game], $this->client)->render()->crawler();
 
         self::assertCount(0, $crawler->filter('#timer-display'));
-        self::assertStringContainsString('Durée de la partie 01:46:50', $crawler->filter('.card-body')->first()->text());
+        self::assertStringContainsString('Game duration 01:46:50', $crawler->filter('.card-body')->first()->text());
     }
 
     public function testAPlayerPageOpenedWithARegeneratedLinkIsRefusedButNotTheReferee(): void
@@ -109,12 +109,12 @@ class GameFrameTest extends ControllerTestCase
         $referee = $this->createUser(['ROLE_REFEREE']);
 
         $crawler = $this->createLiveComponent('GameFrame', ['game' => $game], $this->client)->actingAs($referee)->render()->crawler();
-        self::assertCount(1, $crawler->filter('h3:contains("Étapes")'));
+        self::assertCount(1, $crawler->filter('h3:contains("Steps")'));
 
         $game->setFinishedAt(new DateTimeImmutable());
         $this->em->flush();
         $crawler = $this->createLiveComponent('GameFrame', ['game' => $game], $this->client)->actingAs($referee)->render()->crawler();
-        self::assertCount(0, $crawler->filter('h3:contains("Étapes")'));
+        self::assertCount(0, $crawler->filter('h3:contains("Steps")'));
     }
 
     public function testTheRefereeIsWarnedBeforeStartingWhenThePreviousRoundIsNotFinished(): void
@@ -129,8 +129,8 @@ class GameFrameTest extends ControllerTestCase
 
         self::assertCount(1, $crawler->filter('.game-footer-main[data-bs-target="#start-game-modal"]'));
         $warning = $crawler->filter('#start-game-modal')->text();
-        self::assertStringContainsString($game->getTeam()->getName() . " n'a pas terminé le round 1", $warning);
-        self::assertStringContainsString("sa partie n'a pas encore été démarrée", $warning);
+        self::assertStringContainsString($game->getTeam()->getName() . ' has not finished round 1', $warning);
+        self::assertStringContainsString('its game has not been started yet', $warning);
 
         // Only a warning: the start still goes through.
         $component->call('startGame');

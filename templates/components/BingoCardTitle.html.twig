@@ -1,17 +1,18 @@
+{% import 'macros.html.twig' as macros %}
 <div{{ attributes.defaults({class: 'game-title'}) }}>
-    <h1>Bingo {{ this.game.round }}</h1>
+    <h1>{{ 'game.title.bingo'|trans({'%round%': macros.round_label(this.game.round)}) }}</h1>
     {# Team and status on the same line, to keep the title short #}
     <div class="game-title-meta">
-        <h2>Équipe {{ this.game.team }}</h2>
+        <h2>{{ 'game.title.team'|trans({'%team%': this.game.team}) }}</h2>
         {% set live = this.game.started and not this.game.finished %}
         <span class="game-status-chip{{ live ? ' is-live' }}">
             <span class="status-dot {{ live ? 'status-dot-animated status-green' : 'status-secondary' }}"></span>
             {% if this.game.finished %}
-                Terminée
+                {{ 'game.status.finished'|trans }}
             {% elseif live %}
-                En cours
+                {{ 'game.status.in_progress'|trans }}
             {% else %}
-                Non démarrée
+                {{ 'game.status.not_started'|trans }}
             {% endif %}
         </span>
     </div>

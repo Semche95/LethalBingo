@@ -8,7 +8,7 @@
             <div class="hero-overlay"></div>
             <div class="hero-content">
                 <p class="hero-subtitle">Lethal Bingo</p>
-                <p class="hero-desc">Créez, gérez et participez à des parties de bingo dans l'univers de Lethal Company.</p>
+                <p class="hero-desc">{{ 'home.hero.description'|trans }}</p>
             </div>
         </div>
     </div>
@@ -21,13 +21,13 @@
                 <div class="feature-icon">
                     {{ ux_icon('tabler:user', {height: '28', width: '28'}) }}
                 </div>
-                <h3 class="feature-title">Espace joueur</h3>
+                <h3 class="feature-title">{{ 'home.player.title'|trans }}</h3>
                 <ul class="feature-list">
-                    <li>Accédez à votre grille de bingo personnelle</li>
-                    <li>Suivez votre progression en temps réel</li>
-                    <li>Consultez les résultats des parties terminées</li>
+                    <li>{{ 'home.player.features.grid'|trans }}</li>
+                    <li>{{ 'home.player.features.progress'|trans }}</li>
+                    <li>{{ 'home.player.features.results'|trans }}</li>
                 </ul>
-                <div class="feature-tag feature-tag-player">Accès simplifié, concentré sur le jeu</div>
+                <div class="feature-tag feature-tag-player">{{ 'home.player.tag'|trans }}</div>
             </div>
         </div>
 
@@ -37,14 +37,14 @@
                 <div class="feature-icon">
                     {{ ux_icon('tabler:gavel', {height: '28', width: '28'}) }}
                 </div>
-                <h3 class="feature-title">Espace arbitre</h3>
+                <h3 class="feature-title">{{ 'home.referee.title'|trans }}</h3>
                 <ul class="feature-list">
-                    <li>Créez et gérez des parties de bingo</li>
-                    <li>Configurez des grilles personnalisées</li>
-                    <li>Gérez les équipes participantes</li>
-                    <li>Validez les cases en temps réel</li>
+                    <li>{{ 'home.referee.features.games'|trans }}</li>
+                    <li>{{ 'home.referee.features.grids'|trans }}</li>
+                    <li>{{ 'home.referee.features.teams'|trans }}</li>
+                    <li>{{ 'home.referee.features.validate'|trans }}</li>
                 </ul>
-                <div class="feature-tag feature-tag-referee">Tableau de bord complet d'administration</div>
+                <div class="feature-tag feature-tag-referee">{{ 'home.referee.tag'|trans }}</div>
             </div>
         </div>
     </div>
@@ -53,26 +53,26 @@
     <div class="rules-card mb-5">
         <div class="rules-header">
             {{ ux_icon('material-symbols:rule', {height: '22', width: '22'}) }}
-            <h3 class="rules-title">Règles du jeu</h3>
+            <h3 class="rules-title">{{ 'home.rules.title'|trans }}</h3>
         </div>
         <div class="rules-body">
-            <p class="rules-intro">Pour garantir une expérience équitable pour tous les participants :</p>
+            <p class="rules-intro">{{ 'home.rules.intro'|trans }}</p>
             <ul class="rules-list">
                 <li>
                     <span class="rule-icon">{{ ux_icon('tabler:check', {height: '16', width: '16'}) }}</span>
-                    <span>Aucun mod permis, uniquement en pure vanilla</span>
+                    <span>{{ 'home.rules.no_mods'|trans }}</span>
                 </li>
                 <li>
                     <span class="rule-icon">{{ ux_icon('tabler:check', {height: '16', width: '16'}) }}</span>
-                    <span>Interdit de remake (sauf crash en début de game)</span>
+                    <span>{{ 'home.rules.no_remake'|trans }}</span>
                 </li>
                 <li>
                     <span class="rule-icon">{{ ux_icon('tabler:check', {height: '16', width: '16'}) }}</span>
-                    <span>Interdit de communiquer par une autre voie que le jeu</span>
+                    <span>{{ 'home.rules.no_outside_communication'|trans }}</span>
                 </li>
                 <li>
                     <span class="rule-icon">{{ ux_icon('tabler:check', {height: '16', width: '16'}) }}</span>
-                    <span>Au début de chaque jour, sauf vente, tuer l'admin avec une pelle et laisser la pelle dans le vaisseau</span>
+                    <span>{{ 'home.rules.shovel'|trans }}</span>
                 </li>
             </ul>
         </div>
@@ -81,22 +81,22 @@
     <!-- Call to action -->
     <div class="cta-section">
         {% if not is_granted('IS_AUTHENTICATED') %}
-            <h3 class="cta-title">Prêt à commencer ?</h3>
-            <p class="cta-desc">Connectez-vous pour accéder au tableau de bord et gérer les parties de bingo.</p>
+            <h3 class="cta-title">{{ 'home.cta.guest.title'|trans }}</h3>
+            <p class="cta-desc">{{ 'home.cta.guest.description'|trans }}</p>
             <a href="{{ path('app_login') }}" class="btn btn-primary btn-lg cta-btn">
                 {{ ux_icon('tabler:login', {height: '20', width: '20'}) }}
-                Se connecter
+                {{ 'login.submit'|trans }}
             </a>
         {% elseif is_granted('ROLE_REFEREE') %}
-            <h3 class="cta-title">Bon retour !</h3>
-            <p class="cta-desc">Accédez à votre tableau de bord pour gérer les parties.</p>
+            <h3 class="cta-title">{{ 'home.cta.referee.title'|trans }}</h3>
+            <p class="cta-desc">{{ 'home.cta.referee.description'|trans }}</p>
             <a href="{{ path('app_referee_dashboard') }}" class="btn btn-success btn-lg cta-btn">
                 {{ ux_icon('tabler:layout-dashboard', {height: '20', width: '20'}) }}
-                Tableau de bord
+                {{ 'nav.referee.dashboard'|trans }}
             </a>
         {% else %}
-            <h3 class="cta-title">Bienvenue !</h3>
-            <p class="cta-desc">Contactez votre arbitre pour accéder à votre grille de bingo.</p>
+            <h3 class="cta-title">{{ 'home.cta.player.title'|trans }}</h3>
+            <p class="cta-desc">{{ 'home.cta.player.description'|trans }}</p>
         {% endif %}
     </div>
 {% endblock %}

@@ -1,22 +1,22 @@
 {% extends 'layouts/main.html.twig' %}
 
-{% block title %}Connexion | {{ parent() }}{% endblock %}
+{% block title %}{{ 'login.title'|trans }} | {{ parent() }}{% endblock %}
 
 {% block content %}
     <div class="login-page">
         <div class="login-card">
             <div class="login-header">
-                <img src="{{ asset('assets/img/logo.png') }}" alt="Logo" class="login-logo">
-                <h2 class="login-title">Connexion</h2>
-                <p class="login-subtitle">Accédez à votre espace Lethal Bingo</p>
+                <img src="{{ asset('assets/img/logo.png') }}" alt="{{ 'login.logo_alt'|trans }}" class="login-logo">
+                <h2 class="login-title">{{ 'login.title'|trans }}</h2>
+                <p class="login-subtitle">{{ 'login.subtitle'|trans }}</p>
             </div>
 
             {% if demo.enabled %}
                 <twig:Alert type="info">
-                    <strong>Comptes de démonstration</strong>
+                    <strong>{{ 'demo.accounts.title'|trans }}</strong>
                     <ul class="list-unstyled mb-0">
                         {% for account in demo.accounts %}
-                            <li>{{ account.role }} : <code>{{ account.username }}</code> / <code>{{ account.password }}</code></li>
+                            <li>{{ account.role|trans }}{{ 'common.colon'|trans }} <code>{{ account.username }}</code> / <code>{{ account.password }}</code></li>
                         {% endfor %}
                     </ul>
                 </twig:Alert>
@@ -28,31 +28,31 @@
 
             <form action="{{ path('app_login') }}" method="post">
                 <div class="login-field">
-                    <label class="form-label" for="username">Nom d'utilisateur</label>
+                    <label class="form-label" for="username">{{ 'login.username'|trans }}</label>
                     <div class="input-icon">
                         {{ ux_icon('tabler:user', {class: 'input-icon-svg'}) }}
                         <input type="text" value="{{ last_username }}" name="_username" id="username"
-                               class="form-control" placeholder="Entrez votre identifiant" autocomplete="username" required autofocus>
+                               class="form-control" placeholder="{{ 'login.username_placeholder'|trans }}" autocomplete="username" required autofocus>
                     </div>
                 </div>
 
                 <div class="login-field">
-                    <label class="form-label" for="password">Mot de passe</label>
+                    <label class="form-label" for="password">{{ 'login.password'|trans }}</label>
                     <div class="input-icon">
                         {{ ux_icon('tabler:lock', {class: 'input-icon-svg'}) }}
                         <input type="password" name="_password" id="password" class="form-control"
-                               placeholder="Entrez votre mot de passe" autocomplete="current-password" required>
+                               placeholder="{{ 'login.password_placeholder'|trans }}" autocomplete="current-password" required>
                     </div>
                 </div>
 
                 <label class="form-check login-remember">
                     <input type="checkbox" class="form-check-input" name="_remember_me">
-                    <span class="form-check-label">Se souvenir de moi</span>
+                    <span class="form-check-label">{{ 'login.remember_me'|trans }}</span>
                 </label>
 
                 <button type="submit" class="btn btn-primary btn-lg login-btn w-100">
                     {{ ux_icon('tabler:login', {height: '18', width: '18'}) }}
-                    Se connecter
+                    {{ 'login.submit'|trans }}
                 </button>
 
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">

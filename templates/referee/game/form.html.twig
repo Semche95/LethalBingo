@@ -8,22 +8,23 @@
 
 {% block content %}
     {{ parent() }}
-    {% component PageHeader with {title: mode == 'edit' ? 'Fiche de la partie' : 'Nouvelle partie'} %}
+    {% component PageHeader with {title: mode == 'edit' ? 'game.form.edit'|trans : 'game.form.new'|trans} %}
         {% block after_title %}
             {% if mode == 'edit' %}
                 <twig:GameStatusBadge :finishedAt="game.finishedAt" :startedAt="game.startedAt" />
             {% endif %}
         {% endblock %}
         {% block subtitle %}
+            {% import 'macros.html.twig' as macros %}
             {% if mode == 'edit' %}
-                {{ game.team.name }} · {{ game.round }}
+                {{ game.team.name }} · {{ macros.round_label(game.round) }}
                 {% if game.finished %}
-                    · terminée le {{ game.finishedAt|format_date(pattern: "d MMM 'à' H:mm", locale: 'fr') }}
+                    · {{ 'game.form.finished_at'|trans({'%date%': game.finishedAt|format_datetime(pattern: 'd MMM H:mm', locale: app.request.locale)}) }}
                 {% elseif game.started %}
-                    · commencée le {{ game.startedAt|format_date(pattern: "d MMM 'à' H:mm", locale: 'fr') }}
+                    · {{ 'game.form.started_at'|trans({'%date%': game.startedAt|format_datetime(pattern: 'd MMM H:mm', locale: app.request.locale)}) }}
                 {% endif %}
             {% else %}
-                Choisissez le bingo et l'équipe qui va le jouer
+                {{ 'game.form.subtitle'|trans }}
             {% endif %}
         {% endblock %}
     {% endcomponent %}
@@ -31,7 +32,7 @@
     <div class="row g-4" {{ stimulus_controller('referee--game-form', {playedRoundIdsByTeam: playedRoundIdsByTeam|map(team => team.round_ids|json_decode)}) }} data-action="team:added@document->referee--game-form#onTeamAdded team:updated@document->referee--game-form#onTeamAdded">
         <div class="col-lg-7">
             <div class="card">
-                {{ macros.card_header('Paramètres', 'adjustments', 'Le bingo joué, l\'équipe qui y participe et le timer.') }}
+                {{ macros.card_header('game.form.settings.title'|trans, 'adjustments', 'game.form.settings.subtitle'|trans) }}
 
                 {{ form_start(form, {attr: stimulus_target('referee--game-form', 'form').toArray()}) }}
                 <div class="card-body">
@@ -39,9 +40,9 @@
                         <twig:Alert>{{ error.message }}</twig:Alert>
                     {% endfor %}
                     {% if mode == 'edit' and game.finished %}
-                        <twig:Alert type="info" icon="flag-check">La partie est terminée&nbsp;: le bingo, l'équipe et le timer ne peuvent plus être modifiés.</twig:Alert>
+                        <twig:Alert type="info" icon="flag-check">{{ 'game.form.finished'|trans }}</twig:Alert>
                     {% elseif mode == 'edit' and game.readOnly %}
-                        <twig:Alert type="info" icon="lock">La partie est en cours&nbsp;: le bingo, l'équipe et le timer ne peuvent plus être modifiés.</twig:Alert>
+                        <twig:Alert type="info" icon="lock">{{ 'game.form.in_progress'|trans }}</twig:Alert>
                     {% endif %}
 
                     <div class="mb-3" {{ stimulus_target('referee--game-form', 'round') }}>
@@ -54,8 +55,8 @@
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             {{ form_label(form.team, null, {label_attr: {class: 'mb-0'}}) }}
                             {% if mode == 'add' or not game.readOnly %}
-                                <twig:ModalLoaderLink :href="path('app_referee_team_add')" title="Nouvelle équipe" class="btn btn-sm btn-outline-primary">
-                                    {{ ux_icon('tabler:plus', {height: '16', width: '16'}) }}&nbsp;Nouvelle équipe
+                                <twig:ModalLoaderLink :href="path('app_referee_team_add')" title="{{ 'team.modal.new'|trans }}" class="btn btn-sm btn-outline-primary">
+                                    {{ ux_icon('tabler:plus', {height: '16', width: '16'}) }}&nbsp;{{ 'team.list.new'|trans }}
                                 </twig:ModalLoaderLink>
                             {% endif %}
                         </div>
@@ -67,7 +68,7 @@
                         <div class="mb-2">
                             {{ form_widget(form.hasCountdown) }}
                         </div>
-                        <div class="form-label">Durée</div>
+                        <div class="form-label">{{ 'game.form.duration'|trans }}</div>
                         {% if not form.countdownHours.vars.disabled %}
                             <div class="d-flex flex-wrap gap-2 mb-2">
                                 {% for preset in constant('App\\Dto\\GameDto::COUNTDOWN_PRESETS') %}
@@ -79,7 +80,7 @@
                             </div>
                         {% endif %}
                         <div class="row g-2">
-                            {% for field in [{field: form.countdownHours, unit: 'h'}, {field: form.countdownMinutes, unit: 'min'}] %}
+                            {% for field in [{field: form.countdownHours, unit: 'game.form.unit.hours'|trans}, {field: form.countdownMinutes, unit: 'game.form.unit.minutes'|trans}] %}
                                 <div class="col-auto">
                                     {{ form_label(field.field, null, {label_attr: {class: 'visually-hidden'}}) }}
                                     <div class="input-group countdown-duration-group">
@@ -91,7 +92,7 @@
                         </div>
                         {{ form_errors(form.countdownHours) }}
                         {{ form_errors(form.countdownMinutes) }}
-                        <div class="form-hint">{{ constant('App\\Dto\\GameDto::MAX_COUNTDOWN_HOURS') }} h {{ constant('App\\Dto\\GameDto::MAX_COUNTDOWN_MINUTES') }} min au maximum. Sans limite de temps, le timer affiche le temps écoulé depuis le lancement.</div>
+                        <div class="form-hint">{{ 'game.form.duration_hint'|trans({'%hours%': constant('App\\Dto\\GameDto::MAX_COUNTDOWN_HOURS'), '%minutes%': constant('App\\Dto\\GameDto::MAX_COUNTDOWN_MINUTES')}) }}</div>
                     </div>
                 </div>
 
@@ -99,7 +100,7 @@
                     <twig:FormFooterActions
                         :backUrl="path('app_referee_game')"
                         :deleteModalId="mode == 'edit' ? 'delete-game-modal' : null"
-                        :deleteDisabledReason="mode == 'edit' and game.readOnly ? 'Impossible de supprimer une partie démarrée ou terminée' : null"
+                        :deleteDisabledReason="mode == 'edit' and game.readOnly ? 'game.form.delete_disabled'|trans : null"
                         :canSave="mode == 'add' or not game.readOnly"
                     />
                 </div>
@@ -112,19 +113,19 @@
                 <div class="card card-dashed bg-transparent">
                     <div class="card-body text-center text-secondary py-5">
                         {{ ux_icon('tabler:link', {height: '28', width: '28', class: 'mb-2'}) }}
-                        <p class="mb-0">Le lien à envoyer aux joueurs sera créé à l'enregistrement de la partie.</p>
+                        <p class="mb-0">{{ 'game.form.link_pending'|trans }}</p>
                     </div>
                 </div>
             {% else %}
                 {% set gameUrl = url('app_game', {slug: game.slug}) %}
                 <div class="card">
-                    {{ macros.card_header('Accès des joueurs', 'link', not game.finished ? 'Les joueurs suivent la partie avec ce lien, sans compte.' : 'Les joueurs retrouvent le récapitulatif avec ce lien.') }}
+                    {{ macros.card_header('game.form.players.title'|trans, 'link', not game.finished ? 'game.form.players.subtitle_live'|trans : 'game.form.players.subtitle_finished'|trans) }}
                     <div class="card-body">
-                        <label class="form-label" for="game-link">Lien de la partie</label>
+                        <label class="form-label" for="game-link">{{ 'game.form.players.link'|trans }}</label>
                         <div class="input-group">
                             <input type="text" id="game-link" class="form-control" value="{{ gameUrl }}" readonly>
                             <button type="button" class="btn btn-outline-secondary" data-bs-toggle="tooltip"
-                                    title="Copier le lien" aria-label="Copier le lien"
+                                    title="{{ 'game.form.players.copy'|trans }}" aria-label="{{ 'game.form.players.copy'|trans }}"
                                     {{ stimulus_action('referee--game-form', 'copyGameLink', 'click', {url: gameUrl}) }}>
                                 {{ ux_icon('tabler:copy', {height: '18', width: '18'}) }}
                             </button>
@@ -134,14 +135,14 @@
                         <div class="d-flex align-items-center">
                             <button type="button" class="btn btn-ghost-secondary" data-bs-toggle="modal"
                                     data-bs-target="#regenerate-slug-modal">
-                                {{ ux_icon('tabler:refresh', {height: '18', width: '18'}) }}&nbsp;Nouveau lien
+                                {{ ux_icon('tabler:refresh', {height: '18', width: '18'}) }}&nbsp;{{ 'game.form.players.new_link'|trans }}
                             </button>
                             <a href="{{ path('app_game', {slug: game.slug}) }}"
                                class="btn {{ game.readOnly ? 'btn-primary' : 'btn-outline-primary' }} ms-auto">
                                 {% if not game.finished %}
-                                    {{ ux_icon('tabler:player-play', {height: '18', width: '18'}) }}&nbsp;Rejoindre la partie
+                                    {{ ux_icon('tabler:player-play', {height: '18', width: '18'}) }}&nbsp;{{ 'game.form.players.join'|trans }}
                                 {% else %}
-                                    {{ ux_icon('tabler:list-check', {height: '18', width: '18'}) }}&nbsp;Récapitulatif
+                                    {{ ux_icon('tabler:list-check', {height: '18', width: '18'}) }}&nbsp;{{ 'game.form.players.summary'|trans }}
                                 {% endif %}
                             </a>
                         </div>
@@ -154,29 +155,30 @@
     {% if mode == 'edit' %}
         {% component ConfirmModal with {
             id: 'delete-game-modal',
-            title: 'Confirmation de la suppression',
-            confirmLabel: 'Supprimer',
+            title: 'game.delete.title'|trans,
+            confirmLabel: 'common.delete'|trans,
             confirmIcon: 'trash',
             action: path('app_referee_game_delete', {id: game.id}),
             tokenId: 'delete-game',
         } %}
             {% block content %}
-                Supprimer la partie de <strong>{{ game.team.name }}</strong> sur le <strong>{{ game.round }}</strong>&nbsp;?
+                {% import 'macros.html.twig' as macros %}
+                {{ 'game.delete.confirm'|trans({'%team%': game.team.name|e, '%round%': macros.round_label(game.round)|e})|raw }}
             {% endblock %}
         {% endcomponent %}
 
         {% component ConfirmModal with {
             id: 'regenerate-slug-modal',
-            title: 'Générer un nouveau lien',
-            confirmLabel: 'Générer',
+            title: 'game.regenerate.title'|trans,
+            confirmLabel: 'game.regenerate.confirm_label'|trans,
             confirmIcon: 'refresh',
             status: 'warning',
             action: path('app_referee_game_regenerate_slug', {id: game.id}),
             tokenId: 'regenerate-slug',
         } %}
             {% block content %}
-                <p>Générer un nouveau lien pour la partie&nbsp;?</p>
-                <p class="mb-0">L'ancien lien cessera de fonctionner&nbsp;: il faudra envoyer le nouveau aux joueurs.</p>
+                <p>{{ 'game.regenerate.question'|trans }}</p>
+                <p class="mb-0">{{ 'game.regenerate.warning'|trans }}</p>
             {% endblock %}
         {% endcomponent %}
     {% endif %}

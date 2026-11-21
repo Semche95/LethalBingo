@@ -22,8 +22,8 @@ class GroupControllerTest extends ControllerTestCase
 
         $this->client->request('GET', '/admin/users');
 
-        self::assertAnySelectorTextContains('h2', 'Comptes');
-        self::assertAnySelectorTextContains('h2', 'Groupes');
+        self::assertAnySelectorTextContains('h2', 'Accounts');
+        self::assertAnySelectorTextContains('h2', 'Groups');
         self::assertSelectorExists('input[name="name"][value="' . $group->getName() . '"]');
     }
 

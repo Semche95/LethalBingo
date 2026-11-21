@@ -16,6 +16,7 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @extends AbstractType<GameDto>
@@ -24,14 +25,16 @@ class GameFormType extends AbstractType
 {
     // Searchable select that loses focus once a choice is made.
     private const array SELECT_OPTIONS = [
-        'placeholder' => '- Choisir -',
+        'placeholder' => 'form.placeholder.choose',
         'attr' => [
             'data-controller' => 'symfony--ux-autocomplete--autocomplete single-select-blur',
         ],
     ];
 
-    public function __construct(private readonly RolledBackTeamSubscriber $rolledBackTeamSubscriber)
-    {
+    public function __construct(
+        private readonly RolledBackTeamSubscriber $rolledBackTeamSubscriber,
+        private readonly TranslatorInterface $translator,
+    ) {
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -44,7 +47,8 @@ class GameFormType extends AbstractType
         $builder
             ->add('team', EntityType::class, [
                 'class' => Team::class,
-                'label' => 'Équipe',
+                'label' => 'form.game.team',
+                'choice_translation_domain' => false,
                 'query_builder' => $inGroup,
                 ...self::SELECT_OPTIONS,
                 'attr' => [
@@ -55,18 +59,19 @@ class GameFormType extends AbstractType
             ->add('round', EntityType::class, [
                 'class' => GameRound::class,
                 'query_builder' => $inGroup,
-                'label' => 'Bingo',
+                'label' => 'form.game.round',
+                'choice_translation_domain' => false,
                 ...self::SELECT_OPTIONS,
-                'choice_label' => fn (GameRound $gameRound): string => $gameRound->isComplete() ? (string) $gameRound : $gameRound . ' (incomplet)',
+                'choice_label' => $this->roundChoiceLabel(...),
                 'choice_attr' => fn (GameRound $gameRound): array => $gameRound->isComplete() ? [] : ['disabled' => 'disabled'],
             ])
             ->add('hasCountdown', CheckboxType::class, [
-                'label' => 'Limiter le temps',
+                'label' => 'form.game.has_countdown',
                 'required' => false,
                 'attr' => ['data-referee--game-form-target' => 'hasCountdown'],
             ])
             ->add('countdownHours', IntegerType::class, [
-                'label' => 'Heures',
+                'label' => 'form.game.countdown_hours',
                 'required' => false,
                 'attr' => [
                     'min' => 0,
@@ -75,7 +80,7 @@ class GameFormType extends AbstractType
                 ],
             ])
             ->add('countdownMinutes', IntegerType::class, [
-                'label' => 'Minutes',
+                'label' => 'form.game.countdown_minutes',
                 'required' => false,
                 'attr' => [
                     'min' => 0,
@@ -83,6 +88,13 @@ class GameFormType extends AbstractType
                     'data-referee--game-form-target' => 'countdownMinutes',
                 ],
             ]);
+    }
+
+    private function roundChoiceLabel(GameRound $gameRound): string
+    {
+        $label = $gameRound->getLabel()->trans($this->translator);
+
+        return $gameRound->isComplete() ? $label : $this->translator->trans('form.game.round_incomplete', ['%round%' => $label]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

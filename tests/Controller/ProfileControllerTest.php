@@ -47,7 +47,7 @@ class ProfileControllerTest extends ControllerTestCase
 
         self::assertSelectorExists('a[href="/referee"]');
         self::assertSelectorExists('a[href="/referee/team"]');
-        self::assertSelectorTextContains('.card-footer', 'Connexion précédente le 01/10/2026 à 10:00');
+        self::assertSelectorTextContains('.card-footer', 'Previous login on 1 Oct 2026 10:00');
     }
 
     public function testLogsOutTheOtherSessionsAndKeepsTheCurrentOne(): void
@@ -89,7 +89,7 @@ class ProfileControllerTest extends ControllerTestCase
 
         self::assertResponseRedirects('/user/profile');
         $this->client->request('GET', '/user/profile');
-        self::assertFlash('success', 'Votre mot de passe a été modifié avec succès.');
+        self::assertFlash('success', 'Your password has been changed.');
         self::assertTrue($this->isPasswordValid($user, self::NEW_PASSWORD));
     }
 

@@ -44,7 +44,7 @@ class SessionIdleTimeoutListenerTest extends ControllerTestCase
         $user = $this->createUser(['ROLE_REFEREE']);
 
         $this->client->request('GET', '/user/login');
-        $this->client->submitForm('Se connecter', ['_username' => $user->getUsername(), '_password' => self::PASSWORD]);
+        $this->client->submitForm('Log in', ['_username' => $user->getUsername(), '_password' => self::PASSWORD]);
 
         self::assertSame($this->clock->now()->getTimestamp(), $this->lastActivity());
     }
@@ -69,7 +69,7 @@ class SessionIdleTimeoutListenerTest extends ControllerTestCase
         $this->clock->sleep(self::TIMEOUT + 1);
         $this->client->request('GET', '/referee/team');
         $this->client->followRedirect();
-        $this->client->submitForm('Se connecter', ['_username' => $user->getUsername(), '_password' => self::PASSWORD]);
+        $this->client->submitForm('Log in', ['_username' => $user->getUsername(), '_password' => self::PASSWORD]);
 
         self::assertResponseRedirects('/referee');
     }
@@ -290,7 +290,7 @@ class SessionIdleTimeoutListenerTest extends ControllerTestCase
         $user = $this->createUser(['ROLE_REFEREE']);
 
         $this->client->request('GET', '/user/login');
-        $this->client->submitForm('Se connecter', [
+        $this->client->submitForm('Log in', [
             '_username' => $user->getUsername(),
             '_password' => self::PASSWORD,
             '_remember_me' => true,

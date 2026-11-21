@@ -15,8 +15,8 @@ class TeamMemberFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('name', options: ['label' => 'Membre', 'empty_data' => ''])
-            ->add('captain', options: ['label' => 'Capitaine']);
+            ->add('name', options: ['label' => 'form.team_member.name', 'empty_data' => ''])
+            ->add('captain', options: ['label' => 'form.team_member.captain']);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

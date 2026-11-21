@@ -1,5 +1,5 @@
 {% extends '@Twig/Exception/error.html.twig' %}
 
-{% block error_title %}Page non trouvée{% endblock %}
-{% block error_description %}La page que vous recherchez n'existe pas ou a été déplacée.{% endblock %}
+{% block error_title %}{{ 'error.404.title'|trans }}{% endblock %}
+{% block error_description %}{{ 'error.404.description'|trans }}{% endblock %}
 {% block error_gif %}dance.gif{% endblock %}

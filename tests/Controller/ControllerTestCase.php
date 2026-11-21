@@ -44,7 +44,7 @@ abstract class ControllerTestCase extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = self::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'fr']); // Texts are still French until the translation steps move them
+        $this->client = self::createClient();
         $this->client->disableReboot();
         self::getContainer()->set('mercure.hub.default.traceable', new MockHub(
             'https://example.com/.well-known/mercure',

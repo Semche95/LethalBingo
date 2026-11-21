@@ -1,0 +1,10 @@
+round:
+    count: "{count, plural, one {# round} other {# rounds}}"
+
+bingo:
+    list:
+        missing_rounds: "{count, plural, one {Round {rounds} is missing.} other {Rounds {rounds} are missing.}}"
+
+admin:
+    groups:
+        content: "{referees, plural, one {# referee} other {# referees}}, {teams, plural, one {# team} other {# teams}}, {bingos, plural, one {# bingo} other {# bingos}}, {games, plural, one {# game} other {# games}}, {rules, plural, one {# rule} other {# rules}}"

@@ -20,21 +20,21 @@
 {# Badge of an account role: administrator or referee. #}
 {% macro role_badge(admin) %}
     {% if admin %}
-        <span class="badge bg-red text-red-fg">{{ ux_icon('tabler:shield-star', {class: 'w-3 h-3 me-1'}) }}Administrateur</span>
+        <span class="badge bg-red text-red-fg">{{ ux_icon('tabler:shield-star', {class: 'w-3 h-3 me-1'}) }}{{ 'profile.role.admin'|trans }}</span>
     {% else %}
-        <span class="badge bg-green text-green-fg">{{ ux_icon('tabler:gavel', {class: 'w-3 h-3 me-1'}) }}Arbitre</span>
+        <span class="badge bg-green text-green-fg">{{ ux_icon('tabler:gavel', {class: 'w-3 h-3 me-1'}) }}{{ 'profile.role.referee'|trans }}</span>
     {% endif %}
 {% endmacro %}
+
+{# Title of a bingo round, as « Round 3 Season 2 ». #}
+{% macro round_label(round) -%}
+    {{ round.label|trans }}
+{%- endmacro %}
 
 {# Message shown in place of an empty list. #}
 {% macro empty_state(message, centered = true) %}
     <p class="{{ centered ? 'text-center text-body-secondary py-5' : 'text-secondary' }}">{{ message }}</p>
 {% endmacro %}
-
-{# Count followed by its noun, singular for 0 and 1 as in French. #}
-{% macro count_label(count, singular, plural) -%}
-    {{ count }} {{ count > 1 ? plural : singular }}
-{%- endmacro %}
 
 {# Coefficient of a scoring rule, with a true minus sign. #}
 {# Number with a true minus sign. #}
@@ -54,6 +54,6 @@
 {# Group of the new game: null for a referee, who creates in their own group. #}
 {% macro new_game_button(groupId = null, variant = 'btn-primary') %}
     <a href="{{ path('app_referee_game_add', {group: groupId}) }}" class="btn {{ variant }}">
-        {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }}&nbsp;Nouvelle partie
+        {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }}&nbsp;{{ 'game.list.new'|trans }}
     </a>
 {% endmacro %}

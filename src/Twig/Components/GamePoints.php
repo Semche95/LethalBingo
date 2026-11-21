@@ -8,6 +8,7 @@ use App\Dto\GameScore;
 use App\Entity\Game;
 use App\Service\GameScoreService;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
@@ -38,6 +39,7 @@ final class GamePoints
     public function __construct(
         private readonly GameScoreService $gameScoreService,
         private readonly LiveResponder $liveResponder,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -60,7 +62,7 @@ final class GamePoints
             return;
         }
         $this->liveResponder->dispatchBrowserEvent('points:saved', [
-            'flash' => ['type' => 'success', 'message' => 'Valeurs enregistrées'],
+            'flash' => ['type' => 'success', 'message' => $this->translator->trans('game.points.saved')],
         ]);
     }
 

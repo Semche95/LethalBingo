@@ -4,7 +4,7 @@
 }), {}) %}
 
 <div {{ attributes }}>
-    {% component PageHeader with {title: 'Parties', spacing: 3} %}
+    {% component PageHeader with {title: 'nav.referee.games'|trans, spacing: 3} %}
         {% block actions %}
             {% import 'macros.html.twig' as macros %}
             {# An administrator creates a game in a group, from its section. #}
@@ -15,7 +15,7 @@
     {% endcomponent %}
 
     {% if this.games is empty and this.groups is empty %}
-        {{ macros.empty_state('Aucune partie créée', false) }}
+        {{ macros.empty_state('game.list.empty'|trans, false) }}
     {% else %}
         <div {{ stimulus_controller('referee--game-season-accordion') }}>
             {# An administrator sees the games group by group, a referee a single list. #}
@@ -30,7 +30,7 @@
                     {{ macros.new_game_button(section.id, 'btn-outline-primary') }}
                 </div>
                 {% if seasons is empty %}
-                    {{ macros.empty_state('Aucune partie créée', false) }}
+                    {{ macros.empty_state('game.list.empty'|trans, false) }}
                 {% endif %}
             {% endif %}
             {% for season in seasons %}
@@ -58,8 +58,8 @@
                         aria-controls="{{ seasonId }}"
                     >
                         {{ ux_icon('tabler:chevron-right', {class: 'season-toggle-icon'}) }}
-                        <span class="season-toggle-label">Saison {{ season }}</span>
-                        <span class="badge bg-secondary-lt">{{ roundNumbers|length }} rounds</span>
+                        <span class="season-toggle-label">{{ 'season.label'|trans({'%season%': season}) }}</span>
+                        <span class="badge bg-secondary-lt">{{ 'round.count'|trans({'%count%': roundNumbers|length}) }}</span>
                     </button>
 
                     <div
@@ -85,7 +85,7 @@
                                 <tbody>
                                     {% for roundNumber in roundNumbers %}
                                         <tr>
-                                            <td class="game-grid-round-cell">Round {{ roundNumber }}</td>
+                                            <td class="game-grid-round-cell">{{ 'round.number'|trans({'%number%': roundNumber}) }}</td>
                                             {% for team in teams %}
                                                 {% set key = season ~ '_' ~ roundNumber ~ '_' ~ team.id %}
                                                 {% set cell = gameIndex[key] ?? null %}

@@ -3,3 +3,427 @@ locale:
         label: Langue
     en: Anglais
     fr: Français
+
+common:
+    close: "Fermer"
+    cancel: "Annuler"
+    back: "Retour"
+    save: "Enregistrer"
+    delete: "Supprimer"
+    colon: " :"
+
+demo:
+    banner: "<strong>Mode démo</strong> : aucune donnée n'est enregistrée, les modifications disparaissent dès la page suivante."
+    role:
+        referee: "Arbitre"
+        admin: "Administrateur"
+    accounts:
+        title: "Comptes de démonstration"
+
+nav:
+    home: "Accueil"
+    dashboard: "Tableau de bord"
+    accounts: "Comptes"
+    login: "Connexion"
+    logout: "Déconnexion"
+    profile: "Profil"
+    referee:
+        dashboard: "Tableau de bord"
+        games: "Parties"
+        bingos: "Bingos"
+        teams: "Équipes"
+        rules: "Règles"
+
+theme:
+    label: "Thème"
+    light: "Clair"
+    dark: "Sombre"
+    system: "Système"
+
+login:
+    title: "Connexion"
+    logo_alt: "Logo"
+    subtitle: "Accédez à votre espace Lethal Bingo"
+    username: "Nom d'utilisateur"
+    username_placeholder: "Entrez votre identifiant"
+    password: "Mot de passe"
+    password_placeholder: "Entrez votre mot de passe"
+    remember_me: "Se souvenir de moi"
+    submit: "Se connecter"
+
+profile:
+    role:
+        admin: "Administrateur"
+        referee: "Arbitre"
+    last_login: "Connexion précédente le %date%"
+    first_login: "Première connexion"
+    shortcuts: "Accès rapides"
+    password:
+        title: "Mot de passe"
+        subtitle: "Saisissez votre mot de passe actuel puis choisissez-en un nouveau."
+        submit: "Changer le mot de passe"
+        changed: "Votre mot de passe a été modifié avec succès."
+    sessions:
+        title: "Sessions"
+        subtitle: "Déconnecte tous les autres navigateurs connectés à ce compte. Changer le mot de passe a le même effet."
+        logout_others: "Déconnecter les autres sessions"
+
+error:
+    back_home: "Retour à l'accueil"
+    unknown:
+        title: "Une erreur est survenue"
+        description: "Une erreur inconnue s'est produite lors du traitement de votre requête."
+    403:
+        title: "Accès interdit"
+        description: "Vous n'avez pas les permissions nécessaires pour accéder à cette page."
+    404:
+        title: "Page non trouvée"
+        description: "La page que vous recherchez n'existe pas ou a été déplacée."
+    500:
+        title: "Erreur serveur"
+        description: "Une erreur inattendue s'est produite sur le serveur. Veuillez réessayer ultérieurement."
+
+home:
+    hero:
+        description: "Créez, gérez et participez à des parties de bingo dans l'univers de Lethal Company."
+    player:
+        title: "Espace joueur"
+        features:
+            grid: "Accédez à votre grille de bingo personnelle"
+            progress: "Suivez votre progression en temps réel"
+            results: "Consultez les résultats des parties terminées"
+        tag: "Accès simplifié, concentré sur le jeu"
+    referee:
+        title: "Espace arbitre"
+        features:
+            games: "Créez et gérez des parties de bingo"
+            grids: "Configurez des grilles personnalisées"
+            teams: "Gérez les équipes participantes"
+            validate: "Validez les cases en temps réel"
+        tag: "Tableau de bord complet d'administration"
+    rules:
+        title: "Règles du jeu"
+        intro: "Pour garantir une expérience équitable pour tous les participants :"
+        no_mods: "Aucun mod permis, uniquement en pure vanilla"
+        no_remake: "Interdit de remake (sauf crash en début de game)"
+        no_outside_communication: "Interdit de communiquer par une autre voie que le jeu"
+        shovel: "Au début de chaque jour, sauf vente, tuer l'admin avec une pelle et laisser la pelle dans le vaisseau"
+    cta:
+        guest:
+            title: "Prêt à commencer ?"
+            description: "Connectez-vous pour accéder au tableau de bord et gérer les parties de bingo."
+        referee:
+            title: "Bon retour !"
+            description: "Accédez à votre tableau de bord pour gérer les parties."
+        player:
+            title: "Bienvenue !"
+            description: "Contactez votre arbitre pour accéder à votre grille de bingo."
+
+dashboard:
+    title: "Tableau de bord"
+    subtitle: "Pilotez vos parties, bingos et équipes"
+    cards:
+        game:
+            title: "Parties"
+            desc: "Créez et gérez vos parties de bingo"
+            link: "Gérer les parties"
+        bingo:
+            title: "Bingos"
+            desc: "Créez et personnalisez vos grilles de bingo"
+            link: "Gérer les bingos"
+        team:
+            title: "Équipes"
+            desc: "Organisez et gérez vos équipes"
+            link: "Gérer les équipes"
+    recent:
+        title: "Activité récente"
+        games:
+            title: "Dernières parties"
+            empty: "Aucune partie créée pour l'instant."
+            add: "Créer une partie"
+        bingos:
+            title: "Derniers bingos"
+            empty: "Aucun bingo créé pour l'instant."
+            add: "Créer un bingo"
+        teams:
+            title: "Dernières équipes"
+            empty: "Aucune équipe créée pour l'instant."
+            add: "Créer une équipe"
+
+round:
+    label: "Round %number% Saison %season%"
+    number: "Round %number%"
+
+season:
+    label: "Saison %season%"
+
+team:
+    modal:
+        new: "Nouvelle équipe"
+        edit: "Modifier l'équipe"
+    saved: "Équipe enregistrée"
+    form:
+        locked: "Cette équipe a une partie en cours ou terminée : elle ne peut plus être modifiée."
+        name: "Nom de l'équipe"
+        members: "Membres"
+        add_member: "Nouveau membre"
+        make_captain: "Faire de ce membre le capitaine"
+        no_members: "Aucun membre pour l'instant."
+        delete_disabled: "Impossible de supprimer une équipe qui a des parties"
+    delete:
+        title: "Confirmation de la suppression"
+        confirm: "Supprimer l'équipe <strong>%name%</strong> ?"
+    list:
+        search: "Rechercher une équipe ou un membre"
+        new: "Nouvelle équipe"
+        no_match: "Aucune équipe ne correspond à votre recherche."
+        empty: "Aucune équipe pour le moment."
+
+rule:
+    modal:
+        new: "Nouvelle règle"
+        edit: "Modifier la règle"
+    form:
+        measure_placeholder: "Ex. Jours passés d'affilée"
+        measure_hint: "Ce que vous compterez pendant la partie, par exemple des jours ou de l'argent."
+        computed_hint: "Calculée par l'application à partir de la grille de la partie."
+        coefficient_hint: "Points par unité de la mesure, par exemple 100 points par jour passé d'affilée. Un nombre négatif retire des points."
+    list:
+        title: "Règles de scoring"
+        new: "Nouvelle règle"
+        empty: "Aucune règle de scoring pour le moment."
+        value: "Valeur"
+        computed: "Calculée par l'application"
+        entered: "Saisie par l'arbitre"
+        delete_disabled: "Règle calculée par l'application : seul son coefficient se modifie"
+    delete:
+        title: "Supprimer la règle"
+        confirm: "La règle « <strong>%name%</strong> » sera définitivement supprimée et retirée des rounds qui l'appliquent."
+
+bingo:
+    square:
+        category_placeholder: "- Catégorie -"
+        visible: "Case visible"
+        hidden: "Case cachée"
+        reveal: "Révéler la case"
+        conceal: "Masquer la case"
+        validate: "Valider la case"
+        invalidate: "Invalider la case"
+    list:
+        new_season: "Nouvelle saison"
+        new_round: "Nouveau round"
+        empty: "Aucun bingo créé"
+        duplicate: "Doublon détecté, modifiez le numéro de round sur la fiche pour corriger"
+        incomplete: "Bingo incomplet"
+        fill_gaps: "Combler"
+    form:
+        new: "Nouveau bingo"
+        edit: "Fiche du bingo"
+        locked: "Ce bingo est utilisé par une partie en cours ou terminée : il ne peut plus être modifié."
+        incomplete: "Ce bingo est incomplet. Complétez les cases manquantes avant de pouvoir l'utiliser dans une partie."
+        delete_disabled: "Impossible de supprimer un bingo qui a des parties"
+    delete:
+        title: "Confirmation de la suppression"
+        confirm: "Supprimer le bingo <strong>%name%</strong> ?"
+
+game:
+    back_home: "Retour à l'accueil"
+    notes:
+        title: "Notes"
+        placeholder: "Prenez des notes ici..."
+        autosaved: "Notes sauvegardées automatiquement"
+        toggle: "Afficher/masquer les notes"
+        show: "Afficher les notes"
+    status:
+        finished: "Terminée"
+        in_progress: "En cours"
+        upcoming: "À venir"
+        not_started: "Non démarrée"
+    title:
+        team: "Équipe %team%"
+        bingo: "Bingo %round%"
+    list:
+        new: "Nouvelle partie"
+        empty: "Aucune partie créée"
+    points:
+        rule: "Règle"
+        value: "Valeur"
+        points: "Points"
+        total: "Total"
+        save: "Enregistrer les valeurs"
+        value_of: "Valeur : %rule%"
+        saved: "Valeurs enregistrées"
+    highlights:
+        mark: "Marquer un temps fort"
+        title: "Temps forts"
+        none: "Aucun temps fort"
+        since_launch: "Depuis le lancement"
+        note: "Note"
+        note_of: "Note du temps fort de %time%"
+        delete_of: "Supprimer le temps fort de %time%"
+        confirm_delete: "Supprimer %time% ?"
+    history:
+        launch: "Lancement · %time%"
+        actions:
+            reveal: "dévoilée"
+            conceal: "masquée"
+            validate: "validée"
+            invalidate: "invalidée"
+        panel: "Historique de la partie"
+        title: "Historique"
+        status:
+            finished: "Partie terminée"
+            in_progress: "Partie en cours"
+            not_started: "Partie non démarrée"
+        close: "Fermer l'historique"
+        empty: "Aucune action pour l'instant.<br>Les cases dévoilées, masquées, validées ou invalidées et les temps forts apparaîtront ici."
+        highlight: "Temps fort"
+        no_note: "Sans note"
+        toggle: "Afficher/masquer l'historique"
+        show: "Afficher l'historique"
+    frame:
+        duration: "Durée de la partie"
+        started_at: "Partie démarrée le <span class='hud-num'>%date%</span> à <span class='hud-num'>%time%</span>"
+        finished_at: "Partie terminée le <span class='hud-num'>%date%</span> à <span class='hud-num'>%time%</span>"
+        back_to_dashboard: "Retour au tableau de bord"
+        start: "Démarrer la partie"
+        stop: "Arrêter la partie"
+        reset: "Réinitialiser"
+        points: "Points"
+        steps: "Étapes"
+        rules: "Règles"
+    start_modal:
+        title: "Round précédent non terminé"
+        message: "L'équipe <strong>%team%</strong> n'a pas terminé le round <span class='hud-num'>%round%</span> : %reason%. Démarrer la partie quand même ?"
+        reasons:
+            no_game: "aucune partie n'a été créée pour ce round"
+            not_started: "sa partie n'a pas encore été démarrée"
+            in_progress: "sa partie est encore en cours"
+    reset_modal:
+        title: "Confirmation de la réinitialisation"
+        message: "Réinitialiser la partie ? Cette action est irréversible, toutes les cases retrouveront leur état initial et la partie sera considérée comme n'ayant jamais été jouée."
+    stop_modal:
+        title: "Confirmation de l'arrêt de la partie"
+        message: "Arrêter la partie ? Cette action terminera la partie en cours."
+    form:
+        new: "Nouvelle partie"
+        edit: "Fiche de la partie"
+        subtitle: "Choisissez le bingo et l'équipe qui va le jouer"
+        started_at: "commencée le %date%"
+        finished_at: "terminée le %date%"
+        finished: "La partie est terminée : le bingo, l'équipe et le timer ne peuvent plus être modifiés."
+        in_progress: "La partie est en cours : le bingo, l'équipe et le timer ne peuvent plus être modifiés."
+        settings:
+            title: "Paramètres"
+            subtitle: "Le bingo joué, l'équipe qui y participe et le timer."
+        duration: "Durée"
+        duration_hint: "%hours% h %minutes% min au maximum. Sans limite de temps, le timer affiche le temps écoulé depuis le lancement."
+        unit:
+            hours: "h"
+            minutes: "min"
+        delete_disabled: "Impossible de supprimer une partie démarrée ou terminée"
+        link_pending: "Le lien à envoyer aux joueurs sera créé à l'enregistrement de la partie."
+        players:
+            title: "Accès des joueurs"
+            subtitle_live: "Les joueurs suivent la partie avec ce lien, sans compte."
+            subtitle_finished: "Les joueurs retrouvent le récapitulatif avec ce lien."
+            link: "Lien de la partie"
+            copy: "Copier le lien"
+            new_link: "Nouveau lien"
+            join: "Rejoindre la partie"
+            summary: "Récapitulatif"
+    delete:
+        title: "Confirmation de la suppression"
+        confirm: "Supprimer la partie de <strong>%team%</strong> sur le <strong>%round%</strong> ?"
+    regenerate:
+        title: "Générer un nouveau lien"
+        confirm_label: "Générer"
+        question: "Générer un nouveau lien pour la partie ?"
+        warning: "L'ancien lien cessera de fonctionner : il faudra envoyer le nouveau aux joueurs."
+
+timer:
+    elapsed: "Temps écoulé"
+    remaining: "Temps restant"
+    paused: "PAUSE"
+    enable_sound: "Activer le son des alertes"
+    adjust: "Ajuster le temps"
+    duration_label: "Durée (min:s)"
+    duration_invalid: "Format attendu : min:s, par exemple 2:30"
+    remove: "Retirer"
+    add: "Ajouter"
+    debug_set: "Définir à %time%"
+    resume: "Reprendre la partie"
+    pause: "Mettre en pause"
+
+admin:
+    accounts:
+        subtitle: "Créez les comptes arbitres, changez leur rôle ou leur groupe et réinitialisez leur mot de passe"
+        generated: "Mot de passe de <strong>%username%</strong>, affiché une seule fois : transmettez-le à son titulaire, qui le changera depuis son profil."
+        new:
+            title: "Nouveau compte arbitre"
+            subtitle: "Le mot de passe est généré et affiché une seule fois après la création."
+            submit: "Créer le compte"
+        table:
+            username: "Identifiant"
+            role_group: "Rôle et groupe"
+        own_role: "Votre rôle ne se change pas"
+        role_of: "Rôle de %username%"
+        group_of: "Groupe de %username%"
+        group_placeholder: "- Groupe -"
+        reset_password: "Réinitialiser le mot de passe"
+        own_password: "Changez votre mot de passe depuis votre profil"
+        own_delete: "Vous ne pouvez pas supprimer votre propre compte"
+        delete:
+            title: "Supprimer le compte"
+            confirm: "Supprimer le compte de <strong>%username%</strong> ? Cette action est irréversible."
+    groups:
+        title: "Groupes"
+        name: "Nom du groupe"
+        name_of: "Nom du groupe %name%"
+        rename: "Renommer"
+        delete_disabled: "Un groupe ne se supprime que s'il est vide"
+        new:
+            title: "Nouveau groupe"
+            subtitle: "Un groupe réunit des arbitres qui préparent et arbitrent ensemble leurs propres bingos."
+            submit: "Créer le groupe"
+        table:
+            name: "Nom"
+            content: "Contenu"
+        delete:
+            title: "Supprimer le groupe"
+            confirm: "Supprimer le groupe <strong>%name%</strong> ? Cette action est irréversible."
+
+form:
+    placeholder:
+        choose: "- Choisir -"
+    user:
+        username: "Identifiant"
+    group:
+        label: "Groupe"
+    team_member:
+        name: "Membre"
+        captain: "Capitaine"
+    team:
+        name: "Nom"
+        group_locked: "Impossible de changer le groupe d'une équipe qui a des parties"
+    bingo:
+        round: "Round"
+        season: "Saison"
+        rules: "Règles"
+        rules_help: "Règles de scoring appliquées aux parties de ce round"
+        group_locked: "Impossible de changer le groupe d'un bingo qui a des parties"
+    rule:
+        measure: "Mesure"
+        coefficient: "Coefficient"
+        group_locked: "Impossible de changer le groupe d'une règle calculée ou appliquée par un bingo"
+    game:
+        team: "Équipe"
+        round: "Bingo"
+        round_incomplete: "%round% (incomplet)"
+        has_countdown: "Limiter le temps"
+        countdown_hours: "Heures"
+        countdown_minutes: "Minutes"
+    password:
+        current: "Mot de passe actuel"
+        new: "Nouveau mot de passe"
+        confirm: "Confirmer le nouveau mot de passe"

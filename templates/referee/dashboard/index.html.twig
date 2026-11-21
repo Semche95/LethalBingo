@@ -1,15 +1,16 @@
 {% extends 'layouts/referee.html.twig' %}
+{% import 'macros.html.twig' as macros %}
 
 {% block content %}
     {{ parent() }}
 
-    <twig:PageHeader title="Tableau de bord" subtitle="Pilotez vos parties, bingos et équipes" />
+    <twig:PageHeader :title="'dashboard.title'|trans" :subtitle="'dashboard.subtitle'|trans" />
 
     <div class="row g-4">
         {% for card in [
-            {route: 'app_referee_game', variant: 'game', icon: 'clipboard-text', title: 'Parties', desc: 'Créez et gérez vos parties de bingo', link: 'Gérer les parties'},
-            {route: 'app_referee_bingo', variant: 'bingo', icon: 'grid-3x3', title: 'Bingos', desc: 'Créez et personnalisez vos grilles de bingo', link: 'Gérer les bingos'},
-            {route: 'app_referee_team', variant: 'team', icon: 'user', title: 'Équipes', desc: 'Organisez et gérez vos équipes', link: 'Gérer les équipes'},
+            {route: 'app_referee_game', variant: 'game', icon: 'clipboard-text', title: 'dashboard.cards.game.title'|trans, desc: 'dashboard.cards.game.desc'|trans, link: 'dashboard.cards.game.link'|trans},
+            {route: 'app_referee_bingo', variant: 'bingo', icon: 'grid-3x3', title: 'dashboard.cards.bingo.title'|trans, desc: 'dashboard.cards.bingo.desc'|trans, link: 'dashboard.cards.bingo.link'|trans},
+            {route: 'app_referee_team', variant: 'team', icon: 'user', title: 'dashboard.cards.team.title'|trans, desc: 'dashboard.cards.team.desc'|trans, link: 'dashboard.cards.team.link'|trans},
         ] %}
             <div class="col-md-4">
                 <a href="{{ path(card.route) }}" class="dashboard-card dashboard-card-{{ card.variant }}">
@@ -27,7 +28,7 @@
         {% endfor %}
     </div>
 
-    <h2 class="dashboard-section-title">Activité récente</h2>
+    <h2 class="dashboard-section-title">{{ 'dashboard.recent.title'|trans }}</h2>
 
     <div class="row g-4">
         {# An administrator creates games and bingos in a group, from the list. #}
@@ -35,27 +36,27 @@
         {% for activity in [
             {
                 variant: 'game',
-                title: 'Dernières parties',
-                items: recent_games|map(game => {url: path('app_referee_game_edit', {id: game.id}), label: game.team ~ ' · Round ' ~ game.round.number ~ ' Saison ' ~ game.round.season}),
-                empty: 'Aucune partie créée pour l\'instant.',
+                title: 'dashboard.recent.games.title'|trans,
+                items: recent_games|map(game => {url: path('app_referee_game_edit', {id: game.id}), label: game.team ~ ' · ' ~ macros.round_label(game.round)}),
+                empty: 'dashboard.recent.games.empty'|trans,
                 addRoute: isAdmin ? 'app_referee_game' : 'app_referee_game_add',
-                addLabel: 'Créer une partie',
+                addLabel: 'dashboard.recent.games.add'|trans,
             },
             {
                 variant: 'bingo',
-                title: 'Derniers bingos',
-                items: recent_game_rounds|map(round => {url: path('app_referee_bingo_edit', {id: round.id}), label: 'Round ' ~ round.number ~ ' Saison ' ~ round.season}),
-                empty: 'Aucun bingo créé pour l\'instant.',
+                title: 'dashboard.recent.bingos.title'|trans,
+                items: recent_game_rounds|map(round => {url: path('app_referee_bingo_edit', {id: round.id}), label: macros.round_label(round)}),
+                empty: 'dashboard.recent.bingos.empty'|trans,
                 addRoute: isAdmin ? 'app_referee_bingo' : 'app_referee_bingo_add',
-                addLabel: 'Créer un bingo',
+                addLabel: 'dashboard.recent.bingos.add'|trans,
             },
             {
                 variant: 'team',
-                title: 'Dernières équipes',
+                title: 'dashboard.recent.teams.title'|trans,
                 items: recent_teams|map(team => {url: path('app_referee_team', {id: team.id}), label: team.name}),
-                empty: 'Aucune équipe créée pour l\'instant.',
+                empty: 'dashboard.recent.teams.empty'|trans,
                 addRoute: 'app_referee_team_add',
-                addLabel: 'Créer une équipe',
+                addLabel: 'dashboard.recent.teams.add'|trans,
                 modal: true,
             },
         ] %}
@@ -75,7 +76,7 @@
                     {% else %}
                         <p class="activity-empty">{{ activity.empty }}
                             {% if activity.modal ?? false %}
-                                <twig:ModalLoaderLink :href="path(activity.addRoute)" title="Nouvelle équipe">{{ activity.addLabel }}</twig:ModalLoaderLink>
+                                <twig:ModalLoaderLink :href="path(activity.addRoute)" title="{{ 'team.modal.new'|trans }}">{{ activity.addLabel }}</twig:ModalLoaderLink>
                             {% else %}
                                 <a href="{{ path(activity.addRoute) }}">{{ activity.addLabel }}</a>
                             {% endif %}

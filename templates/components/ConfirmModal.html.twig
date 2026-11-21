@@ -6,7 +6,7 @@
     {% block modal_body %}{{ block(outerBlocks.content) }}{% endblock %}
     {% block modal_footer %}
         {% set buttons %}
-            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ 'common.cancel'|trans }}</button>
             <button type="{{ action ? 'submit' : 'button' }}" class="btn btn-{{ status }} ms-auto"
                     {% if liveAction %}data-bs-dismiss="modal" data-action="live#action" data-live-action-param="{{ liveAction }}"{% endif %}>
                 {% if confirmIcon %}{{ ux_icon('tabler:' ~ confirmIcon, {height: '18', width: '18'}) }}&nbsp;{% endif %}{{ confirmLabel }}

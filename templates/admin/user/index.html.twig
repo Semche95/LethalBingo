@@ -1,28 +1,28 @@
 {% extends 'layouts/main.html.twig' %}
 {% import 'macros.html.twig' as macros %}
 
-{% block title %}Comptes | {{ parent() }}{% endblock %}
+{% block title %}{{ 'nav.accounts'|trans }} | {{ parent() }}{% endblock %}
 
 {% block content %}
-    <twig:PageHeader title="Comptes" subtitle="Créez les comptes arbitres, changez leur rôle ou leur groupe et réinitialisez leur mot de passe" />
+    <twig:PageHeader :title="'nav.accounts'|trans" :subtitle="'admin.accounts.subtitle'|trans" />
 
     {% if generated %}
         <twig:Alert type="warning" icon="lock" class="admin-generated-password">
-            Mot de passe de <strong>{{ generated[0] }}</strong>, affiché une seule fois : transmettez-le à son titulaire, qui le changera depuis son profil.
+            {{ 'admin.accounts.generated'|trans({'%username%': generated[0]|e})|raw }}
             <div class="mt-2"><code class="fs-3 user-select-all">{{ generated[1] }}</code></div>
         </twig:Alert>
     {% endif %}
 
-    <h2 class="h3 mb-3">Comptes</h2>
+    <h2 class="h3 mb-3">{{ 'nav.accounts'|trans }}</h2>
 
     <div class="card mb-4">
-        {{ macros.card_header('Nouveau compte arbitre', 'plus', 'Le mot de passe est généré et affiché une seule fois après la création.') }}
+        {{ macros.card_header('admin.accounts.new.title'|trans, 'plus', 'admin.accounts.new.subtitle'|trans) }}
         {{ form_start(form, {attr: {class: 'card-body'}}) }}
             {{ form_row(form.username) }}
             {{ form_row(form.refereeGroup) }}
             <div class="d-flex justify-content-end">
                 <button type="submit" class="btn btn-primary">
-                    {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }}&nbsp;Créer le compte
+                    {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }}&nbsp;{{ 'admin.accounts.new.submit'|trans }}
                 </button>
             </div>
         {{ form_end(form) }}
@@ -33,8 +33,8 @@
             <table class="table table-vcenter card-table">
                 <thead>
                     <tr>
-                        <th>Identifiant</th>
-                        <th>Rôle et groupe</th>
+                        <th>{{ 'admin.accounts.table.username'|trans }}</th>
+                        <th>{{ 'admin.accounts.table.role_group'|trans }}</th>
                         <th class="w-1"></th>
                     </tr>
                 </thead>
@@ -46,21 +46,21 @@
                             <td>
                                 {% if own %}
                                     {{ macros.role_badge(true) }}
-                                    <span class="text-secondary small ms-2">Votre rôle ne se change pas</span>
+                                    <span class="text-secondary small ms-2">{{ 'admin.accounts.own_role'|trans }}</span>
                                 {% else %}
                                     <twig:PostForm :action="path('app_admin_user_role', {id: user.id})" tokenId="user-role" class="d-flex gap-2">
-                                        <select name="role" class="form-select form-select-sm w-auto" aria-label="Rôle de {{ user.username }}">
+                                        <select name="role" class="form-select form-select-sm w-auto" aria-label="{{ 'admin.accounts.role_of'|trans({'%username%': user.username}) }}">
                                             {% for role in roles %}
-                                                <option value="{{ role }}"{{ role in user.roles ? ' selected' }}>{{ role == 'ROLE_ADMIN' ? 'Administrateur' : 'Arbitre' }}</option>
+                                                <option value="{{ role }}"{{ role in user.roles ? ' selected' }}>{{ (role == 'ROLE_ADMIN' ? 'profile.role.admin' : 'profile.role.referee')|trans }}</option>
                                             {% endfor %}
                                         </select>
-                                        <select name="group" class="form-select form-select-sm w-auto" aria-label="Groupe de {{ user.username }}">
-                                            <option value="">- Groupe -</option>
+                                        <select name="group" class="form-select form-select-sm w-auto" aria-label="{{ 'admin.accounts.group_of'|trans({'%username%': user.username}) }}">
+                                            <option value="">{{ 'admin.accounts.group_placeholder'|trans }}</option>
                                             {% for group in groupChoices %}
                                                 <option value="{{ group.id }}"{{ user.refereeGroup is same as(group) ? ' selected' }}>{{ group.name }}</option>
                                             {% endfor %}
                                         </select>
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Enregistrer</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'common.save'|trans }}</button>
                                     </twig:PostForm>
                                 {% endif %}
                             </td>
@@ -68,12 +68,12 @@
                                 <div class="d-flex justify-content-end gap-2">
                                     {% if own %}
                                         {# A disabled button emits no mouse event: the wrapper carries the tooltip. #}
-                                        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="Changez votre mot de passe depuis votre profil">
+                                        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="{{ 'admin.accounts.own_password'|trans }}">
                                             <button type="button" class="btn btn-sm btn-outline-secondary" disabled>
-                                                {{ ux_icon('tabler:lock', {height: '18', width: '18'}) }}&nbsp;Réinitialiser le mot de passe
+                                                {{ ux_icon('tabler:lock', {height: '18', width: '18'}) }}&nbsp;{{ 'admin.accounts.reset_password'|trans }}
                                             </button>
                                         </span>
-                                        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="Vous ne pouvez pas supprimer votre propre compte">
+                                        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="{{ 'admin.accounts.own_delete'|trans }}">
                                             <button type="button" class="btn btn-sm btn-delete-icon" disabled>
                                                 {{ ux_icon('tabler:trash', {height: '18', width: '18'}) }}
                                             </button>
@@ -81,10 +81,10 @@
                                     {% else %}
                                         <twig:PostForm :action="path('app_admin_user_reset_password', {id: user.id})" tokenId="user-reset-password">
                                             <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                                {{ ux_icon('tabler:lock', {height: '18', width: '18'}) }}&nbsp;Réinitialiser le mot de passe
+                                                {{ ux_icon('tabler:lock', {height: '18', width: '18'}) }}&nbsp;{{ 'admin.accounts.reset_password'|trans }}
                                             </button>
                                         </twig:PostForm>
-                                        <button type="button" class="btn btn-sm btn-delete-icon" title="Supprimer le compte"
+                                        <button type="button" class="btn btn-sm btn-delete-icon" title="{{ 'admin.accounts.delete.title'|trans }}"
                                                 data-bs-toggle="modal" data-bs-target="#delete-user-modal-{{ user.id }}">
                                             {{ ux_icon('tabler:trash', {height: '18', width: '18'}) }}
                                         </button>
@@ -98,14 +98,14 @@
         </div>
     </div>
 
-    <h2 class="h3 mt-5 mb-3">Groupes</h2>
+    <h2 class="h3 mt-5 mb-3">{{ 'admin.groups.title'|trans }}</h2>
 
     <div class="card mb-4">
-        {{ macros.card_header('Nouveau groupe', 'plus', 'Un groupe réunit des arbitres qui préparent et arbitrent ensemble leurs propres bingos.') }}
+        {{ macros.card_header('admin.groups.new.title'|trans, 'plus', 'admin.groups.new.subtitle'|trans) }}
         <twig:PostForm :action="path('app_admin_group_add')" tokenId="group-add" class="card-body d-flex gap-2">
-            <input type="text" name="name" class="form-control" maxlength="{{ constant('App\\Entity\\RefereeGroup::NAME_MAX_LENGTH') }}" required aria-label="Nom du groupe" placeholder="Nom du groupe">
+            <input type="text" name="name" class="form-control" maxlength="{{ constant('App\\Entity\\RefereeGroup::NAME_MAX_LENGTH') }}" required aria-label="{{ 'admin.groups.name'|trans }}" placeholder="{{ 'admin.groups.name'|trans }}">
             <button type="submit" class="btn btn-primary flex-shrink-0">
-                {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }}&nbsp;Créer le groupe
+                {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }}&nbsp;{{ 'admin.groups.new.submit'|trans }}
             </button>
         </twig:PostForm>
     </div>
@@ -115,8 +115,8 @@
             <table class="table table-vcenter card-table">
                 <thead>
                     <tr>
-                        <th>Nom</th>
-                        <th>Contenu</th>
+                        <th>{{ 'admin.groups.table.name'|trans }}</th>
+                        <th>{{ 'admin.groups.table.content'|trans }}</th>
                         <th class="w-1"></th>
                     </tr>
                 </thead>
@@ -125,23 +125,23 @@
                         <tr>
                             <td>
                                 <twig:PostForm :action="path('app_admin_group_rename', {id: group.id})" tokenId="group-rename" class="d-flex gap-2">
-                                    <input type="text" name="name" value="{{ group.name }}" class="form-control form-control-sm" maxlength="{{ constant('App\\Entity\\RefereeGroup::NAME_MAX_LENGTH') }}" required aria-label="Nom du groupe {{ group.name }}">
-                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Renommer</button>
+                                    <input type="text" name="name" value="{{ group.name }}" class="form-control form-control-sm" maxlength="{{ constant('App\\Entity\\RefereeGroup::NAME_MAX_LENGTH') }}" required aria-label="{{ 'admin.groups.name_of'|trans({'%name%': group.name}) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'admin.groups.rename'|trans }}</button>
                                 </twig:PostForm>
                             </td>
                             <td class="text-secondary small">
-                                {{ macros.count_label(group.referees, 'arbitre', 'arbitres') }}, {{ macros.count_label(group.teams, 'équipe', 'équipes') }}, {{ macros.count_label(group.bingos, 'bingo', 'bingos') }}, {{ macros.count_label(group.games, 'partie', 'parties') }}, {{ macros.count_label(group.rules, 'règle', 'règles') }}
+                                {{ 'admin.groups.content'|trans({'%referees%': group.referees, '%teams%': group.teams, '%bingos%': group.bingos, '%games%': group.games, '%rules%': group.rules}) }}
                             </td>
                             <td>
                                 <div class="d-flex justify-content-end">
                                     {% if group.isEmpty %}
-                                        <button type="button" class="btn btn-sm btn-delete-icon" title="Supprimer le groupe"
+                                        <button type="button" class="btn btn-sm btn-delete-icon" title="{{ 'admin.groups.delete.title'|trans }}"
                                                 data-bs-toggle="modal" data-bs-target="#delete-group-modal-{{ group.id }}">
                                             {{ ux_icon('tabler:trash', {height: '18', width: '18'}) }}
                                         </button>
                                     {% else %}
                                         {# A disabled button emits no mouse event: the wrapper carries the tooltip. #}
-                                        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="Un groupe ne se supprime que s'il est vide">
+                                        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="{{ 'admin.groups.delete_disabled'|trans }}">
                                             <button type="button" class="btn btn-sm btn-delete-icon" disabled>
                                                 {{ ux_icon('tabler:trash', {height: '18', width: '18'}) }}
                                             </button>
@@ -159,14 +159,14 @@
     {% for group in groups|filter(group => group.isEmpty) %}
         {% component ConfirmModal with {
             id: 'delete-group-modal-' ~ group.id,
-            title: 'Supprimer le groupe',
-            confirmLabel: 'Supprimer',
+            title: 'admin.groups.delete.title'|trans,
+            confirmLabel: 'common.delete'|trans,
             confirmIcon: 'trash',
             action: path('app_admin_group_delete', {id: group.id}),
             tokenId: 'delete-group',
         } %}
             {% block content %}
-                Supprimer le groupe <strong>{{ group.name }}</strong>&nbsp;? Cette action est irréversible.
+                {{ 'admin.groups.delete.confirm'|trans({'%name%': group.name|e})|raw }}
             {% endblock %}
         {% endcomponent %}
     {% endfor %}
@@ -174,14 +174,14 @@
     {% for user in users|filter(user => user.id != app.user.id) %}
         {% component ConfirmModal with {
             id: 'delete-user-modal-' ~ user.id,
-            title: 'Supprimer le compte',
-            confirmLabel: 'Supprimer',
+            title: 'admin.accounts.delete.title'|trans,
+            confirmLabel: 'common.delete'|trans,
             confirmIcon: 'trash',
             action: path('app_admin_user_delete', {id: user.id}),
             tokenId: 'delete-user',
         } %}
             {% block content %}
-                Supprimer le compte de <strong>{{ user.username }}</strong>&nbsp;? Cette action est irréversible.
+                {{ 'admin.accounts.delete.confirm'|trans({'%username%': user.username|e})|raw }}
             {% endblock %}
         {% endcomponent %}
     {% endfor %}

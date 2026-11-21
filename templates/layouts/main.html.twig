@@ -15,29 +15,29 @@
                     <twig:LocaleSwitcher class="nav-item" buttonClass="nav-link btn btn-link" />
                     {% if is_granted('IS_AUTHENTICATED') %}
                         <div class="nav-item {{ macros.active_class('app_user_profile') }}">
-                            <a href="{{ path('app_user_profile') }}" class="nav-link d-flex lh-1" title="Profil">
+                            <a href="{{ path('app_user_profile') }}" class="nav-link d-flex lh-1" title="{{ 'nav.profile'|trans }}">
                                 <span class="avatar avatar-sm">{{ ux_icon('tabler:user', {class: 'w-4 h-4'}) }}</span>
                                 <div class="d-none d-xl-block ps-2">{{ app.user }}</div>
                             </a>
                         </div>
                         <twig:PostForm :action="path('app_logout')" :tokenId="'logout'" class="nav-item">
-                            <button type="submit" class="nav-link btn btn-link" title="Déconnexion" aria-label="Déconnexion">
+                            <button type="submit" class="nav-link btn btn-link" title="{{ 'nav.logout'|trans }}" aria-label="{{ 'nav.logout'|trans }}">
                                 {{ ux_icon('tabler:logout', {class: 'w-4 h-4'}) }}
                             </button>
                         </twig:PostForm>
                     {% else %}
-                        <twig:NavbarItem route="app_login" label="Connexion" icon="user" />
+                        <twig:NavbarItem route="app_login" label="nav.login" icon="user" />
                     {% endif %}
                 </div>
                 <div class="collapse navbar-collapse" id="navbar-menu">
                     <div class="d-flex flex-column flex-md-row flex-fill align-items-stretch align-items-md-center">
                         <div class="navbar-nav">
-                            <twig:NavbarItem route="app_home" label="Accueil" icon="home" />
+                            <twig:NavbarItem route="app_home" label="nav.home" icon="home" />
                             {% if is_granted('ROLE_REFEREE') %}
-                                <twig:NavbarItem route="app_referee_dashboard" label="Tableau de bord" icon="layout-dashboard" activePrefix="app_referee" />
+                                <twig:NavbarItem route="app_referee_dashboard" label="nav.dashboard" icon="layout-dashboard" activePrefix="app_referee" />
                             {% endif %}
                             {% if is_granted('ROLE_ADMIN') %}
-                                <twig:NavbarItem route="app_admin_user" label="Comptes" icon="users-group" activePrefix="app_admin" />
+                                <twig:NavbarItem route="app_admin_user" label="nav.accounts" icon="users-group" activePrefix="app_admin" />
                             {% endif %}
                         </div>
                     </div>

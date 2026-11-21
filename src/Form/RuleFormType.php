@@ -31,14 +31,14 @@ class RuleFormType extends AbstractType
         // The bingos that apply a rule are in its group: it stays there while a bingo applies it.
         // A computed rule is one of the set of its group.
         $applied = $rule instanceof Rule && $rule->getId() !== null && ($rule->isComputed() || $this->ruleRepository->isAppliedByRound($rule));
-        $this->groupField->add($builder, $applied, 'Impossible de changer le groupe d\'une règle calculée ou appliquée par un bingo');
+        $this->groupField->add($builder, $applied, 'form.rule.group_locked');
 
         if (!$rule instanceof Rule || !$rule->isComputed()) {
-            $builder->add('measure', options: ['label' => 'Mesure', 'required' => true]);
+            $builder->add('measure', options: ['label' => 'form.rule.measure', 'required' => true]);
         }
 
         $builder->add('coefficient', IntegerType::class, [
-            'label' => 'Coefficient',
+            'label' => 'form.rule.coefficient',
             'constraints' => [new NotNull()],
             // An empty coefficient stays a form error instead of reaching the int property.
             'setter' => static function (Rule $rule, ?int $coefficient): void {

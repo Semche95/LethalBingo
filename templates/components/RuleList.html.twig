@@ -1,26 +1,26 @@
 {% import 'macros.html.twig' as macros %}
 {% set rules = this.rules %}
 <div {{ attributes }}>
-    {% component PageHeader with {title: 'Règles de scoring', spacing: 3} %}
+    {% component PageHeader with {title: 'rule.list.title'|trans, spacing: 3} %}
         {% block actions %}
-            <twig:ModalLoaderLink :href="path('app_referee_rule_add')" title="Nouvelle règle" class="btn btn-primary flex-shrink-0">
-                {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }}&nbsp;Nouvelle règle
+            <twig:ModalLoaderLink :href="path('app_referee_rule_add')" title="{{ 'rule.modal.new'|trans }}" class="btn btn-primary flex-shrink-0">
+                {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }}&nbsp;{{ 'rule.list.new'|trans }}
             </twig:ModalLoaderLink>
         {% endblock %}
     {% endcomponent %}
 
     <div class="card">
         {% if rules is empty %}
-            {{ macros.empty_state('Aucune règle de scoring pour le moment.') }}
+            {{ macros.empty_state('rule.list.empty'|trans) }}
         {% else %}
             <div class="table-responsive">
                 <table class="table table-vcenter card-table">
                     <thead>
                         <tr>
-                            {% if is_granted('ROLE_ADMIN') %}<th>Groupe</th>{% endif %}
-                            <th>Mesure</th>
-                            <th>Coefficient</th>
-                            <th>Valeur</th>
+                            {% if is_granted('ROLE_ADMIN') %}<th>{{ 'form.group.label'|trans }}</th>{% endif %}
+                            <th>{{ 'form.rule.measure'|trans }}</th>
+                            <th>{{ 'form.rule.coefficient'|trans }}</th>
+                            <th>{{ 'rule.list.value'|trans }}</th>
                             <th class="w-1"></th>
                         </tr>
                     </thead>
@@ -32,25 +32,25 @@
                                 <td class="rules-coefficient-cell">{{ macros.coefficient(rule.coefficient) }}</td>
                                 <td>
                                     {% if rule.computed %}
-                                        <span class="badge bg-blue-lt">Calculée par l'application</span>
+                                        <span class="badge bg-blue-lt">{{ 'rule.list.computed'|trans }}</span>
                                     {% else %}
-                                        <span class="badge bg-yellow-lt">Saisie par l'arbitre</span>
+                                        <span class="badge bg-yellow-lt">{{ 'rule.list.entered'|trans }}</span>
                                     {% endif %}
                                 </td>
                                 <td>
                                     <div class="rules-actions">
-                                        <twig:ModalLoaderLink :href="path('app_referee_rule_edit', {id: rule.id})" title="Modifier la règle" class="btn btn-sm btn-primary-icon">
+                                        <twig:ModalLoaderLink :href="path('app_referee_rule_edit', {id: rule.id})" title="{{ 'rule.modal.edit'|trans }}" class="btn btn-sm btn-primary-icon">
                                             {{ ux_icon('tabler:pencil', {height: '18', width: '18'}) }}
                                         </twig:ModalLoaderLink>
                                         {% if rule.computed %}
                                             {# A disabled button emits no mouse event: the wrapper carries the tooltip. #}
-                                            <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="Règle calculée par l'application : seul son coefficient se modifie">
+                                            <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="{{ 'rule.list.delete_disabled'|trans }}">
                                                 <button type="button" class="btn btn-sm btn-delete-icon" disabled>
                                                     {{ ux_icon('tabler:trash', {height: '18', width: '18'}) }}
                                                 </button>
                                             </span>
                                         {% else %}
-                                            <button type="button" class="btn btn-sm btn-delete-icon" title="Supprimer la règle"
+                                            <button type="button" class="btn btn-sm btn-delete-icon" title="{{ 'rule.delete.title'|trans }}"
                                                     data-bs-toggle="modal" data-bs-target="#delete-rule-modal-{{ rule.id }}">
                                                 {{ ux_icon('tabler:trash', {height: '18', width: '18'}) }}
                                             </button>
@@ -68,14 +68,14 @@
     {% for rule in rules|filter(rule => not rule.computed) %}
         {% component ConfirmModal with {
             id: 'delete-rule-modal-' ~ rule.id,
-            title: 'Supprimer la règle',
-            confirmLabel: 'Supprimer',
+            title: 'rule.delete.title'|trans,
+            confirmLabel: 'common.delete'|trans,
             confirmIcon: 'trash',
             action: path('app_referee_rule_delete', {id: rule.id}),
             tokenId: 'delete-rule',
         } %}
             {% block content %}
-                La règle « <strong>{{ rule.label }}</strong> » sera définitivement supprimée et retirée des rounds qui l'appliquent.
+                {{ 'rule.delete.confirm'|trans({'%name%': rule.label|e})|raw }}
             {% endblock %}
         {% endcomponent %}
     {% endfor %}

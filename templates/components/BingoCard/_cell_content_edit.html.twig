@@ -1,8 +1,8 @@
 <p class="d-flex gap-1 mb-1">
     {% if this.squareVisible(row, col) %}
-        <twig:IconButton icon="tabler:eye" title="Case visible" class="px-2 py-1 btn btn-primary" />
+        <twig:IconButton icon="tabler:eye" title="{{ 'bingo.square.visible'|trans }}" class="px-2 py-1 btn btn-primary" />
     {% else %}
-        <twig:IconButton icon="tabler:eye-closed" title="Case cachée" class="px-2 py-1 btn btn-secondary" />
+        <twig:IconButton icon="tabler:eye-closed" title="{{ 'bingo.square.hidden'|trans }}" class="px-2 py-1 btn btn-secondary" />
     {% endif %}
     {{ component('BingoSquareCategorySelector', {
         'name': this.squaresFieldName ~ '[' ~ row ~ '][' ~ col ~ '][category]',

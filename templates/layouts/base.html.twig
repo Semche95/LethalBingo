@@ -30,7 +30,7 @@
 
 {% if demo.enabled %}
     <twig:Alert type="warning" icon="alert-triangle" :spaced="false" data-app-target="demoBanner" class="demo-banner text-warning-emphasis rounded-0 border-0 py-2 justify-content-center align-items-center d-print-none" role="status">
-        <strong>Mode démo</strong> : aucune donnée n'est enregistrée, les modifications disparaissent dès la page suivante.
+        {{ 'demo.banner'|trans|raw }}
     </twig:Alert>
 {% endif %}
 

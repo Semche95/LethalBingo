@@ -17,6 +17,7 @@ use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\PasswordStrength;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\ComponentWithFormTrait;
@@ -30,6 +31,7 @@ final class ChangePasswordForm extends AbstractController
 
     public function __construct(
         private readonly ValidatorInterface $validator,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -54,8 +56,8 @@ final class ChangePasswordForm extends AbstractController
 
         return array_map(fn (Constraint $constraint): array => [
             'label' => match (true) {
-                $constraint instanceof Length => $constraint->minMessage,
-                $constraint instanceof PasswordStrength, $constraint instanceof NotContainingUsername, $constraint instanceof NotCurrentPassword => $constraint->message,
+                $constraint instanceof Length => $this->translator->trans($constraint->minMessage, ['{{ limit }}' => $constraint->min], 'validators'),
+                $constraint instanceof PasswordStrength, $constraint instanceof NotContainingUsername, $constraint instanceof NotCurrentPassword => $this->translator->trans($constraint->message, [], 'validators'),
                 default => throw new LogicException(\sprintf('No label for the "%s" password rule.', $constraint::class)),
             },
             'met' => $password !== '' && \count($this->validator->validate($password, $constraint)) === 0,
@@ -76,7 +78,7 @@ final class ChangePasswordForm extends AbstractController
         $user->setPassword($passwordHasher->hashPassword($user, $data['plainPassword']));
         $em->flush();
 
-        $this->addFlash('success', 'Votre mot de passe a été modifié avec succès.');
+        $this->addFlash('success', $this->translator->trans('profile.password.changed'));
 
         return $this->redirectToRoute('app_user_profile');
     }

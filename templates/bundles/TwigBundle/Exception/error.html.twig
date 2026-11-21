@@ -8,16 +8,16 @@
     <div class="container text-center my-auto py-4">
         <div class="empty">
             <div class="empty-header">{{ status_code }}</div>
-            <p class="empty-title">{% block error_title %}{{ status_text }}{% endblock %}</p>
+            <p class="empty-title">{% block error_title %}{{ 'error.unknown.title'|trans }}{% endblock %}</p>
             <p class="empty-subtitle text-body-secondary">
-                {% block error_description %}Une erreur inconnue s'est produite lors du traitement de votre requête.{% endblock %}
+                {% block error_description %}{{ 'error.unknown.description'|trans }}{% endblock %}
             </p>
             <p class="empty-action">
                 <img src="{{ asset('assets/img/gifs/' ~ block('error_gif')) }}" alt="" class="img-fluid rounded">
             </p>
             <div class="empty-action">
                 <a href="{{ path('app_home') }}" class="btn btn-primary">
-                    Retour à l'accueil
+                    {{ 'error.back_home'|trans }}
                 </a>
             </div>
         </div>

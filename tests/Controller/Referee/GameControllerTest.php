@@ -69,7 +69,7 @@ class GameControllerTest extends ControllerTestCase
     {
         $gameCount = $this->em->getRepository(Game::class)->count();
         $crawler = $this->client->request('GET', '/referee/game/add');
-        $form = $crawler->selectButton('Enregistrer')->form();
+        $form = $crawler->selectButton('Save')->form();
         $form['game_form[team]'] = '';
         $form['game_form[round]'] = '';
 
@@ -109,7 +109,7 @@ class GameControllerTest extends ControllerTestCase
         $teamId = $game->getTeam()->getId();
         $roundId = $game->getRound()->getId();
         $crawler = $this->client->request('GET', '/referee/game/edit/' . $game->getId());
-        $form = $crawler->selectButton('Enregistrer')->form();
+        $form = $crawler->selectButton('Save')->form();
         $form['game_form[team]'] = '';
         $form['game_form[round]'] = '';
 
@@ -219,7 +219,7 @@ class GameControllerTest extends ControllerTestCase
     private function submitGameForm(string $url, int $teamId, int $roundId): void
     {
         $crawler = $this->client->request('GET', $url);
-        $form = $crawler->selectButton('Enregistrer')->form();
+        $form = $crawler->selectButton('Save')->form();
         // Incomplete bingos are disabled options the browser would not send.
         $form->disableValidation();
         $form['game_form[team]'] = (string) $teamId;
@@ -239,7 +239,7 @@ class GameControllerTest extends ControllerTestCase
         $crawler = $this->client->request('GET', '/referee/game/add/' . $group->getId());
 
         self::assertSame((string) $team, $crawler->filter('#game_form_team option[value="' . $team->getId() . '"]')->text());
-        self::assertSame('Round 1 Saison 1', $crawler->filter('#game_form_round option[value="' . $round->getId() . '"]')->text());
+        self::assertSame('Round 1 Season 1', $crawler->filter('#game_form_round option[value="' . $round->getId() . '"]')->text());
         self::assertSelectorNotExists('#game_form_team option[value="' . $otherTeam->getId() . '"]');
 
         $this->submitGameForm('/referee/game/add/' . $group->getId(), $team->getId(), $round->getId());

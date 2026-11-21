@@ -188,7 +188,7 @@ class GameControllerTest extends ControllerTestCase
         $this->client->request('GET', '/game/' . $game->getSlug());
 
         self::assertSelectorNotExists('.game-rules');
-        self::assertSelectorTextNotContains('body', 'Règles');
+        self::assertSelectorTextNotContains('body', 'Rules');
     }
 
     public function testAnonymousVisitorCannotSaveNotes(): void

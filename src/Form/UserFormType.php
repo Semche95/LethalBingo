@@ -20,13 +20,12 @@ class UserFormType extends AbstractType
     {
         $builder
             ->add('username', TextType::class, [
-                'label' => 'Identifiant',
-                'translation_domain' => false,
+                'label' => 'form.user.username',
                 'attr' => ['autocomplete' => 'off'],
             ])
             // The form creates referees: every referee has a group.
             ->add('refereeGroup', RefereeGroupType::class, [
-                'constraints' => [new NotNull(message: 'Veuillez choisir un groupe')],
+                'constraints' => [new NotNull(message: 'form.user.group_required')],
             ]);
     }
 

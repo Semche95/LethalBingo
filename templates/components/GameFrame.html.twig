@@ -16,7 +16,7 @@
                                 {{ component('GameTimer', {game: this.game}) }}
                             {% else %}
                                 {% set stopwatchDuration = macros.elapsed(stopwatchDurationSeconds) %}
-                                <twig:TimerPanel title="Durée de la partie">
+                                <twig:TimerPanel :title="'game.frame.duration'|trans">
                                     <twig:block name="value">{{ stopwatchDuration }}</twig:block>
                                 </twig:TimerPanel>
                             {% endif %}
@@ -31,16 +31,17 @@
                                 {% set footerDate = this.game.finished ? this.game.finishedAt : this.game.startedAt %}
                                 <span class="game-footer-date">
                                     {{ ux_icon('tabler:clock') }}
-                                    Partie {{ this.game.finished ? 'terminée' : 'démarrée' }} le
-                                    <span class="hud-num">{{ footerDate|date('d/m/Y') }}</span> à
-                                    <span class="hud-num">{{ footerDate|date('H:i:s') }}</span>
+                                    {{ (this.game.finished ? 'game.frame.finished_at' : 'game.frame.started_at')|trans({
+                                        '%date%': footerDate|format_datetime(pattern: 'd MMM y', locale: app.request.locale),
+                                        '%time%': footerDate|date('H:i:s'),
+                                    })|raw }}
                                 </span>
                             {% endif %}
                             <div class="game-footer-actions">
                                 <a href="{{ path('app_referee_game_edit', {id: this.game.id}) }}"
                                    class="btn btn-outline-secondary game-footer-back">
                                     {{ ux_icon('tabler:arrow-left') }}
-                                    Retour au tableau de bord
+                                    {{ 'game.frame.back_to_dashboard'|trans }}
                                 </a>
                                 {% if not this.game.started %}
                                     {# Only a warning: the referee can still start from the modal #}
@@ -55,7 +56,7 @@
                                                 data-live-action-param="startGame"
                                             {% endif %}
                                     >
-                                        Démarrer la partie
+                                        {{ 'game.frame.start'|trans }}
                                     </button>
                                 {% else %}
                                     {% if this.game.finished %}
@@ -68,7 +69,7 @@
                                                         data-bs-toggle="modal"
                                                         data-bs-target="#game-points-modal">
                                                     {{ ux_icon('mdi:calculator', {height: '20', width: '20'}) }}
-                                                    Points
+                                                    {{ 'game.frame.points'|trans }}
                                                 </button>
                                             {% endif %}
                                         </div>
@@ -79,13 +80,13 @@
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#stop-game-modal"
                                         >
-                                            Arrêter la partie
+                                            {{ 'game.frame.stop'|trans }}
                                         </button>
                                     {% endif %}
                                     <button type="button" class="btn btn-outline-danger game-footer-reset" data-bs-toggle="modal"
                                             data-bs-target="#reset-game-modal">
                                         {{ ux_icon('tabler:restore') }}
-                                        Réinitialiser
+                                        {{ 'game.frame.reset'|trans }}
                                     </button>
                                 {% endif %}
                             </div>
@@ -105,7 +106,7 @@
                 {% if is_granted('ROLE_REFEREE') and not this.game.finished %}
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="hud-label hud-label-blue m-0">Étapes</h3>
+                            <h3 class="hud-label hud-label-blue m-0">{{ 'game.frame.steps'|trans }}</h3>
                         </div>
                         <div class="card-body">
                             {{ component('GameSteps', {game: this.game}) }}
@@ -117,7 +118,7 @@
                 {% if rules is not empty %}
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="hud-label hud-label-blue m-0">Règles</h3>
+                            <h3 class="hud-label hud-label-blue m-0">{{ 'game.frame.rules'|trans }}</h3>
                         </div>
                         <div class="card-body">
                             <ul class="game-rules">
@@ -142,7 +143,7 @@
             {% set game = this.game %}
             {% component BootstrapModal with {id: 'game-points-modal', class: 'game-points-modal', 'data-action': 'points:saved->game--game-frame#onPointsSaved'} %}
                 {% block modal_classes %}modal-lg modal-dialog-centered{% endblock %}
-                {% block modal_title %}Points{% endblock %}
+                {% block modal_title %}{{ 'game.frame.points'|trans }}{% endblock %}
                 {% block modal_body %}<twig:GamePoints :game="game" />{% endblock %}
             {% endcomponent %}
         {% endif %}
@@ -150,50 +151,51 @@
         {% set previousRoundStatus = computed.previousRoundStatus %}
         {% if previousRoundStatus %}
             {% set previousRoundReasons = {
-                no_game: 'aucune partie n\'a été créée pour ce round',
-                not_started: 'sa partie n\'a pas encore été démarrée',
-                in_progress: 'sa partie est encore en cours',
+                no_game: 'game.start_modal.reasons.no_game'|trans,
+                not_started: 'game.start_modal.reasons.not_started'|trans,
+                in_progress: 'game.start_modal.reasons.in_progress'|trans,
             } %}
             {% set game = this.game %}
             {% component ConfirmModal with {
                 id: 'start-game-modal',
-                title: 'Round précédent non terminé',
-                confirmLabel: 'Démarrer la partie',
+                title: 'game.start_modal.title'|trans,
+                confirmLabel: 'game.frame.start'|trans,
                 confirmIcon: 'player-play',
                 status: 'primary',
                 liveAction: 'startGame',
             } %}
                 {% block content %}
-                    L'équipe <strong>{{ game.team.name }}</strong> n'a pas terminé le round
-                    <span class="hud-num">{{ game.round.number - 1 }}</span>&nbsp;:
-                    {{ previousRoundReasons[previousRoundStatus.value] }}. Démarrer la partie quand même&nbsp;?
+                    {{ 'game.start_modal.message'|trans({
+                        '%team%': game.team.name|e,
+                        '%round%': game.round.number - 1,
+                        '%reason%': previousRoundReasons[previousRoundStatus.value],
+                    })|raw }}
                 {% endblock %}
             {% endcomponent %}
         {% endif %}
 
         {% component ConfirmModal with {
             id: 'reset-game-modal',
-            title: 'Confirmation de la réinitialisation',
-            confirmLabel: 'Réinitialiser',
+            title: 'game.reset_modal.title'|trans,
+            confirmLabel: 'game.frame.reset'|trans,
             confirmIcon: 'restore',
             liveAction: 'resetGame',
         } %}
             {% block content %}
-                Réinitialiser la partie&nbsp;? Cette action est irréversible, toutes les cases retrouveront leur état initial
-                et la partie sera considérée comme n'ayant jamais été jouée.
+                {{ 'game.reset_modal.message'|trans }}
             {% endblock %}
         {% endcomponent %}
 
         {% component ConfirmModal with {
             id: 'stop-game-modal',
-            title: "Confirmation de l'arrêt de la partie",
-            confirmLabel: 'Arrêter la partie',
+            title: 'game.stop_modal.title'|trans,
+            confirmLabel: 'game.frame.stop'|trans,
             confirmIcon: 'player-stop',
             status: 'primary',
             liveAction: 'stopGame',
         } %}
             {% block content %}
-                Arrêter la partie&nbsp;? Cette action terminera la partie en cours.
+                {{ 'game.stop_modal.message'|trans }}
             {% endblock %}
         {% endcomponent %}
     {% endif %}

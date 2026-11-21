@@ -1,0 +1,14 @@
+form:
+    user:
+        group_required: "Veuillez choisir un groupe"
+
+password:
+    required: "Veuillez entrer un mot de passe"
+    mismatch: "Les mots de passe doivent correspondre."
+    current:
+        required: "Veuillez entrer votre mot de passe actuel"
+        incorrect: "Le mot de passe actuel est incorrect."
+    criteria:
+        min_length: "Au moins {{ limit }} caractères"
+        max_length: "Au plus {{ limit }} caractères"
+        strength: "Mélangez lettres, chiffres et symboles, ou une phrase de plusieurs mots"

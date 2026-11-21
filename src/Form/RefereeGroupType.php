@@ -22,9 +22,10 @@ class RefereeGroupType extends AbstractType
     {
         $resolver->setDefaults([
             'class' => RefereeGroup::class,
-            'label' => 'Groupe',
-            'placeholder' => '- Choisir -',
+            'label' => 'form.group.label',
+            'placeholder' => 'form.placeholder.choose',
             'choice_label' => 'name',
+            'choice_translation_domain' => false,
             'query_builder' => static fn (RefereeGroupRepository $groups): QueryBuilder => $groups->createQueryBuilder('g')->orderBy('g.name', 'ASC'),
         ]);
     }

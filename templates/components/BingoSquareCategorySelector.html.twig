@@ -1,5 +1,5 @@
 <select {{ attributes }} class="form-control" title="">
-    <option value="">- Catégorie -</option>
+    <option value="">{{ 'bingo.square.category_placeholder'|trans }}</option>
     {% for category in categories %}
         <option value="{{ category.id }}"{{ category.id == value ? ' selected' }}>{{ category.label }}</option>
     {% endfor %}

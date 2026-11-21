@@ -1,0 +1,14 @@
+form:
+    user:
+        group_required: "Please choose a group"
+
+password:
+    required: "Please enter a password"
+    mismatch: "The passwords must match."
+    current:
+        required: "Please enter your current password"
+        incorrect: "The current password is incorrect."
+    criteria:
+        min_length: "At least {{ limit }} characters"
+        max_length: "At most {{ limit }} characters"
+        strength: "Mix letters, digits and symbols, or use a phrase of several words"

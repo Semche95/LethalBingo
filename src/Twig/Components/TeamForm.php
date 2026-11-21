@@ -12,6 +12,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveArg;
@@ -35,6 +36,7 @@ final class TeamForm extends AbstractController
     public function __construct(
         private readonly LiveResponder $liveResponder,
         private readonly TeamMemberRepository $teamMemberRepository,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -75,7 +77,7 @@ final class TeamForm extends AbstractController
                 'id' => $team->getId(),
                 'name' => $team->getName(),
                 'members' => $this->teamMemberRepository->findNamesByTeamOrdered($team->getId()),
-                'flash' => ['type' => 'success', 'message' => 'Équipe enregistrée'],
+                'flash' => ['type' => 'success', 'message' => $this->translator->trans('team.saved')],
             ],
         );
     }

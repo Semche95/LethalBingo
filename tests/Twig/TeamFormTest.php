@@ -54,9 +54,9 @@ class TeamFormTest extends ControllerTestCase
     {
         $html = (string) $this->createTeamFormComponent($this->createLockedTeam())->render();
 
-        self::assertStringContainsString('Cette équipe a une partie en cours ou terminée', $html);
+        self::assertStringContainsString('This team has a game in progress or finished', $html);
         self::assertStringContainsString('<fieldset disabled>', $html);
-        self::assertStringNotContainsString('Enregistrer', $html);
+        self::assertStringNotContainsString('Save', $html);
     }
 
     public function testSavesATeamWhoseGameIsNotStarted(): void

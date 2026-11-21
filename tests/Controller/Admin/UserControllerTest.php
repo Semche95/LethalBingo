@@ -74,7 +74,7 @@ class UserControllerTest extends ControllerTestCase
         $this->submitCreation(['user_form[username]' => 'groupless-referee']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('.invalid-feedback', 'Veuillez choisir un groupe');
+        self::assertSelectorTextContains('.invalid-feedback', 'Please choose a group');
         self::assertNull($this->em->getRepository(User::class)->findOneBy(['username' => 'groupless-referee']));
     }
 

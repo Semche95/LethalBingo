@@ -47,7 +47,7 @@ class SecurityControllerTest extends ControllerTestCase
         $user = $this->createUser(['ROLE_REFEREE']);
 
         $this->client->request('GET', '/user/login');
-        $this->client->submitForm('Se connecter', [
+        $this->client->submitForm('Log in', [
             '_username' => $user->getUsername(),
             '_password' => self::PASSWORD,
         ]);
@@ -62,7 +62,7 @@ class SecurityControllerTest extends ControllerTestCase
         $user = $this->createUser(['ROLE_REFEREE']);
 
         $this->client->request('GET', '/user/login');
-        $this->client->submitForm('Se connecter', [
+        $this->client->submitForm('Log in', [
             '_username' => $user->getUsername(),
             '_password' => self::PASSWORD,
         ]);
@@ -75,7 +75,7 @@ class SecurityControllerTest extends ControllerTestCase
         $user = $this->createUser(['ROLE_REFEREE']);
 
         $this->client->request('GET', '/user/login');
-        $this->client->submitForm('Se connecter', [
+        $this->client->submitForm('Log in', [
             '_username' => $user->getUsername(),
             '_password' => 'wrong-password',
         ]);
@@ -92,21 +92,21 @@ class SecurityControllerTest extends ControllerTestCase
 
         for ($attempt = 0; $attempt < 5; ++$attempt) {
             $this->client->request('GET', '/user/login');
-            $this->client->submitForm('Se connecter', [
+            $this->client->submitForm('Log in', [
                 '_username' => $user->getUsername(),
                 '_password' => 'wrong-password',
             ]);
         }
 
         $this->client->request('GET', '/user/login');
-        $this->client->submitForm('Se connecter', [
+        $this->client->submitForm('Log in', [
             '_username' => $user->getUsername(),
             '_password' => self::PASSWORD,
         ]);
 
         self::assertResponseRedirects('/user/login');
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.alert', 'Trop de tentatives de connexion échouées');
+        self::assertSelectorTextContains('.alert', 'Too many failed login attempts');
     }
 
     public function testTenFailedAttemptsFromTheSameIpBlockEveryUsername(): void
@@ -115,21 +115,21 @@ class SecurityControllerTest extends ControllerTestCase
 
         for ($attempt = 0; $attempt < 10; ++$attempt) {
             $this->client->request('GET', '/user/login');
-            $this->client->submitForm('Se connecter', [
+            $this->client->submitForm('Log in', [
                 '_username' => 'unknown-' . $attempt,
                 '_password' => 'wrong-password',
             ]);
         }
 
         $this->client->request('GET', '/user/login');
-        $this->client->submitForm('Se connecter', [
+        $this->client->submitForm('Log in', [
             '_username' => $user->getUsername(),
             '_password' => self::PASSWORD,
         ]);
 
         self::assertResponseRedirects('/user/login');
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.alert', 'Trop de tentatives de connexion échouées');
+        self::assertSelectorTextContains('.alert', 'Too many failed login attempts');
     }
 
     public function testLogoutFormEndsTheSession(): void

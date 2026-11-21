@@ -12,8 +12,8 @@
         }) }}
         <button type="button"
                 class="btn btn-icon btn-outline-warning"
-                aria-label="Marquer un temps fort"
-                data-bs-title="Marquer un temps fort"
+                aria-label="{{ 'game.highlights.mark'|trans }}"
+                data-bs-title="{{ 'game.highlights.mark'|trans }}"
                 data-bs-toggle="tooltip"
                 data-action="game--game-highlights#mark">
             {{ ux_icon('mdi:bookmark-plus-outline', {height: '24', width: '24'}) }}
@@ -23,12 +23,12 @@
         {# The tooltip sits on a wrapper: a disabled button receives no mouse event #}
         <span class="d-inline-block"
               tabindex="0"
-              data-bs-title="{{ count ? 'Temps forts' : 'Aucun temps fort' }}"
+              data-bs-title="{{ count ? 'game.highlights.title'|trans : 'game.highlights.none'|trans }}"
               data-bs-toggle="tooltip"
               {{ stimulus_target('game--game-highlights', 'listTooltip') }}>
             <button type="button"
                     class="btn btn-icon btn-outline-secondary position-relative"
-                    aria-label="Temps forts"
+                    aria-label="{{ 'game.highlights.title'|trans }}"
                     aria-expanded="false"
                     {{ stimulus_target('game--game-highlights', 'listButton') }}
                     data-action="game--game-highlights#toggle"
