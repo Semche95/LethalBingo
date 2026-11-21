@@ -95,13 +95,13 @@ migrate:
 diff:
     @just sf doctrine:migrations:diff
 
-# Recharge les fixtures (si le bundle fixtures est installé)
-fixtures:
-    @just sf doctrine:fixtures:load --no-interaction --purge-with-truncate --group=default
+# Recharge les fixtures (si le bundle fixtures est installé), en anglais (en) ou en français (fr)
+fixtures lang='en':
+    @{{ if lang =~ '^(en|fr)$' { "just sf doctrine:fixtures:load --no-interaction --purge-with-truncate --group=default-" + lang } else { error("Langue inconnue '" + lang + "' : en ou fr") } }}
 
-# Recharge le jeu de démo à la place des fixtures habituelles (instance démo, DEMO_MODE=true)
-demo-fixtures:
-    @just sf doctrine:fixtures:load --no-interaction --purge-with-truncate --group=demo
+# Recharge le jeu de démo à la place des fixtures habituelles (instance démo, DEMO_MODE=true), en anglais (en) ou en français (fr)
+demo-fixtures lang='en':
+    @{{ if lang =~ '^(en|fr)$' { "just sf doctrine:fixtures:load --no-interaction --purge-with-truncate --group=demo-" + lang } else { error("Langue inconnue '" + lang + "' : en ou fr") } }}
 
 # Exécute une requête SQL brute, ex: `just sql "SELECT * FROM game"`
 sql sql:

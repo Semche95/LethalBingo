@@ -24,7 +24,7 @@ Une création (partie, bingo) redirige d'ordinaire vers la page de l'entité cr�
 
 ## Jeu de démo
 
-- `just demo-fixtures` purge la base et charge le groupe de fixtures `demo` (`DemoFixtures`) : un groupe d'arbitres « Compagnie Démo », trois équipes, trois bingos de 25 cases et quatre parties dont une terminée, une en cours (chronomètre, jamais à zéro) et deux à venir. Les liens joueur sont stables (constantes `SLUG_*` de `DemoFixtures`, au format des liens générés : `Game::SLUG_PATTERN`, 12 caractères alphanumériques).
-- `just fixtures` charge le groupe `default` (`DefaultFixture`) : les deux jeux ne se chargent jamais ensemble.
+- `just demo-fixtures` purge la base et charge le groupe de fixtures `demo-en` (`DemoFixtures`), ou `demo-fr` avec `just demo-fixtures fr` : un groupe d'arbitres « Demo Company » (« Compagnie Démo » en français), trois équipes, trois bingos de 25 cases et quatre parties dont une terminée, une en cours (chronomètre, jamais à zéro) et deux à venir. Les liens joueur sont stables (constantes `SLUG_*` de `DemoFixtures`, au format des liens générés : `Game::SLUG_PATTERN`, 12 caractères alphanumériques).
+- `just fixtures` charge le groupe `default-en` (`DefaultFixture`), ou `default-fr` avec `just fixtures fr` : les deux jeux ne se chargent jamais ensemble.
 - Comptes (`DemoAccounts`) : `arbitre-demo` (arbitre) et `admin-demo` (administrateur), mot de passe `demo`.
 - Le bundle de fixtures n'est installé qu'en `dev` et `test` : la recette se lance dans un environnement qui l'inclut.

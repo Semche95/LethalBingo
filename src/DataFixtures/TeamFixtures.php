@@ -15,19 +15,25 @@ use Doctrine\Persistence\ObjectManager;
  */
 class TeamFixtures extends DefaultFixture implements DependentFixtureInterface
 {
+    public function __construct(private readonly FixtureTexts $texts)
+    {
+    }
+
     /**
      * Load teams data.
      */
     public function load(ObjectManager $manager): void
     {
+        // Members and group index of each team, in the order of FixtureTexts::teamNames().
         $teams = [
-            ['Ministère du quota', ['VoidWalker', 'Kairo', 'Biscotte', 'Solstice'], 0],
-            ['Les bras cassés', ['Tofu', 'BrokenCompass', 'Nox', 'Cactus'], 0],
-            ['Service des pertes acceptables', ['Torque', 'Moka', 'Warden', 'DeadPixel'], 0],
-            ['Les chasseurs de bracken', ['Flint', 'Kuma', 'Echo', 'Pika'], 1],
-            ['Les collectionneurs d\'apparatus', ['CopperHead', 'Zephyr', 'Arctis', 'Crow'], 1],
+            [['VoidWalker', 'Kairo', 'Biscotte', 'Solstice'], 0],
+            [['Tofu', 'BrokenCompass', 'Nox', 'Cactus'], 0],
+            [['Torque', 'Moka', 'Warden', 'DeadPixel'], 0],
+            [['Flint', 'Kuma', 'Echo', 'Pika'], 1],
+            [['CopperHead', 'Zephyr', 'Arctis', 'Crow'], 1],
         ];
-        foreach ($teams as [$name, $members, $groupIndex]) {
+        foreach ($this->texts->teamNames() as $i => $name) {
+            [$members, $groupIndex] = $teams[$i];
             $team = new Team()
                 ->setName($name)
                 ->setRefereeGroup($this->getReference(RefereeGroupFixtures::reference($groupIndex), RefereeGroup::class));

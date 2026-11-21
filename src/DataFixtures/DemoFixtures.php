@@ -35,7 +35,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  */
 class DemoFixtures extends Fixture implements FixtureGroupInterface
 {
-    public const string GROUP = 'demo';
+    public const string SET = 'demo';
 
     // Links of the demo games, stable across loads so they can be bookmarked.
     public const string SLUG_FINISHED = 'DemoTermine1';
@@ -43,69 +43,30 @@ class DemoFixtures extends Fixture implements FixtureGroupInterface
     public const string SLUG_NOT_STARTED = 'DemoAVenir01';
     public const string SLUG_NEXT_ROUND = 'DemoManche02';
 
-    // Label and index of the category of each square the bingos are drawn from.
-    private const array CATEGORIES = ['pendant la game', 'morts', 'lancement du vaisseau', 'autre', 'the company'];
-    private const array SQUARES = [
-        ['Un joueur se fait tuer par un Bracken', 1],
-        ['Un Coil-head attrape quelqu\'un', 1],
-        ['Une Giant Sapsucker est volée', 0],
-        ['Un Forest Keeper dévore un joueur', 1],
-        ['Quelqu\'un tombe d\'une falaise', 1],
-        ['Une Old Bird est réveillée', 0],
-        ['Un joueur oublie la pelle à l\'entrepôt', 3],
-        ['Un Jester sort de sa boîte', 1],
-        ['Un Nutcracker tire sur l\'équipe', 1],
-        ['Quelqu\'un reste enfermé dans une porte à code', 0],
-        ['Une Hoarding Bug garde son butin', 3],
-        ['Un joueur est ramené par le Ship Teleporter', 0],
-        ['Une tempête éclate pendant le shift', 0],
-        ['Un Thumper poursuit l\'équipe', 1],
-        ['Une mine explose sous un joueur', 1],
-        ['Le vaisseau décolle sans un équipier', 2],
-        ['Le quota est atteint avant l\'échéance', 4],
-        ['Une Apparatus est retirée', 0],
-        ['Quelqu\'un vend un objet à un prix dérisoire', 4],
-        ['Un joueur jette un objet par-dessus la rambarde', 3],
-        ['Le Terminal est utilisé pour ouvrir une porte', 0],
-        ['Un Bunker Spider piège un joueur', 1],
-        ['Un joueur lance le vaisseau trop tôt', 2],
-        ['Un Snare Flea tombe sur un équipier', 1],
-        ['Une Eyeless Dog repère l\'équipe', 1],
-        ['Un joueur s\'égare dans le manoir', 3],
-        ['Le Company Building est visité', 4],
-        ['Un joueur dépasse le quota à lui seul', 4],
-        ['Un Hygrodere engloutit un joueur', 1],
-        ['La radio est utilisée pour guider un équipier', 3],
-        ['Un Maneater poursuit l\'équipe', 1],
-        ['Un joueur oublie de recharger sa lampe', 3],
-        ['Le vaisseau est visité par une entité', 2],
-        ['Un joueur survit seul au dernier jour', 0],
-        ['Un Spore Lizard est évité de justesse', 0],
-        ['Quelqu\'un chante dans le micro de proximité', 3],
-        ['Un Baboon Hawk vole un objet', 0],
-        ['Une Circuit Bee attaque l\'équipe', 1],
-        ['Un joueur gagne plus de 500 $ en un jour', 4],
-        ['Un Locker est ouvert par erreur', 3],
-    ];
-    private const array TEAMS = [
-        ['Les Rats d\'entrepôt', ['Marmotte', 'Zinzin', 'Pixel', 'Vagabond']],
-        ['Les Casse-cous du quota', ['Fennec', 'Tonnerre', 'Brume']],
-        ['La Brigade des lampes mortes', ['Chouette', 'Galet', 'Mirage', 'Orage']],
+    // Index of the category of each square the bingos are drawn from, in the order of FixtureTexts::demoSquareLabels().
+    private const array SQUARE_CATEGORIES = [1, 1, 0, 1, 1, 0, 3, 1, 1, 0, 3, 0, 0, 1, 1, 2, 4, 0, 4, 3, 0, 1, 2, 1, 1, 3, 4, 4, 1, 3, 1, 3, 2, 0, 0, 3, 0, 1, 4, 3];
+    // Members of each team, in the order of FixtureTexts::demoTeamNames().
+    private const array TEAM_MEMBERS = [
+        ['Marmotte', 'Zinzin', 'Pixel', 'Vagabond'],
+        ['Fennec', 'Tonnerre', 'Brume'],
+        ['Chouette', 'Galet', 'Mirage', 'Orage'],
     ];
     private const int ROUND_COUNT = 3;
 
-    public function __construct(private readonly UserPasswordHasherInterface $passwordHasher)
-    {
+    public function __construct(
+        private readonly UserPasswordHasherInterface $passwordHasher,
+        private readonly FixtureTexts $texts,
+    ) {
     }
 
     public static function getGroups(): array
     {
-        return [self::GROUP];
+        return FixtureLanguage::groups(self::SET);
     }
 
     public function load(ObjectManager $manager): void
     {
-        $group = new RefereeGroup()->setName(DemoAccounts::GROUP_NAME);
+        $group = new RefereeGroup()->setName($this->texts->demoGroupName());
         $manager->persist($group);
         $this->createUser($manager, DemoAccounts::REFEREE_USERNAME, ['ROLE_REFEREE'], $group);
         $this->createUser($manager, DemoAccounts::ADMIN_USERNAME, ['ROLE_ADMIN'], null);
@@ -124,7 +85,7 @@ class DemoFixtures extends Fixture implements FixtureGroupInterface
         foreach (array_filter($rules, static fn (Rule $rule): bool => !$rule->isComputed()) as $i => $rule) {
             $manager->persist(new GameRuleValue($finished, $rule)->setValue($i));
         }
-        $manager->persist(new GameHighlight($finished, $startedAt->modify('+35 minutes'))->setNote('Le Bracken derrière la porte'));
+        $manager->persist(new GameHighlight($finished, $startedAt->modify('+35 minutes'))->setNote($this->texts->demoFinishedGameNote()));
 
         // A stopwatch never runs out, so the game stays in progress however long the demo instance lives.
         $inProgress = $this->createGame($manager, self::SLUG_IN_PROGRESS, $inProgressTeam, $rounds[0]);
@@ -132,7 +93,7 @@ class DemoFixtures extends Fixture implements FixtureGroupInterface
         $startedAt = $now->modify('-25 minutes');
         $inProgress->resetTimer($startedAt);
         $this->play($manager, $inProgress, 4, 3, $startedAt, 25);
-        $manager->persist(new GameHighlight($inProgress, $startedAt->modify('+12 minutes'))->setNote('Première mort de la partie'));
+        $manager->persist(new GameHighlight($inProgress, $startedAt->modify('+12 minutes'))->setNote($this->texts->demoInProgressGameNote()));
 
         $this->createGame($manager, self::SLUG_NOT_STARTED, $notStartedTeam, $rounds[0]);
         $this->createGame($manager, self::SLUG_NEXT_ROUND, $finishedTeam, $rounds[1]);
@@ -164,7 +125,9 @@ class DemoFixtures extends Fixture implements FixtureGroupInterface
         foreach ([[ComputedMeasure::ValidatedSquares, 100], [ComputedMeasure::FourSquareLines, 100], [ComputedMeasure::FiveSquareLines, 200]] as [$measure, $coefficient]) {
             $rules[] = new Rule()->setRefereeGroup($group)->setComputedMeasure($measure)->setCoefficient($coefficient);
         }
-        foreach ([['Cases dévoilées à la demande', -50], ['Jours passés d\'affilée', 100], ['Argent maximum ($) en 3 shifts', 1]] as [$measure, $coefficient]) {
+        $coefficients = [-50, 100, 1];
+        foreach ($this->texts->freeRuleNames() as $i => $measure) {
+            $coefficient = $coefficients[$i];
             $rules[] = new Rule()->setRefereeGroup($group)->setMeasure($measure)->setCoefficient($coefficient);
         }
         foreach ($rules as $rule) {
@@ -184,11 +147,12 @@ class DemoFixtures extends Fixture implements FixtureGroupInterface
     private function createRounds(ObjectManager $manager, RefereeGroup $group, array $rules): array
     {
         $categories = [];
-        foreach (self::CATEGORIES as $position => $label) {
+        foreach ($this->texts->categoryLabels() as $position => $label) {
             $categories[$position] = new BingoSquareCategory()->setLabel($label)->setPosition($position + 1);
             $manager->persist($categories[$position]);
         }
 
+        $labels = $this->texts->demoSquareLabels();
         $rounds = [];
         for ($number = 1; $number <= self::ROUND_COUNT; ++$number) {
             $round = new GameRound()->setRefereeGroup($group)->setSeason(1)->setNumber($number);
@@ -200,7 +164,9 @@ class DemoFixtures extends Fixture implements FixtureGroupInterface
 
             // Every round draws its 25 squares from a different offset of the list.
             for ($square = 0; $square < GameRound::EXPECTED_SQUARES; ++$square) {
-                [$label, $category] = self::SQUARES[($square + ($number - 1) * 7) % count(self::SQUARES)];
+                $index = ($square + ($number - 1) * 7) % count(self::SQUARE_CATEGORIES);
+                $label = $labels[$index];
+                $category = self::SQUARE_CATEGORIES[$index];
                 $row = intdiv($square, GameRound::MAX_COLS) + 1;
                 $col = $square % GameRound::MAX_COLS + 1;
                 $bingoSquare = new BingoSquare()
@@ -223,7 +189,8 @@ class DemoFixtures extends Fixture implements FixtureGroupInterface
     private function createTeams(ObjectManager $manager, RefereeGroup $group): array
     {
         $teams = [];
-        foreach (self::TEAMS as [$name, $members]) {
+        foreach ($this->texts->demoTeamNames() as $i => $name) {
+            $members = self::TEAM_MEMBERS[$i];
             $team = new Team()->setName($name)->setRefereeGroup($group);
             foreach ($members as $i => $memberName) {
                 $team->addMember(new TeamMember()->setCaptain($i === 0)->setName($memberName));

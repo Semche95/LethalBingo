@@ -8,15 +8,17 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 
 /**
- * Base of the fixtures of the everyday development data set (`just fixtures`),
- * kept apart from the demo data set (`just demo-fixtures`).
+ * Base of the fixtures of the everyday development data set (`just fixtures`,
+ * groups `default-en` and `default-fr`), kept apart from the demo data set
+ * (`just demo-fixtures`). The language of the texts is the one of the group
+ * requested (see FixtureLanguageContext).
  */
 abstract class DefaultFixture extends Fixture implements FixtureGroupInterface
 {
-    public const string GROUP = 'default';
+    public const string SET = 'default';
 
     public static function getGroups(): array
     {
-        return [self::GROUP];
+        return FixtureLanguage::groups(self::SET);
     }
 }

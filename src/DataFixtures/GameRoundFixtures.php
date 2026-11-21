@@ -29,7 +29,7 @@ class GameRoundFixtures extends DefaultFixture implements DependentFixtureInterf
      */
     public function load(ObjectManager $manager): void
     {
-        foreach (array_keys(RefereeGroupFixtures::NAMES) as $groupIndex) {
+        foreach (range(0, RefereeGroupFixtures::COUNT - 1) as $groupIndex) {
             $group = $this->getReference(RefereeGroupFixtures::reference($groupIndex), RefereeGroup::class);
             for ($season = 1; $season <= self::SEASON_COUNT; ++$season) {
                 for ($round = 1; $round <= self::ROUND_COUNT; ++$round) {

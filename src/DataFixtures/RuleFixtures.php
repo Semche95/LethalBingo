@@ -19,6 +19,10 @@ class RuleFixtures extends DefaultFixture implements DependentFixtureInterface
     public const int RULE_COUNT = 6;
 
     // Rules of each group numbered from 1 in the order below: computed rules, then free rules.
+    public function __construct(private readonly FixtureTexts $texts)
+    {
+    }
+
     public static function reference(int $groupIndex, int $number): string
     {
         return 'rule_' . $groupIndex . '_' . $number;
@@ -26,7 +30,7 @@ class RuleFixtures extends DefaultFixture implements DependentFixtureInterface
 
     public function load(ObjectManager $manager): void
     {
-        foreach (array_keys(RefereeGroupFixtures::NAMES) as $groupIndex) {
+        foreach (range(0, RefereeGroupFixtures::COUNT - 1) as $groupIndex) {
             $this->loadGroupRules($manager, $groupIndex);
         }
 
@@ -51,12 +55,9 @@ class RuleFixtures extends DefaultFixture implements DependentFixtureInterface
             $this->addReference(self::reference($groupIndex, ++$number), $rule);
         }
 
-        $freeRules = [
-            ['Cases dévoilées à la demande', -50],
-            ['Jours passés d\'affilée', 100],
-            ['Argent maximum ($) en 3 shifts', 1],
-        ];
-        foreach ($freeRules as [$measure, $coefficient]) {
+        $coefficients = [-50, 100, 1];
+        foreach ($this->texts->freeRuleNames() as $i => $measure) {
+            $coefficient = $coefficients[$i];
             $rule = new Rule()
                 ->setRefereeGroup($group)
                 ->setMeasure($measure)

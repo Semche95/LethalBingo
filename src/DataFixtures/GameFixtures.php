@@ -25,17 +25,19 @@ use Faker\Generator;
  */
 class GameFixtures extends DefaultFixture implements DependentFixtureInterface
 {
-    use FakerTrait;
+    public function __construct(private readonly FixtureTexts $texts)
+    {
+    }
 
     /**
      * Load games data.
      */
     public function load(ObjectManager $manager): void
     {
-        $faker = self::getFaker();
+        $faker = $this->texts->faker();
         $teams = $manager->getRepository(Team::class)->findAll();
 
-        $groupIndexes = array_flip(RefereeGroupFixtures::NAMES);
+        $groupIndexes = array_flip($this->texts->groupNames());
         foreach ($teams as $team) {
             // The games of a team use the bingos of its group.
             $groupIndex = $groupIndexes[(string) $team->getRefereeGroup()];
@@ -132,7 +134,7 @@ class GameFixtures extends DefaultFixture implements DependentFixtureInterface
     {
         for ($i = $faker->numberBetween(0, 5); $i > 0; --$i) {
             $markedAt = DateTimeImmutable::createFromMutable($faker->dateTimeBetween($from->format('Y-m-d H:i:s'), $to->format('Y-m-d H:i:s')));
-            $manager->persist(new GameHighlight($game, $markedAt)->setNote($faker->boolean() ? $faker->sentence() : null));
+            $manager->persist(new GameHighlight($game, $markedAt)->setNote($faker->boolean() ? $faker->realText(60) : null));
         }
     }
 

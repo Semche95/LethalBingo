@@ -13,7 +13,6 @@ final class DemoAccounts
     public const string REFEREE_USERNAME = 'arbitre-demo';
     public const string ADMIN_USERNAME = 'admin-demo';
     public const string PASSWORD = 'demo';
-    public const string GROUP_NAME = 'Compagnie Démo';
 
     private function __construct()
     {

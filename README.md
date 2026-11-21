@@ -186,8 +186,8 @@ Run `just` to list every available recipe.
 | `just composer <cmd>` | Runs a Composer command |
 | `just diff` | Generates a migration from the entity changes |
 | `just migrate` | Applies the migrations |
-| `just fixtures` | Resets the database with the development data |
-| `just demo-fixtures` | Resets the database with the data set of the demo instance |
+| `just fixtures [fr]` | Resets the database with the development data (English, or French with `fr`) |
+| `just demo-fixtures [fr]` | Resets the database with the data set of the demo instance (English, or French with `fr`) |
 | `just sql "<query>"` | Runs a SQL query |
 | `just cc` | Clears the Symfony cache |
 

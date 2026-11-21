@@ -16,8 +16,8 @@
 
 ```bash
 just dev / just up            # Docker + Vite / Docker seul
-just fixtures                 # rechargement complet de la base de dev (groupe default)
-just demo-fixtures            # jeu de démo (groupe demo), pour l'instance DEMO_MODE=true
+just fixtures [fr]            # rechargement complet de la base de dev (groupe default-en, ou default-fr)
+just demo-fixtures [fr]       # jeu de démo (groupe demo-en, ou demo-fr), pour l'instance DEMO_MODE=true
 just test                     # PHPUnit (Docker)
 just sf lint:container
 just phpstan
@@ -87,7 +87,7 @@ assets/controllers/ (component/ = UX), styles/ (importés par app.css), icons/, 
 ## Mode démo
 
 - `DEMO_MODE=true` (instance dédiée) : chaque requête s'exécute dans une transaction annulée (`DemoTransactionListener`), rien n'est jamais enregistré. Bandeau sur toutes les pages, identifiants de démo sur la page de connexion. Détail dans `docs/DEMO.md`.
-- Les fixtures du jeu habituel héritent de `DefaultFixture` (groupe `default`), celles de la démo sont dans `DemoFixtures` (groupe `demo`) : les deux jeux ne se chargent jamais ensemble.
+- Les fixtures du jeu habituel héritent de `DefaultFixture` (groupes `default-en` et `default-fr`), celles de la démo sont dans `DemoFixtures` (groupes `demo-en` et `demo-fr`) : les deux jeux ne se chargent jamais ensemble. La langue des textes suit le groupe demandé (`FixtureLanguageListener`, textes dans `FixtureTexts`).
 
 ## Langues
 

@@ -12,6 +12,10 @@ use Doctrine\Persistence\ObjectManager;
  */
 class BingoSquareCategoryFixtures extends DefaultFixture
 {
+    public function __construct(private readonly FixtureTexts $texts)
+    {
+    }
+
     public static function reference(int $index): string
     {
         return 'category_' . $index;
@@ -22,15 +26,10 @@ class BingoSquareCategoryFixtures extends DefaultFixture
      */
     public function load(ObjectManager $manager): void
     {
-        $categories = [
-            ['pendant la game', 3],
-            ['morts', 5],
-            ['lancement du vaisseau', 1],
-            ['autre', 4],
-            ['the company', 2],
-        ];
-        foreach ($categories as $i => $categoryData) {
-            [$label, $position] = $categoryData;
+        // Position of the categories, in the order of their labels.
+        $positions = [3, 5, 1, 4, 2];
+        foreach ($this->texts->categoryLabels() as $i => $label) {
+            $position = $positions[$i];
             $category = new BingoSquareCategory()
                 ->setLabel($label)
                 ->setPosition($position);

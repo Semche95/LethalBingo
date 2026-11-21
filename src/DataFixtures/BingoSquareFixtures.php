@@ -16,18 +16,20 @@ use Doctrine\Persistence\ObjectManager;
  */
 class BingoSquareFixtures extends DefaultFixture implements DependentFixtureInterface
 {
-    use FakerTrait;
+    public function __construct(private readonly FixtureTexts $texts)
+    {
+    }
 
     /**
      * Load bingo squares data.
      */
     public function load(ObjectManager $manager): void
     {
-        $faker = self::getFaker();
+        $faker = $this->texts->faker();
         $bingosCount = GameRoundFixtures::SEASON_COUNT * GameRoundFixtures::ROUND_COUNT;
         $squaresCount = GameRound::EXPECTED_SQUARES;
 
-        foreach (array_keys(RefereeGroupFixtures::NAMES) as $groupIndex) {
+        foreach (range(0, RefereeGroupFixtures::COUNT - 1) as $groupIndex) {
             for ($bingo = 1; $bingo <= $bingosCount; ++$bingo) {
                 $season = (int) ceil($bingo / GameRoundFixtures::ROUND_COUNT);
                 $round = ($bingo - 1) % GameRoundFixtures::ROUND_COUNT + 1;
@@ -42,7 +44,7 @@ class BingoSquareFixtures extends DefaultFixture implements DependentFixtureInte
                     $bingoSquare = new BingoSquare()
                         ->setRound($gameRound)
                         ->setCategory($category)
-                        ->setLabel($faker->text)
+                        ->setLabel($faker->realText(60))
                         ->setRow($row)
                         ->setCol($col)
                         ->setVisible(BingoService::isSquareVisible($row, $col));

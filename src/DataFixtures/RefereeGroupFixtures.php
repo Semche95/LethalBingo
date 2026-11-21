@@ -12,9 +12,13 @@ use Doctrine\Persistence\ObjectManager;
  */
 class RefereeGroupFixtures extends DefaultFixture
 {
-    public const array NAMES = ['Compagnie Alpha', 'Compagnie Beta'];
+    public const int COUNT = 2;
 
-    // Groups numbered from 0 in the order of NAMES.
+    public function __construct(private readonly FixtureTexts $texts)
+    {
+    }
+
+    // Groups numbered from 0 in the order of FixtureTexts::groupNames().
     public static function reference(int $index): string
     {
         return 'referee_group_' . $index;
@@ -22,7 +26,7 @@ class RefereeGroupFixtures extends DefaultFixture
 
     public function load(ObjectManager $manager): void
     {
-        foreach (self::NAMES as $index => $name) {
+        foreach ($this->texts->groupNames() as $index => $name) {
             $group = new RefereeGroup()->setName($name);
             $manager->persist($group);
             $this->addReference(self::reference($index), $group);
