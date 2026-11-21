@@ -7,7 +7,7 @@ paths:
 
 # Twig
 
-- Pas de `style="..."` : classes Bootstrap/Tabler ou classes dédiées dans `assets/styles/`.
-- Macros partagées de `macros.html.twig` ; templates des Live Components dans `templates/components/`.
-- Fonctions `form_*` plutôt que des champs écrits à la main.
-- **Formulaires (Auto-Validating Form)** : `ComponentWithFormTrait` + `DefaultActionTrait` ; `instantiateForm()` crée le formulaire, `hasValidationErrors()` teste l'état, `save()` appelle `submitForm()` puis traite. Les contraintes Assert PHP sont la seule validation (pas de doublon JS). LiveProp `fieldName: 'formData'` pour l'entité, `writable: true` pour les champs modifiables. Validation `data-model="on(change)|*"` (au change, pas à la frappe).
+- No `style="..."`: Bootstrap/Tabler classes or dedicated classes in `assets/styles/`.
+- Shared macros from `macros.html.twig`; Live Component templates in `templates/components/`.
+- `form_*` functions rather than hand-written fields.
+- **Forms (Auto-Validating Form)**: `ComponentWithFormTrait` + `DefaultActionTrait`; `instantiateForm()` creates the form, `hasValidationErrors()` tests the state, `save()` calls `submitForm()` then processes. The PHP Assert constraints are the only validation (no JS duplicate). LiveProp `fieldName: 'formData'` for the entity, `writable: true` for editable fields. Validation `data-model="on(change)|*"` (on change, not on keystroke).

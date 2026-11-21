@@ -2,8 +2,8 @@
 
 # Claude Code
 
-- Règles par sujet dans `.claude/rules/` (PHP, Symfony, Twig, frontend, UI/UX, tests, base de données), chargées selon les fichiers touchés ; `design.md` (DRY, SRP, conception) toujours chargée.
-- Skills : `lethalbingo-checks` (vérifications avant commit), `lethalbingo-update-deps`, `lethalbingo-entity-change` ; tâches via la skill globale `backlog-tasks`.
-- Sous-agents : `code-reviewer` (relecture d'un diff), `security-auditor` (audit de sécurité).
-- Hooks : `validate-bash.sh` bloque push, merge sans `--ff-only`, trailer `Co-Authored-By`, build d'assets, `backlog` hors `pnpm exec` et lecture des secrets ; `php-cs-fix.sh` applique PHP-CS-Fixer à chaque fichier PHP écrit.
-- Vérification visuelle avec le MCP Playwright sur https://lethalbingo.localhost.
+- Rules by topic in `.claude/rules/` (PHP, Symfony, Twig, frontend, UI/UX, tests, database), loaded according to the files touched; `design.md` (DRY, SRP, design) always loaded.
+- Skills: `lethalbingo-checks` (checks before commit), `lethalbingo-update-deps`, `lethalbingo-entity-change`; tasks through the global skill `backlog-tasks`.
+- Sub-agents: `code-reviewer` (diff review), `security-auditor` (security audit).
+- Hooks: `validate-bash.sh` blocks push, merge without `--ff-only`, the `Co-Authored-By` trailer, asset builds, `backlog` outside `pnpm exec` and reading secrets; `php-cs-fix.sh` applies PHP-CS-Fixer to every PHP file written.
+- Visual check with the Playwright MCP on https://lethalbingo.localhost.

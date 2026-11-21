@@ -1,30 +1,30 @@
-# Mode démo
+# Demo mode
 
-Pour présenter l'application (démonstration, captures, prise en main) sans toucher aux données : une instance dédiée tourne en mode démo, où tout est utilisable mais où rien n'est enregistré.
+To present the application (demonstration, screenshots, getting started) without touching the data: a dedicated instance runs in demo mode, where everything is usable but nothing is saved.
 
 ## Activation
 
-- Variable d'environnement `DEMO_MODE=true` (dans `.env.local` de l'instance démo ; `false` par défaut dans `.env`). Toute l'instance passe en mode démo.
-- Bandeau « Mode démo » sur toutes les pages, et identifiants des comptes de démo affichés sur la page de connexion.
+- Environment variable `DEMO_MODE=true` (in the demo instance's `.env.local`; `false` by default in `.env`). The whole instance switches to demo mode.
+- "Demo mode" banner on all pages, and the demo account credentials displayed on the login page.
 
 ## Simulation
 
-`DemoTransactionListener` ouvre une transaction de base avant le pare-feu (la connexion elle-même est annulée) et l'annule dès que la réponse est prête (`kernel.response`, puis `kernel.terminate` en filet de sécurité). Les confirmations, les modales et les messages d'erreur (validation, action refusée selon l'état de la partie) s'affichent comme en usage réel, mais l'effet d'une action est perdu dès la page suivante (redirection, rechargement après un événement Mercure) : l'état revient toujours au jeu de démo.
+`DemoTransactionListener` opens a database transaction before the firewall (the login itself is rolled back) and rolls it back as soon as the response is ready (`kernel.response`, then `kernel.terminate` as a safety net). Confirmations, modals and error messages (validation, action refused depending on the game state) are displayed as in real use, but the effect of an action is lost as of the next page (redirect, reload after a Mercure event): the state always goes back to the demo data set.
 
-Le listener d'annulation passe avant l'enregistrement du jeton de sécurité en session (`ContextListener`, priorité 0) et remet l'utilisateur connecté dans l'état de la base (`EntityManager::refresh`). Sans cela, la session garderait le mot de passe ou la version de session modifiés par la requête (changement de mot de passe, déconnexion des autres sessions) et `User::isEqualTo()` déconnecterait le visiteur à la page suivante, alors qu'en usage réel il reste connecté. La correction est générale : toute modification du compte connecté est couverte. Pour la même raison, le cookie « Se souvenir de moi » de la réponse (recréé par « Déconnecter les autres sessions », signé avec la version de session de la requête) est signé de nouveau avec l'utilisateur restauré : il reste valide. Un changement de mot de passe annulé ne touche pas le cookie existant, qui reste valide lui aussi.
+The rollback listener runs before the security token is saved in the session (`ContextListener`, priority 0) and puts the logged-in user back in the database state (`EntityManager::refresh`). Without this, the session would keep the password or the session version modified by the request (password change, logout of the other sessions) and `User::isEqualTo()` would log the visitor out on the next page, whereas in real use they stay logged in. The fix is general: any modification of the logged-in account is covered. For the same reason, the response's "Remember me" cookie (recreated by "Log out other sessions", signed with the session version of the request) is signed again with the restored user: it stays valid. A rolled back password change does not touch the existing cookie, which also stays valid.
 
-Le joueur ne voit donc pas l'effet des actions de l'arbitre : Mercure ne transporte que des noms d'événements (`docs/GAME.md`) et chaque client recharge l'état depuis la base, qui n'a jamais changé. C'est le comportement voulu.
+The player therefore does not see the effect of the referee's actions: Mercure only carries event names (`docs/GAME.md`) and each client reloads the state from the database, which never changed. This is the intended behavior.
 
-Une action qui réutilise l'identifiant de ce qu'une requête précédente a créé (annulé depuis) réussit comme en usage réel, sans jamais ouvrir un accès hors du groupe. `RolledBackEntities` dit si un identifiant n'existe plus nulle part (requête SQL directe, qui voit tous les groupes ; les identifiants viennent d'une séquence que l'annulation ne rembobine pas) ; toujours faux hors démo.
+An action that reuses the id of something a previous request created (since rolled back) succeeds as in real use, without ever opening access outside the group. `RolledBackEntities` tells whether an id no longer exists anywhere (direct SQL query, which sees all groups; ids come from a sequence that the rollback does not rewind); always false outside demo.
 
-- Temps forts : la note et la suppression d'un temps fort introuvable répondent 204 s'il a été créé puis annulé. Un temps fort qui existe hors du groupe de l'arbitre reste en 404.
-- Équipe créée depuis le formulaire de partie : l'enregistrement de la partie remplace son identifiant par une nouvelle équipe, créée dans la transaction annulée (`RolledBackTeamSubscriber`), pour que le formulaire se valide comme avec l'équipe réelle.
+- Highlights: the note and the deletion of a highlight that cannot be found answer 204 if it was created then rolled back. A highlight that exists outside the referee's group stays a 404.
+- Team created from the game form: saving the game replaces its id with a new team, created in the rolled back transaction (`RolledBackTeamSubscriber`), so the form validates as with the real team.
 
-Une création (partie, bingo) redirige d'ordinaire vers la page de l'entité créée, qui n'existe plus à la requête suivante : en mode démo, `SavedEntityRedirector` redirige vers la liste à la place (une édition garde sa redirection vers la page de l'entité, qui existe toujours), où le message de confirmation s'affiche. Les autres créations (équipes, règles, comptes, groupes, manches) redirigent déjà vers une liste.
+A creation (game, bingo) usually redirects to the page of the created entity, which no longer exists on the next request: in demo mode, `SavedEntityRedirector` redirects to the list instead (an edit keeps its redirect to the entity page, which still exists), where the confirmation message is displayed. The other creations (teams, rules, accounts, groups, rounds) already redirect to a list.
 
-## Jeu de démo
+## Demo data set
 
-- `just demo-fixtures` purge la base et charge le groupe de fixtures `demo-en` (`DemoFixtures`), ou `demo-fr` avec `just demo-fixtures fr` : un groupe d'arbitres « Demo Company » (« Compagnie Démo » en français), trois équipes, trois bingos de 25 cases et quatre parties dont une terminée, une en cours (chronomètre, jamais à zéro) et deux à venir. Les liens joueur sont stables (constantes `SLUG_*` de `DemoFixtures`, au format des liens générés : `Game::SLUG_PATTERN`, 12 caractères alphanumériques).
-- `just fixtures` charge le groupe `default-en` (`DefaultFixture`), ou `default-fr` avec `just fixtures fr` : les deux jeux ne se chargent jamais ensemble.
-- Comptes (`DemoAccounts`) : `arbitre-demo` (arbitre) et `admin-demo` (administrateur), mot de passe `demo`.
-- Le bundle de fixtures n'est installé qu'en `dev` et `test` : la recette se lance dans un environnement qui l'inclut.
+- `just demo-fixtures` purges the database and loads the `demo-en` fixture group (`DemoFixtures`), or `demo-fr` with `just demo-fixtures fr`: a "Demo Company" referee group ("Compagnie Démo" in French), three teams, three 25-square bingos and four games, one of them finished, one in progress (stopwatch, never at zero) and two upcoming. The player links are stable (`SLUG_*` constants of `DemoFixtures`, in the format of generated links: `Game::SLUG_PATTERN`, 12 alphanumeric characters).
+- `just fixtures` loads the `default-en` group (`DefaultFixture`), or `default-fr` with `just fixtures fr`: the two data sets are never loaded together.
+- Accounts (`DemoAccounts`): `arbitre-demo` (referee) and `admin-demo` (administrator), password `demo`.
+- The fixtures bundle is only installed in `dev` and `test`: the command runs in an environment that includes it.

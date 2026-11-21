@@ -1,6 +1,6 @@
-# Conception
+# Design
 
-- **DRY dans toute l'app** (PHP, Twig, TS, CSS) : réutiliser l'existant avant d'écrire du code ; ne jamais dupliquer une logique, une valeur ou une règle de style. Un bloc qui existe déjà ailleurs se factorise (Service, composant Twig, macro, helper TS, classe CSS). Ex. : modales de confirmation via le composant `ConfirmModal`.
-- **SRP** : une seule responsabilité par fichier, module, classe et fonction.
-- Avant d'écrire du code, concevoir les contrats (entrées, sorties, erreurs), les interfaces et l'arborescence des fichiers, les présenter et attendre la validation de l'utilisateur. Exception : un petit correctif qui n'ajoute ni fichier, ni interface, ni contrat.
-- Ces principes s'appliquent au code écrit : ils n'autorisent jamais à refactorer le code existant au-delà de la demande.
+- **DRY across the whole app** (PHP, Twig, TS, CSS): reuse what exists before writing code; never duplicate logic, a value or a style rule. A block that already exists elsewhere is factored out (Service, Twig component, macro, TS helper, CSS class). E.g. confirmation modals through the `ConfirmModal` component.
+- **SRP**: a single responsibility per file, module, class and function.
+- Before writing code, design the contracts (inputs, outputs, errors), the interfaces and the file tree, present them and wait for the user's validation. Exception: a small fix that adds no file, interface or contract.
+- These principles apply to the code being written: they never allow refactoring existing code beyond the request.

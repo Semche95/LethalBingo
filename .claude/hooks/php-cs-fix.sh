@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Applique PHP-CS-Fixer au fichier PHP qui vient d'être écrit (conteneur php).
+# Applies PHP-CS-Fixer to the PHP file that was just written (php container).
 file=$(jq -r '.tool_input.file_path // empty')
 case "$file" in
   "$CLAUDE_PROJECT_DIR"/*.php) ;;

@@ -8,11 +8,11 @@ paths:
 
 # Symfony
 
-- Nouvelle fonctionnalité via `composer require` (la recipe Flex enregistre le bundle et sa config) : jamais de `bundles.php` ni de config de bundle écrits à la main.
-- Autowiring et autoconfiguration ; cas particuliers dans la classe (`#[Autowire]`, `#[Target]`), `services.yaml` en dernier recours.
-- Données de requête via `#[MapRequestPayload]` / `#[MapQueryString]`, pas de `json_decode()` manuel.
-- Pas de service `readonly` susceptible de devenir `lazy: true` (un proxy lazy ne peut pas étendre une classe `readonly`).
-- Exclusion mutuelle (actions concurrentes sur la même donnée) via `symfony/lock` (`LockFactory`), jamais de drapeau ou fichier verrou maison.
-- En cas d'erreur, lire `var/log/dev.log` et le profiler (`/_profiler`) avant de modifier le code.
-- `make:*` avec tous les arguments et `--no-interaction` (sinon la commande s'interrompt).
-- Vérifier plutôt que supposer : `debug:router`, `debug:container`, `debug:autowiring`, `debug:config`, `config:dump-reference`, la source dans `vendor/`, et la doc de la version installée.
+- New feature through `composer require` (the Flex recipe registers the bundle and its config): never a hand-written `bundles.php` or bundle config.
+- Autowiring and autoconfiguration; special cases in the class (`#[Autowire]`, `#[Target]`), `services.yaml` as a last resort.
+- Request data through `#[MapRequestPayload]` / `#[MapQueryString]`, no manual `json_decode()`.
+- No `readonly` service likely to become `lazy: true` (a lazy proxy cannot extend a `readonly` class).
+- Mutual exclusion (concurrent actions on the same data) through `symfony/lock` (`LockFactory`), never a home-made flag or lock file.
+- On error, read `var/log/dev.log` and the profiler (`/_profiler`) before changing the code.
+- `make:*` with all arguments and `--no-interaction` (otherwise the command stops).
+- Verify rather than assume: `debug:router`, `debug:container`, `debug:autowiring`, `debug:config`, `config:dump-reference`, the source in `vendor/`, and the docs of the installed version.

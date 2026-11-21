@@ -34,7 +34,7 @@
 > [!NOTE]
 > LethalBingo is still under active development, so no public demo is available yet. Upcoming work is tracked in [`.backlog/`](.backlog/).
 >
-> The user interface is currently in French only. An English translation is planned, with English as the default language and French still available.
+> The user interface is available in English and French. English is the default; the language follows the browser's preference, and an EN/FR switcher (remembered in a cookie, for players too) overrides it.
 
 ## Screenshots
 
@@ -166,7 +166,7 @@ See [docs/SECURITY.md](docs/SECURITY.md) for details.
 
    From now on, `just dev` is enough: it also starts the containers.
 
-The fixtures create three accounts, all using the `FIXTURES_PASSWORD` password: `bracken` (admin, no group), `yippee` (referee, Compagnie Alpha) and `coilhead` (referee, Compagnie Beta).
+The fixtures create three accounts, all using the `FIXTURES_PASSWORD` password: `bracken` (admin, no group), `yippee` (referee, Alpha Company) and `coilhead` (referee, Beta Company).
 
 A demo instance (`DEMO_MODE=true`, nothing saved) loads its own data set with `just demo-fixtures`: see [docs/DEMO.md](docs/DEMO.md).
 

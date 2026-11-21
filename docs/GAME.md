@@ -1,230 +1,230 @@
-# Spécification de la page de partie
+# Game page specification
 
-Document de référence sur le fonctionnement attendu de la page de partie (`/game/{slug}`), côté arbitre et côté joueurs. Le timer a sa propre spécification : `docs/TIMER.md`.
-
----
-
-## 1. Principe général
-
-La page est la même pour tout le monde : les joueurs la suivent, l'arbitre la pilote. **Le serveur décide de ce que chacun voit** : rien de ce qui doit rester caché aux joueurs n'est envoyé dans leur page, même masqué en CSS.
-
-- Route `app_game` (`GameController::game()`), slug de 12 caractères alphanumériques, partie chargée par `GameRepository::findOneForPlay()`. Un slug inconnu renvoie une 404.
-- La page est publique : aucun compte n'est demandé. Les joueurs n'ont pas de compte, ils suivent leur partie par son lien unique.
-- Le slug est tiré au hasard à la création de la partie (`Game::generateSlug()`). L'arbitre peut le régénérer depuis le formulaire de la partie (« Nouveau lien ») : l'ancien lien cesse alors de fonctionner. `Game::setSlug()` refuse (`InvalidArgumentException`) tout slug hors `Game::SLUG_PATTERN`, et la colonne `game.slug` (`VARCHAR(12)`) porte une contrainte CHECK `game_slug_format` de même format.
-- Aucun pseudo de compte n'est affiché aux joueurs : rien de ce qu'ils voient ne dépend du `username`.
-- Une équipe ne joue chaque round qu'une fois : dans le formulaire de la partie, les rounds déjà joués par l'équipe choisie sont grisés (le round de la partie modifiée reste proposé), et la contrainte `UniqueTeamRound` sur `GameDto` refuse un doublon à l'enregistrement.
-
-### Ce que voit chaque profil
-
-- **Joueur** (anonyme, ou connecté sans `ROLE_REFEREE`) : titre (bingo, équipe, statut), timer, grille, rappel des règles du round, boutons Thème et Accueil. Aucune commande : les joueurs ne font que regarder (le thème est un réglage d'affichage du navigateur, sans requête au serveur).
-- **Arbitre** (`ROLE_REFEREE`), en plus : panneau Notes, carte des actions de la partie (date, retour au tableau de bord, Démarrer / Arrêter / Réinitialiser, temps forts une fois la partie terminée), boutons de chaque case, carte Étapes, panneau Historique, commandes du timer.
-- **Administrateur** (`ROLE_ADMIN`) : comme l'arbitre, plus les boutons de debug du timer si `DEBUG_TIMER=true` (`docs/TIMER.md`, section 3).
-
-### Groupes d'arbitres
-
-Un arbitre appartient à un groupe et ne voit que les équipes, bingos, parties et règles de son groupe (filtre Doctrine `RefereeGroupFilter`, `docs/SECURITY.md`) ; une partie appartient au groupe de son équipe, qui est aussi celui de son bingo. Sur la page d'une partie, un arbitre n'ouvre donc pas la partie d'un autre groupe. L'administrateur voit tous les groupes.
-
-### Garanties côté serveur
-
-L'endpoint des Live Components est public : masquer un bouton ne suffit jamais. Chaque mutation est protégée par le rôle côté serveur :
-
-- `#[IsGranted('ROLE_REFEREE')]` sur `GameFrame::startGame`, `stopGame`, `resetGame`, sur `BingoCard::reveal`, `conceal`, `validate`, `invalidate`, et sur les actions du timer ;
-- `GameHistory::__invoke` est réservé à l'arbitre : un joueur qui demande l'historique n'obtient rien ;
-- l'avertissement du round précédent non terminé (`GameFrame::getPreviousRoundStatus`) n'est calculé que pour l'arbitre ; il ne bloque jamais `startGame` côté serveur ;
-- `GameController::saveNotes` et `GameHighlightController` sont réservés à l'arbitre.
-- `TeamForm::save`, `addCollectionItem` et `removeCollectionItem` sont réservés à l'arbitre et refusés (400) sur une équipe verrouillée ; `BingoController` n'enregistre jamais un bingo verrouillé (section 2).
+Reference document on the expected behavior of the game page (`/game/{slug}`), on the referee side and the players' side. The timer has its own specification: `docs/TIMER.md`.
 
 ---
 
-## 2. Cycle de vie de la partie
+## 1. General principle
 
-États (`Game`) :
+The page is the same for everyone: players follow it, the referee drives it. **The server decides what everyone sees**: nothing that must stay hidden from the players is sent in their page, even hidden with CSS.
 
-- **non démarrée** : `startedAt` nul ;
-- **en cours** (`isInProgress()`) : démarrée et pas encore arrêtée. Une partie en pause ou dont le décompte est à zéro reste en cours ;
-- **terminée** (`isFinished()`) : `finishedAt` renseigné.
+- Route `app_game` (`GameController::game()`), 12-character alphanumeric slug, game loaded by `GameRepository::findOneForPlay()`. An unknown slug returns a 404.
+- The page is public: no account is required. Players have no account, they follow their game through its unique link.
+- The slug is drawn at random when the game is created (`Game::generateSlug()`). The referee can regenerate it from the game form ("New link"): the old link then stops working. `Game::setSlug()` refuses (`InvalidArgumentException`) any slug outside `Game::SLUG_PATTERN`, and the `game.slug` column (`VARCHAR(12)`) carries a CHECK constraint `game_slug_format` with the same format.
+- No account username is displayed to players: nothing they see depends on the `username`.
+- A team plays each round only once: in the game form, the rounds already played by the chosen team are greyed out (the round of the edited game stays available), and the `UniqueTeamRound` constraint on `GameDto` refuses a duplicate on save.
 
-Le statut est affiché sous le titre : « Non démarrée », « En cours » (point vert animé) ou « Terminée ».
+### What each profile sees
 
-### Bingo et équipe verrouillés
+- **Player** (anonymous, or logged in without `ROLE_REFEREE`): title (bingo, team, status), timer, board, reminder of the round's rules, Theme and Home buttons. No controls: players only watch (the theme is a browser display setting, with no request to the server).
+- **Referee** (`ROLE_REFEREE`), in addition: Notes panel, card of the game's actions (date, back to the dashboard, Start / Stop / Reset, highlights once the game is over), buttons on each square, Steps card, History panel, timer controls.
+- **Administrator** (`ROLE_ADMIN`): like the referee, plus the timer debug buttons if `DEBUG_TIMER=true` (`docs/TIMER.md`, section 3).
 
-Dès qu'une de ses parties est démarrée (`Game::isReadOnly()`), en cours, en pause, au décompte à zéro ou terminée, un bingo (numéro, saison, règles, cases) ou une équipe (nom, membres, capitaine) ne peut plus être modifié (`hasStartedGame()`, trait `HasStartedGameTrait`). Son formulaire s'affiche désactivé, sans bouton Enregistrer, avec une alerte qui en donne la raison ; le serveur refuse l'enregistrement. La réinitialisation remet la partie à « non démarrée » et lève ce verrou. La suppression reste refusée dès qu'une partie existe, même non démarrée. Les règles de scoring ne sont pas verrouillées (« Points », section 4).
+### Referee groups
 
-### Actions de l'arbitre
+A referee belongs to a group and only sees the teams, bingos, games and rules of their group (Doctrine filter `RefereeGroupFilter`, `docs/SECURITY.md`); a game belongs to the group of its team, which is also that of its bingo. On a game page, a referee therefore cannot open the game of another group. The administrator sees all groups.
 
-- **Démarrer** (`GameFrame::startGame` → `GameTimerService::start`) : seulement si la partie n'est pas démarrée. Sans confirmation, sauf si l'équipe n'a pas terminé le round précédent : le bouton ouvre alors la modale `start-game-modal`, qui en donne la raison et permet de démarrer quand même.
-- **Round précédent non terminé** (`GameService::previousRoundStatus`, `PreviousRoundStatus`) : le round précédent est celui de la même saison dont le numéro vaut celui de la partie moins 1 (`GameRepository::findPreviousRoundGames`). L'arbitre est averti si aucune partie de l'équipe pour ce round n'est terminée : aucune partie créée, partie non démarrée (ou réinitialisée), partie en cours. Le round 1 d'une saison n'avertit jamais, l'avancement des autres équipes n'entre pas en compte. Ce n'est qu'un avertissement : il n'empêche jamais le démarrage. Calculé seulement pour l'arbitre avant le démarrage, jamais pour les joueurs.
-- **Arrêter** (`stopGame`) : confirmation par la modale `stop-game-modal`, seulement si la partie est en cours. Seul `finishedAt` change (règles de date : `docs/TIMER.md`, section 3).
-- **Réinitialiser** (`resetGame` → `GameService::reset`) : confirmation par la modale `reset-game-modal` (action irréversible), dès que la partie est démarrée, terminée comprise. Dans une transaction : timer remis à zéro, suppression des cases dévoilées et validées, de l'historique des actions, des temps forts et des valeurs des règles libres.
-- **Les notes de l'arbitre (panneau Notes, à gauche) ne sont jamais supprimées**, ni par la réinitialisation ni par aucune autre action de la partie : elles appartiennent à l'arbitre, pas au déroulement de la partie (section 4).
+### Server-side guarantees
 
-Une action qui ne correspond pas à l'état de la partie ne fait rien (démarrer une partie démarrée, arrêter une partie non démarrée…).
+The Live Components endpoint is public: hiding a button is never enough. Every mutation is protected by the role on the server side:
 
-### L'arrêt dévoile toutes les cases
-
-**Seul l'arrêt de la partie par l'arbitre dévoile toutes les cases aux joueurs.** Le temps qui arrive à zéro ne termine jamais la partie (`docs/TIMER.md`, section 3). Une fois la partie terminée :
-
-- les joueurs reçoivent tous les libellés, et voient quelles cases ont été validées ;
-- tous les boutons de case disparaissent, la grille est en lecture seule ;
-- les temps forts restent consultables en lecture seule ;
-- l'historique reste lisible.
+- `#[IsGranted('ROLE_REFEREE')]` on `GameFrame::startGame`, `stopGame`, `resetGame`, on `BingoCard::reveal`, `conceal`, `validate`, `invalidate`, and on the timer actions;
+- `GameHistory::__invoke` is reserved for the referee: a player asking for the history gets nothing;
+- the warning about the unfinished previous round (`GameFrame::getPreviousRoundStatus`) is only computed for the referee; it never blocks `startGame` on the server side;
+- `GameController::saveNotes` and `GameHighlightController` are reserved for the referee.
+- `TeamForm::save`, `addCollectionItem` and `removeCollectionItem` are reserved for the referee and refused (400) on a locked team; `BingoController` never saves a locked bingo (section 2).
 
 ---
 
-## 3. Grille
+## 2. Game lifecycle
 
-Grille de 5 × 5 (`GameRound::MAX_ROWS`, `MAX_COLS`). Les lignes sont des lettres (A à E), les colonnes des chiffres (1 à 5) : une case se désigne par ses coordonnées (`B4`). Chaque cellule porte l'id `square{ligne}{colonne}`.
+States (`Game`):
 
-### Visibilité des cases
+- **not started**: `startedAt` is null;
+- **in progress** (`isInProgress()`): started and not yet stopped. A paused game, or one whose countdown is at zero, stays in progress;
+- **finished** (`isFinished()`): `finishedAt` is set.
 
-- **Cases visibles d'office** : un motif fixe de 7 cases, A3, B4, C1, C3, C5, D2, E3 (`BingoService::VISIBLE_SQUARES`). Elles ne peuvent pas être masquées.
-- **Cases dévoilées** : les autres cases, que l'arbitre dévoile une à une (`BingoSquareRevealed`) et peut masquer à nouveau.
-- Une case est affichable pour les joueurs si elle est visible d'office, dévoilée, ou si la partie est terminée (`BingoCard::isSquareContentShowable()`). **Avant le démarrage aussi** : les joueurs voient déjà les cases visibles d'office et toutes celles que l'arbitre a dévoilées. L'arbitre voit toujours tout.
+The status is displayed under the title: "Not started", "In progress" (animated green dot) or "Finished".
 
-**Filtrage serveur** (`BingoService::gameSquares()`) : tant que la partie n'est pas terminée, le libellé et la catégorie d'une case non affichable ne sont pas envoyés aux joueurs. Ils voient `???` à sa place. Les cases sont relues à chaque rendu, jamais stockées dans une LiveProp.
+### Locked bingo and team
 
-### États visuels
+As soon as one of its games has started (`Game::isReadOnly()`), whether in progress, paused, at countdown zero or finished, a bingo (number, season, rules, squares) or a team (name, members, captain) can no longer be modified (`hasStartedGame()`, trait `HasStartedGameTrait`). Its form is displayed disabled, without a Save button, with an alert giving the reason; the server refuses the save. Resetting puts the game back to "not started" and lifts this lock. Deletion stays refused as soon as a game exists, even a not started one. Scoring rules are not locked ("Points", section 4).
 
-- **Masquée** (`bingo-square-masked`, fond hachuré) : case que les joueurs ne voient pas encore. L'arbitre la voit aussi hachurée, avec son libellé, pour savoir ce qui est caché aux joueurs.
-- **Validée** (`bingo-square-validated`, fond vert et coche) : affichée seulement si la case est affichable. **Un joueur ne voit jamais qu'une case encore masquée a été validée.**
-- Les cases se touchent et partagent une seule bordure ; le liseré vert d'une case validée est dessiné à l'intérieur de la case.
+### Referee actions
 
-### Boutons de l'arbitre
+- **Start** (`GameFrame::startGame` → `GameTimerService::start`): only if the game is not started. No confirmation, unless the team has not finished the previous round: the button then opens the `start-game-modal` modal, which gives the reason and allows starting anyway.
+- **Unfinished previous round** (`GameService::previousRoundStatus`, `PreviousRoundStatus`): the previous round is the one in the same season whose number is the game's minus 1 (`GameRepository::findPreviousRoundGames`). The referee is warned if no game of the team for that round is finished: no game created, game not started (or reset), game in progress. Round 1 of a season never warns, and the progress of the other teams is not taken into account. It is only a warning: it never prevents the start. Computed only for the referee before the start, never for the players.
+- **Stop** (`stopGame`): confirmation through the `stop-game-modal` modal, only if the game is in progress. Only `finishedAt` changes (date rules: `docs/TIMER.md`, section 3).
+- **Reset** (`resetGame` → `GameService::reset`): confirmation through the `reset-game-modal` modal (irreversible action), as soon as the game is started, finished included. In a transaction: timer reset to zero, deletion of the revealed and validated squares, of the action history, of the highlights and of the free rule values.
+- **The referee's notes (Notes panel, on the left) are never deleted**, neither by the reset nor by any other action on the game: they belong to the referee, not to the course of the game (section 4).
 
-Affichés en haut de chaque case, uniquement pour l'arbitre et tant que la partie n'est pas terminée. Les icônes montrent l'état actuel de la case, pas l'action suivante.
+An action that does not match the state of the game does nothing (starting a started game, stopping a game not started…).
 
-- **Dévoiler / masquer** : possibles avant le démarrage et pendant la partie. Désactivé pour les cases visibles d'office.
-- **Valider / invalider** : seulement pendant la partie en cours, y compris en pause et une fois le décompte à zéro.
+### Stopping reveals all squares
 
-Règles serveur (`GameSquareService`) : dévoiler et masquer sont refusés une fois la partie terminée, valider et invalider hors partie en cours ; la case doit appartenir au bingo de la partie. Les actions sur les cases d'une partie passent par un verrou (`game-squares-<id>`) : deux arbitres qui cliquent en même temps ne créent pas de doublon.
+**Only the referee stopping the game reveals all squares to the players.** Time reaching zero never ends the game (`docs/TIMER.md`, section 3). Once the game is over:
+
+- players receive all labels, and see which squares were validated;
+- all square buttons disappear, the board is read-only;
+- highlights stay viewable, read-only;
+- the history stays readable.
 
 ---
 
-## 4. Outils de l'arbitre
+## 3. Board
 
-### Étapes
+5 × 5 board (`GameRound::MAX_ROWS`, `MAX_COLS`). Rows are letters (A to E), columns are digits (1 to 5): a square is designated by its coordinates (`B4`). Each cell carries the id `square{row}{column}`.
 
-Carte « Étapes » sous la grille (`GameSteps`), tant que la partie n'est pas terminée : pour chaque catégorie, les cases pas encore validées **dans cette partie**, triées par ligne puis colonne (`BingoSquareRepository::findNotValidatedWithCategory()`). Plusieurs équipes peuvent jouer le même bingo : une case validée par une autre équipe reste une étape de cette partie. Un clic sur les coordonnées remonte en haut de la page et fait clignoter la case dans la grille (`game--game-frame#scrollToSquare`, classe `blink`).
+### Square visibility
 
-### Historique
+- **Always-visible squares**: a fixed pattern of 7 squares, A3, B4, C1, C3, C5, D2, E3 (`BingoService::VISIBLE_SQUARES`). They cannot be hidden.
+- **Revealed squares**: the other squares, which the referee reveals one by one (`BingoSquareRevealed`) and can hide again.
+- A square can be displayed to players if it is always visible, revealed, or if the game is over (`BingoCard::isSquareContentShowable()`). **Before the start too**: players already see the always-visible squares and all those the referee has revealed. The referee always sees everything.
 
-Panneau latéral (`GameHistory`), réservé à l'arbitre, ouvert ou fermé à la demande comme les notes :
+**Server-side filtering** (`BingoService::gameSquares()`): as long as the game is not over, the label and the category of a square that cannot be displayed are not sent to players. They see `???` in its place. Squares are reread on every render, never stored in a LiveProp.
 
-- actions sur les cases (dévoilée, masquée, validée, invalidée) et temps forts, du plus ancien au plus récent, avec leur nombre ;
-- avant le lancement : heure seule ; ensuite : durée écoulée depuis le lancement (pauses comprises) et heure ;
-- une ligne « Lancement · HH:MM:SS » sépare les actions faites avant et après le démarrage ;
-- seul un changement réel d'état est journalisé (`GameSquareAction`) : dévoiler une case déjà dévoilée n'ajoute rien. Démarrage, arrêt et notes ne sont pas journalisés ; la réinitialisation vide l'historique.
+### Visual states
 
-### Temps forts
+- **Masked** (`bingo-square-masked`, hatched background): a square the players do not see yet. The referee also sees it hatched, with its label, to know what is hidden from the players.
+- **Validated** (`bingo-square-validated`, green background and checkmark): displayed only if the square can be displayed. **A player never sees that a still-masked square has been validated.**
+- Squares touch and share a single border; the green edge of a validated square is drawn inside the square.
 
-Moments marqués par l'arbitre pendant la partie (`GameHighlights`, `GameHighlightController`) :
+### Referee buttons
 
-- marquage et liste dans les commandes du timer pendant la partie ; liste en lecture seule dans la carte des actions une fois la partie terminée ; rien avant le démarrage ;
-- marquables et modifiables seulement pendant la partie en cours, y compris en pause et une fois le décompte à zéro ;
-- pendant la partie, la liste affiche l'heure du marquage (`markedAt`) ; une fois la partie terminée, l'heure et la durée depuis le lancement (`markedAt − startedAt`, pauses et temps passé à zéro compris) ;
-- chaque temps fort peut recevoir une note (sauvegarde automatique) et être supprimé, avec une confirmation dans la ligne elle-même ;
-- la liste est gérée par le client (`data-live-ignore`) : un re-render Live ne doit pas effacer un temps fort qui vient d'être ajouté. Live ne retirant jamais un élément marqué ainsi, le composant est placé dans un conteneur qui, lui, disparaît à la réinitialisation.
+Displayed at the top of each square, only for the referee and as long as the game is not over. The icons show the current state of the square, not the next action.
+
+- **Reveal / hide**: possible before the start and during the game. Disabled for always-visible squares.
+- **Validate / invalidate**: only during the game in progress, including when paused and once the countdown is at zero.
+
+Server rules (`GameSquareService`): revealing and hiding are refused once the game is over, validating and invalidating outside a game in progress; the square must belong to the game's bingo. Actions on a game's squares go through a lock (`game-squares-<id>`): two referees clicking at the same time do not create a duplicate.
+
+---
+
+## 4. Referee tools
+
+### Steps
+
+"Steps" card under the board (`GameSteps`), as long as the game is not over: for each category, the squares not yet validated **in this game**, sorted by row then column (`BingoSquareRepository::findNotValidatedWithCategory()`). Several teams can play the same bingo: a square validated by another team remains a step of this game. A click on the coordinates scrolls to the top of the page and makes the square blink in the board (`game--game-frame#scrollToSquare`, class `blink`).
+
+### History
+
+Side panel (`GameHistory`), reserved for the referee, opened or closed on demand like the notes:
+
+- actions on squares (revealed, hidden, validated, invalidated) and highlights, from oldest to most recent, with their count;
+- before the start: time only; afterwards: time elapsed since the start (pauses included) and time;
+- a "Launch · HH:MM:SS" line separates the actions done before and after the start;
+- only a real change of state is logged (`GameSquareAction`): revealing an already revealed square adds nothing. Start, stop and notes are not logged; the reset empties the history.
+
+### Highlights
+
+Moments marked by the referee during the game (`GameHighlights`, `GameHighlightController`):
+
+- marking and list in the timer controls during the game; read-only list in the actions card once the game is over; nothing before the start;
+- can only be marked, annotated and deleted during the game in progress, including when paused and once the countdown is at zero; once it is over, the server refuses them (400);
+- during the game, the list shows the marking time (`markedAt`); once the game is over, the time and the duration since the start (`markedAt − startedAt`, pauses and time spent at zero included);
+- each highlight can receive a note (automatic save) and be deleted, with a confirmation in the row itself;
+- the list is managed by the client (`data-live-ignore`): a Live re-render must not erase a highlight that has just been added. Since Live never removes an element marked this way, the component is placed in a container that itself disappears on reset.
 
 ### Points
 
-Une fois la partie terminée, le bouton plein « Points », action principale de la carte des actions à côté de la liste des temps forts, ouvre la modale `game-points-modal` (`GamePoints`, `GameScoreService`). Réservé à l'arbitre, absent si le round n'applique aucune règle :
+Once the game is over, the solid "Points" button, the main action of the actions card next to the highlights list, opens the `game-points-modal` modal (`GamePoints`, `GameScoreService`). Reserved for the referee, absent if the round applies no rule:
 
-- une ligne par règle du round, dans l'ordre de l'onglet Règles (règles calculées puis règles libres, par identifiant) : valeur, coefficient et points (valeur × coefficient), puis le total ; barème détaillé dans doc-1 ;
-- règles calculées, sur les cases validées : nombre de cases validées, lignes de 4 et lignes de 5 parmi les 16 lignes de la grille (5 lignes, 5 colonnes, 2 diagonales de 5 cases, 4 diagonales de 4 cases). Une ligne de 4 est faite de 4 cases contiguës validées (positions 1 à 4 ou 2 à 5, ou toute une diagonale de 4 cases) ; une ligne complète ne compte que comme ligne de 5 ;
-- règles libres : valeur saisie par l'arbitre une fois la partie arrêtée (champ par règle, bouton « Enregistrer les valeurs », action `GamePoints::saveRuleValues`), 0 tant qu'elle n'est pas saisie. Les points et le total suivent la valeur tapée avant même l'enregistrement, qui ferme la modale et confirme par un toast « Valeurs enregistrées » (événement `points:saved`, `game_frame_controller.ts`). Le serveur refuse la saisie avant l'arrêt et ignore toute règle qui n'est pas une règle libre du round (`GameRuleValue`, une valeur par partie et règle) ;
-- les points sont recalculés à chaque affichage : un coefficient modifié s'applique aussi aux parties déjà jouées ;
-- retirer une règle d'un round supprime ses valeurs dans les parties de ce round (`BingoService::update`) ; la réinitialisation les supprime toutes (section 2).
+- one row per rule of the round, in the order of the Rules tab (computed rules then free rules, by id): value, coefficient and points (value × coefficient), then the total; detailed scale in doc-1;
+- computed rules, on validated squares: number of validated squares, lines of 4 and lines of 5 among the 16 lines of the board (5 rows, 5 columns, 2 diagonals of 5 squares, 4 diagonals of 4 squares). A line of 4 is made of 4 contiguous validated squares (positions 1 to 4 or 2 to 5, or a whole diagonal of 4 squares); a complete line only counts as a line of 5;
+- free rules: value entered by the referee once the game is stopped (one field per rule, "Save values" button, action `GamePoints::saveRuleValues`), 0 until entered. The points and the total follow the typed value even before saving, which closes the modal and confirms with a "Values saved" toast (`points:saved` event, `game_frame_controller.ts`). The server refuses the entry before the stop and ignores any rule that is not a free rule of the round (`GameRuleValue`, one value per game and rule);
+- points are recomputed on every display: a modified coefficient also applies to games already played;
+- removing a rule from a round deletes its values in the games of that round (`BingoService::update`); the reset deletes them all (section 2).
 
 ### Notes
 
-Panneau latéral de l'arbitre, masqué par défaut :
+Referee side panel, hidden by default:
 
-- sauvegarde automatique à la saisie (`app_game_save_notes`), avec l'état affiché sous le champ (« Sauvegarde en cours... », « Notes sauvegardées », « Erreur lors de la sauvegarde ») ;
-- modifiables avant, pendant et après la partie ;
-- **jamais supprimées par la réinitialisation** (section 2) ;
-- ni diffusées en temps réel ni montrées aux joueurs ;
-- l'ouverture du panneau et la hauteur du champ sont mémorisées par partie dans le navigateur (`localStorage`).
+- automatic save while typing (`app_game_save_notes`), with the state displayed under the field ("Saving...", "Notes saved", "Error while saving");
+- editable before, during and after the game;
+- **never deleted by the reset** (section 2);
+- neither broadcast in real time nor shown to players;
+- the panel opening and the field height are remembered per game in the browser (`localStorage`).
 
 ---
 
-## 5. Temps réel
+## 5. Real time
 
-Toute mutation de la partie est diffusée par Mercure sur le topic `game/<slug>`, publiée uniquement par `GameService::refreshGameFrame()` et, pour `gameLinkRevoked` sur l'ancien topic, par `GameService::regenerateSlug()`. **Le message ne contient aucune donnée de partie** : seulement le nom d'un événement et l'heure du serveur. Chaque client recharge alors les composants concernés, et le serveur refiltre ce que chacun a le droit de voir.
+Every mutation of the game is broadcast through Mercure on the topic `game/<slug>`, published only by `GameService::refreshGameFrame()` and, for `gameLinkRevoked` on the old topic, by `GameService::regenerateSlug()`. **The message contains no game data**: only an event name and the server time. Each client then reloads the affected components, and the server refilters what each one is allowed to see.
 
-| Événement | Publié après | Composants rechargés |
+| Event | Published after | Components reloaded |
 |---|---|---|
-| `gameFrameRefresh` | démarrage, arrêt, réinitialisation, modification de la partie | tous |
-| `bingoCardRefresh`, `gameStepsRefresh` | action sur une case | grille, historique, étapes |
-| `gameHistoryRefresh` | ajout, note ou suppression d'un temps fort | historique |
-| `gameTimerRefresh` | action sur le timer (`docs/TIMER.md`) | timer |
-| `gameLinkRevoked` | régénération du lien de la partie, publiée sur l'ancien topic | aucun : la page se recharge (404), l'arbitre est renvoyé vers la page de jeu, sur le nouveau lien (route `app_referee_game_play`, par id : le message Mercure ne porte jamais le nouveau slug, lisible par le joueur exclu) |
+| `gameFrameRefresh` | start, stop, reset, game edit | all |
+| `bingoCardRefresh`, `gameStepsRefresh` | action on a square | board, history, steps |
+| `gameHistoryRefresh` | highlight added, noted or deleted | history |
+| `gameTimerRefresh` | timer action (`docs/TIMER.md`) | timer |
+| `gameLinkRevoked` | game link regeneration, published on the old topic | none: the page reloads (404), the referee is sent to the game page, on the new link (route `app_referee_game_play`, by id: the Mercure message never carries the new slug, which the excluded player could read) |
 
-**Régénération du lien.** Le slug voyage dans l'état signé de chaque propriété Live `Game` (`GameLinkHydrationExtension`). Une page joueur ouverte avec l'ancien lien est refusée en 404 par tout composant qui se recharge (même après une veille manquée) : elle ne reçoit ni donnée ni nouveau lien. Les arbitres ne sont jamais refusés : une page arbitre qui a raté `gameLinkRevoked` se rouvre sur le nouveau topic dès que le rechargement rend la nouvelle URL Mercure (`mercureUrlValueChanged`). `GameService::regenerateSlug()` publie `gameLinkRevoked` sur l'ancien topic pour que ces pages se rechargent aussitôt.
+**Link regeneration.** The slug travels in the signed state of every Live `Game` property (`GameLinkHydrationExtension`). A player page opened with the old link is refused with a 404 by any component that reloads (even after a missed sleep): it receives neither data nor the new link. Referees are never refused: a referee page that missed `gameLinkRevoked` reopens on the new topic as soon as the reload renders the new Mercure URL (`mercureUrlValueChanged`). `GameService::regenerateSlug()` publishes `gameLinkRevoked` on the old topic so these pages reload right away.
 
-Après une veille, un retour du réseau ou une reconnexion à Mercure, la connexion est rouverte puis toute la partie rechargée (`gameFrameRefresh` émis localement), pour rattraper les messages manqués (`docs/TIMER.md`, section 1).
-
----
-
-## 6. Sécurité des mutations
-
-- **Actions Live** (démarrage, arrêt, réinitialisation, cases, timer) : pas de jeton, la protection vient de l'endpoint Live, qui exige des en-têtes qu'un site tiers ne peut pas envoyer sans préflight CORS. Le rôle est vérifié par `#[IsGranted]`.
-- **Requêtes `fetch`** (notes, temps forts) : jeton CSRF de session par partie (`save-notes-<id>`, `game-highlights-<id>`), envoyé dans l'en-tête `X-CSRF-Token` (`postJson()`), vérifié par `CsrfGuard`, rafraîchi toutes les 10 minutes. Un jeton invalide renvoie une 400 plutôt qu'une déconnexion.
+After a sleep, a network return or a Mercure reconnection, the connection is reopened then the whole game reloaded (`gameFrameRefresh` emitted locally), to catch up on missed messages (`docs/TIMER.md`, section 1).
 
 ---
 
-## 7. Mise en page
+## 6. Mutation security
 
-Ordre des blocs, de haut en bas :
+- **Live actions** (start, stop, reset, squares, timer): no token, the protection comes from the Live endpoint, which requires headers that a third-party site cannot send without a CORS preflight. The role is checked by `#[IsGranted]`.
+- **`fetch` requests** (notes, highlights): per-game session CSRF token (`save-notes-<id>`, `game-highlights-<id>`), sent in the `X-CSRF-Token` header (`postJson()`), checked by `CsrfGuard`, refreshed every 10 minutes. An invalid token returns a 400 rather than a logout.
 
-1. titre : nom du bingo, puis équipe et statut sur la même ligne ;
-2. timer (`docs/TIMER.md`) ; une fois la partie terminée, remplacé par « Durée de la partie » pour une partie sans limite de temps, absent sinon ;
-3. carte des actions de l'arbitre : date de démarrage ou d'arrêt, « Retour au tableau de bord » à gauche, action principale au centre (Démarrer, Arrêter, ou liste des temps forts et bouton Points), Réinitialiser isolé à droite ;
-4. grille ;
-5. carte Étapes (arbitre, absente une fois la partie terminée), avant les règles car plus utile à l'arbitre pendant la partie ;
-6. carte Règles : les règles de scoring du round de la partie, libellé et coefficient, absente si le round n'en applique aucune ; visible de tous.
+---
 
-Boutons flottants : Notes en haut à gauche ; Thème puis Accueil en haut à droite, à gauche du bouton Historique.
+## 7. Layout
+
+Order of the blocks, from top to bottom:
+
+1. title: name of the bingo, then team and status on the same line;
+2. timer (`docs/TIMER.md`); once the game is over, replaced by "Game duration" for a game without a time limit, absent otherwise;
+3. referee actions card: start or stop date, "Back to the dashboard" on the left, main action in the center (Start, Stop, or highlights list and Points button), Reset isolated on the right;
+4. board;
+5. Steps card (referee, absent once the game is over), before the rules because it is more useful to the referee during the game;
+6. Rules card: the scoring rules of the game's round, label and coefficient, absent if the round applies none; visible to everyone.
+
+Floating buttons: Notes at the top left; Theme then Home at the top right, to the left of the History button.
 
 ### Timer
 
-- Le temps est **toujours centré**, quels que soient les éléments à côté : l'icône à sa gauche et le badge « PAUSE » à sa droite sont placés en dehors du flux et ne le décalent pas ; une place égale leur est réservée de chaque côté.
-- Les commandes de l'arbitre sont à droite du temps sur grand écran, dessous sur téléphone.
+- The time is **always centered**, whatever the elements next to it: the icon to its left and the "PAUSED" badge to its right are placed out of the flow and do not shift it; equal space is reserved for them on each side.
+- The referee's controls are to the right of the time on a large screen, below it on a phone.
 
 ### Design
 
-- Palette propre à la page, en thème clair (« papier de terminal » chaud) et sombre, définie sur `body.game-page` dans `assets/styles/game/palette.css` (clair sur `.game-page`, sombre sur `[data-bs-theme="dark"] .game-page`) : orange du HUD pour l'action principale et le temps, vert pour la validation, bleu pour l'information, jaune pour les temps forts et la pause, cramoisi réservé à la réinitialisation, distinct du rouge de Tabler gardé par Retirer du temps. Les variables Tabler (`--tblr-*`) sont rebranchées sur cette palette dans `assets/styles/game/theme.css`. Aucune couleur en dur dans les règles.
-- Contraste AA en clair : le texte orange ou jaune passe par `--app-primary-text` ou `--app-yellow-text`, seulement sur le fond ou la surface (jamais sur `--app-surface-3`) ; `--app-green` n'est jamais une couleur de texte ; le bouton d'une case validée garde un texte sombre (`--app-on-primary`) sur le vert, survol en `--app-green-hover`.
-- Police 3270 (`assets/fonts/`) pour les titres, libellés du HUD, chiffres et coordonnées ; police de Tabler pour le texte.
-- Bouton plein : l'action principale de la carte des actions. Les autres sont en contour ou discrets, Réinitialiser en contour cramoisi (plein dans sa modale de confirmation).
-- Les modales de la page (démarrage, arrêt, réinitialisation, `ConfirmModal`) reprennent la surface des cartes et un titre en 3270. Les boutons de confirmation du démarrage et de l'arrêt sont orange, comme les boutons qui les ouvrent.
-- Largeur maximale de 1140 px. **Lisible à 375 px, sans défilement horizontal.** Les marges laissent la place aux boutons flottants sur téléphone, sans plus.
+- Palette specific to the page, in a light theme (warm "terminal paper") and a dark one, defined on `body.game-page` in `assets/styles/game/palette.css` (light on `.game-page`, dark on `[data-bs-theme="dark"] .game-page`): HUD orange for the main action and the time, green for validation, blue for information, yellow for highlights and pause, crimson reserved for the reset, distinct from the Tabler red kept by Remove. The Tabler variables (`--tblr-*`) are rewired to this palette in `assets/styles/game/theme.css`. No hard-coded color in the rules.
+- AA contrast in light theme: orange or yellow text goes through `--app-primary-text` or `--app-yellow-text`, only on the background or the surface (never on `--app-surface-3`); `--app-green` is never a text color; the button of a validated square keeps a dark text (`--app-on-primary`) on the green, hover in `--app-green-hover`.
+- 3270 font (`assets/fonts/`) for titles, HUD labels, digits and coordinates; Tabler's font for text.
+- Solid button: the main action of the actions card. The others are outlined or subtle, Reset in a crimson outline (solid in its confirmation modal).
+- The page's modals (start, stop, reset, `ConfirmModal`) reuse the card surface and a 3270 title. The confirmation buttons for start and stop are orange, like the buttons that open them.
+- Maximum width of 1140 px. **Readable at 375 px, without horizontal scrolling.** Margins leave room for the floating buttons on a phone, no more.
 
-### Hauteur sur un écran Full HD
+### Height on a Full HD screen
 
-**Côté joueurs, sur un écran Full HD (1920 × 1080), le timer et les cinq lignes de la grille doivent toujours tenir ensemble dans la fenêtre**, barre des tâches du système et barre du navigateur déduites. Hauteur utile de référence : **990 px**. On mesure du haut de la carte du timer au bas de la grille : le titre peut être remonté hors de l'écran. La règle vaut aussi pour des libellés de case longs. Elle ne s'applique pas à l'arbitre, dont la carte des actions s'intercale entre le timer et la grille. Toute hausse de la hauteur du timer ou des cases côté joueurs se vérifie à cette taille.
+**On the players' side, on a Full HD screen (1920 × 1080), the timer and the five rows of the board must always fit together in the window**, minus the system taskbar and the browser bar. Reference usable height: **990 px**. It is measured from the top of the timer card to the bottom of the board: the title may be scrolled out of the screen. The rule also holds for long square labels. It does not apply to the referee, whose actions card sits between the timer and the board. Any increase in the height of the timer or squares on the players' side is checked at this size.
 
 ---
 
 ## 8. Tests
 
-- `tests/Controller/GameControllerTest.php` : page publique, filtrage des libellés avant, pendant et après la partie (cases visibles d'office et dévoilées dès avant le démarrage), 404, notes.
-- `tests/Service/GameServiceTest.php`, `GameSquareServiceTest.php`, `GameSquareServiceRulesTest.php`, `GameSquareServiceSquareActionsTest.php`, `BingoServiceTest.php`, `GameScoreServiceTest.php` : cycle de vie, avertissement du round précédent, règles des cases par état, verrou, motif visible, calcul des points et saisie des règles libres.
-- `tests/Twig/GameHistoryTest.php`, `GameFrameTest.php`, `GamePointsTest.php`, `GameComponentsQueryCountTest.php` : historique, durée de partie, bouton et modale des points, saisie des règles libres, avertissement du round précédent non terminé, nombre de requêtes, étapes (y compris avec une autre partie sur le même bingo).
-- `tests/Repository/GameRepositoryTest.php` : parties de l'équipe pour le round précédent.
-- `tests/Controller/Referee/GameHighlightControllerTest.php` : temps forts.
-- `assets/tests/game_frame_controller.test.ts` : relais Mercure et reconnexions.
+- `tests/Controller/GameControllerTest.php`: public page, label filtering before, during and after the game (always-visible and revealed squares from before the start), 404, notes.
+- `tests/Service/GameServiceTest.php`, `GameSquareServiceTest.php`, `GameSquareServiceRulesTest.php`, `GameSquareServiceSquareActionsTest.php`, `BingoServiceTest.php`, `GameScoreServiceTest.php`: lifecycle, previous round warning, square rules by state, lock, visible pattern, points calculation and free rule entry.
+- `tests/Twig/GameHistoryTest.php`, `GameFrameTest.php`, `GamePointsTest.php`, `GameComponentsQueryCountTest.php`: history, game duration, points button and modal, free rule entry, unfinished previous round warning, query count, steps (including with another game on the same bingo).
+- `tests/Repository/GameRepositoryTest.php`: team games for the previous round.
+- `tests/Controller/Referee/GameHighlightControllerTest.php`: highlights.
+- `assets/tests/game_frame_controller.test.ts`: Mercure relay and reconnections.
 
-Non couverts : le refus des actions Live de `GameFrame` et `BingoCard` à un non-arbitre, l'affichage des boutons de case selon l'état, les contrôleurs JS des notes, des temps forts et de l'historique, la hauteur en Full HD côté joueurs. Toute modification visible se vérifie à l'écran sur https://lethalbingo.localhost, côté arbitre et côté joueur, y compris à 375 px.
+Not covered: the refusal of the `GameFrame` and `BingoCard` Live actions to a non-referee, the display of square buttons by state, the JS controllers of notes, highlights and history, the height on Full HD on the players' side. Any visible change is checked on screen at https://lethalbingo.localhost, on the referee and player sides, including at 375 px.
 
 ---
 
-## 9. Récapitulatif
+## 9. Summary
 
-- Page publique par lien unique ; le serveur filtre ce que voit chacun, chaque mutation est protégée par le rôle.
-- Avant le démarrage comme pendant la partie, les joueurs voient les 7 cases visibles d'office et celles dévoilées par l'arbitre ; après l'arrêt, tout.
-- Seul l'arrêt par l'arbitre termine la partie et dévoile tout ; le décompte à zéro ne termine rien.
-- Une case validée mais encore masquée ne trahit jamais sa validation aux joueurs.
-- Réinitialiser efface cases, historique, temps forts et valeurs des règles libres, jamais les notes de l'arbitre.
-- Les points (valeur × coefficient par règle) sont recalculés à chaque affichage ; l'arbitre les ouvre à côté des temps forts une fois la partie terminée.
-- Mercure ne transporte que des noms d'événements, jamais de données de partie.
-- Temps toujours centré, un seul bouton plein, palette sombre de la page sans couleur en dur, lisible à 375 px ; en Full HD, timer et grille entière tiennent ensemble dans 990 px de haut côté joueurs.
+- Public page through a unique link; the server filters what each person sees, every mutation is protected by the role.
+- Before the start as during the game, players see the 7 always-visible squares and those revealed by the referee; after the stop, everything.
+- Only the referee's stop ends the game and reveals everything; the countdown at zero ends nothing.
+- A validated but still masked square never betrays its validation to players.
+- Reset erases squares, history, highlights and free rule values, never the referee's notes.
+- Points (value × coefficient per rule) are recomputed on every display; the referee opens them next to the highlights once the game is over.
+- Mercure only carries event names, never game data.
+- Time always centered, a single solid button, dark page palette with no hard-coded color, readable at 375 px; on Full HD, the timer and the whole board fit together in 990 px of height on the players' side.

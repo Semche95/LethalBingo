@@ -8,4 +8,4 @@ paths:
 
 # Tests
 
-- Toute nouvelle classe dans `src/Service/`, `src/Controller/` ou `src/Repository/` a son test dans le dossier `tests/` correspondant.
+- Every new class in `src/Service/`, `src/Controller/` or `src/Repository/` has its test in the matching `tests/` folder.

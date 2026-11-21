@@ -6,7 +6,7 @@ paths:
   - "migrations/**"
 ---
 
-# Base de données
+# Database
 
-- Doctrine ORM, PostgreSQL 18, migrations dans `migrations/`.
-- Après chaque changement d'Entity : `just sf doctrine:migrations:diff`, puis mettre à jour `src/DataFixtures/`.
+- Doctrine ORM, PostgreSQL 18, migrations in `migrations/`.
+- After every Entity change: `just sf doctrine:migrations:diff`, then update `src/DataFixtures/`.

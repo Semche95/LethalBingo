@@ -1,30 +1,30 @@
 ---
 name: lethalbingo-update-deps
-description: Met à jour toutes les dépendances Composer et pnpm de LethalBingo, majeures comprises, vérifie et commite. À utiliser quand l'utilisateur demande de mettre à jour les dépendances ou de corriger une alerte de sécurité.
+description: Updates all Composer and pnpm dependencies of LethalBingo, majors included, verifies and commits. Use when the user asks to update the dependencies or to fix a security alert.
 ---
 
-# Mise à jour des dépendances
+# Dependency update
 
-Demande directe : pas de tâche Backlog.md.
+Direct request: no Backlog.md task.
 
-## Composer (dans le conteneur, `vendor/` appartient à root)
+## Composer (in the container, `vendor/` belongs to root)
 
-1. `docker compose exec -T php composer outdated --direct` puis `composer outdated` pour les transitives.
-2. Mineures : `docker compose exec -T php composer update -W`.
-3. Majeures bloquées par une contrainte (`^0.6`, `^4`…) : élargir la contrainte dans `composer.json`, `composer update <paquet> -W`, lire le changelog (UPGRADE.md dans `vendor/`) et adapter le code.
-4. Recipes : `docker compose exec -T php composer recipes` ; appliquer les mises à jour via `composer recipes:update <paquet>`, jamais de config écrite à la main.
+1. `docker compose exec -T php composer outdated --direct` then `composer outdated` for the transitive ones.
+2. Minors: `docker compose exec -T php composer update -W`.
+3. Majors blocked by a constraint (`^0.6`, `^4`…): widen the constraint in `composer.json`, `composer update <package> -W`, read the changelog (UPGRADE.md in `vendor/`) and adapt the code.
+4. Recipes: `docker compose exec -T php composer recipes`; apply updates through `composer recipes:update <package>`, never hand-written config.
 5. `docker compose exec -T php composer audit`.
 
-## pnpm (sur l'hôte)
+## pnpm (on the host)
 
 1. `pnpm outdated`.
-2. `pnpm update --latest` ; `backlog.md` reste épinglé sans `^` (mettre la version exacte dans `package.json`).
+2. `pnpm update --latest`; `backlog.md` stays pinned without `^` (put the exact version in `package.json`).
 3. `pnpm audit`.
-4. Les paquets `file:vendor/...` (Symfony UX) suivent Composer : rien à faire.
-5. Pas de build d'assets.
+4. The `file:vendor/...` packages (Symfony UX) follow Composer: nothing to do.
+5. No asset build.
 
-## Vérifier et commiter
+## Verify and commit
 
-1. Skill `lethalbingo-checks` ; une règle Rector disparue ou renommée se retire de `rector.php`.
-2. Vérification visuelle sur https://lethalbingo.localhost (console sans erreur) si le frontend a bougé.
-3. Commit seulement si l'utilisateur l'a demandé : fichiers ajoutés un par un (`composer.json`, `composer.lock`, `config/reference.php`, `symfony.lock`, `package.json`, `pnpm-lock.yaml`, `rector.php`…), message d'une ligne générique, sans liste de paquets (`chore(config): update composer and pnpm dependencies`, ou seulement l'écosystème touché ; une raison précise comme une alerte de sécurité peut être citée brièvement), sans trailer. Jamais de push.
+1. Skill `lethalbingo-checks`; a Rector rule that disappeared or was renamed is removed from `rector.php`.
+2. Visual check on https://lethalbingo.localhost (console without errors) if the frontend moved.
+3. Commit only if the user asked for it: files added one by one (`composer.json`, `composer.lock`, `config/reference.php`, `symfony.lock`, `package.json`, `pnpm-lock.yaml`, `rector.php`…), generic one-line message, without a package list (`chore(config): update composer and pnpm dependencies`, or only the ecosystem touched; a specific reason such as a security alert may be briefly cited), without trailer. Never push.

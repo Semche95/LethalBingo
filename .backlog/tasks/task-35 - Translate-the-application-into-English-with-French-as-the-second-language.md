@@ -1,10 +1,10 @@
 ---
 id: TASK-35
 title: Translate the application into English with French as the second language
-status: In Progress
+status: Done
 assignee: []
 created_date: 2026-10-02 23:06
-updated_date: '2026-11-21T17:19:00Z'
+updated_date: '2026-11-21T17:30:00Z'
 labels:
   - ui
   - traduction
@@ -28,30 +28,32 @@ The interface and part of the source files (texts, comments) are currently in Fr
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 All the interface texts go through the translation system
-- [ ] #2 English is the default language of the interface
-- [ ] #3 French remains available and selectable
-- [ ] #4 The texts and comments of the source files are in English
-- [ ] #5 The README no longer mentions a French-only interface
-- [ ] #6 The default language follows that of the browser and an EN/FR switcher remembered in a cookie allows changing it, players included
-- [ ] #7 Docs, AGENTS.md, CLAUDE.md, .claude/ and .backlog/ are in English
-- [ ] #8 One set of fixtures per language (dev and demo) is chosen by a just fixtures parameter
+- [x] #1 All the interface texts go through the translation system
+- [x] #2 English is the default language of the interface
+- [x] #3 French remains available and selectable
+- [x] #4 The texts and comments of the source files are in English
+- [x] #5 The README no longer mentions a French-only interface
+- [x] #6 The default language follows that of the browser and an EN/FR switcher remembered in a cookie allows changing it, players included
+- [x] #7 Docs, AGENTS.md, CLAUDE.md, .claude/ and .backlog/ are in English
+- [x] #8 One set of fixtures per language (dev and demo) is chosen by a just fixtures parameter
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Every new class in `src/Service/`, `src/Controller/` or `src/Repository/` comes with its test
-- [ ] #2 Every entity change comes with its migration and updated fixtures
-- [ ] #3 The docs affected by the change (`docs/`, `AGENTS.md`, `.claude/`) are updated
-- [ ] #4 `just test` passes
-- [ ] #5 `just sf lint:container` passes
-- [ ] #6 `just phpstan` passes
-- [ ] #7 `just cs` passes
-- [ ] #8 `just rector` passes
+- [x] #1 Every new class in `src/Service/`, `src/Controller/` or `src/Repository/` comes with its test
+- [x] #2 Every entity change comes with its migration and updated fixtures
+- [x] #3 The docs affected by the change (`docs/`, `AGENTS.md`, `.claude/`) are updated
+- [x] #4 `just test` passes
+- [x] #5 `just sf lint:container` passes
+- [x] #6 `just phpstan` passes
+- [x] #7 `just cs` passes
+- [x] #8 `just rector` passes
 <!-- DOD:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-21 orchestration stopped before any change: the implementer is waiting for the validation of its design (translations/ files for messages, validators, security in en/fr; LocaleListener cookie then Accept-Language then en; LocaleController POST /locale/{locale} with CSRF; LocaleSwitcher component; fixture groups default-en/default-fr/demo-en/demo-fr and lang parameter of just fixtures and just demo-fixtures; JS texts passed through data-* attributes). Open questions: splitting the task into steps (infrastructure and language choice, templates and PHP messages, fixtures, comments and code, .claude and .backlog docs); in-place rewriting of the existing tasks and documents of .backlog/.
+
+2026-11-21: done in 6 steps (fadf2ee..260e13d) plus 2 correction rounds (cc664f6 French comments, 698c318 player page language switcher). Review 3 PASS, Playwright visual check OK in EN and FR.
 <!-- SECTION:NOTES:END -->
