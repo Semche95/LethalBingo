@@ -24,8 +24,8 @@ class GameHistoryTest extends ControllerTestCase
         $this->loginAsReferee();
         $startedAt = self::secondsAgo(600);
         $game = $this->createGame()->setStartedAt($startedAt);
-        $this->createAction($game, 1, 1, SquareActionType::Reveal, self::secondsAgo(720));
-        $this->createAction($game, 1, 1, SquareActionType::Conceal, self::secondsAgo(660));
+        $this->createAction($game, 1, 1, SquareActionType::Reveal, $startedAt->modify('-120 seconds'));
+        $this->createAction($game, 1, 1, SquareActionType::Conceal, $startedAt->modify('-60 seconds'));
         $this->createAction($game, 2, 2, SquareActionType::Invalidate, $startedAt->modify('+300 seconds'));
         $this->createAction($game, 1, 3, SquareActionType::Validate, $startedAt->modify('+65 seconds'));
         $this->em->persist(new GameHighlight($game, $startedAt->modify('+120 seconds'))->setNote('Premier mort'));
