@@ -21,11 +21,16 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/referee/game')]
 #[IsGranted('ROLE_REFEREE')]
 class GameController extends AbstractController
 {
+    public function __construct(private readonly TranslatorInterface $translator)
+    {
+    }
+
     #[Route('', name: 'app_referee_game')]
     public function index(): Response
     {
@@ -77,7 +82,7 @@ class GameController extends AbstractController
                 $gameService->update($form->getData(), $game);
             }
 
-            $this->addFlash('success', 'Partie enregistrée');
+            $this->addFlash('success', $this->translator->trans('flash.game.saved'));
 
             return $redirector->redirect('app_referee_game_edit', $game->getId(), 'app_referee_game', $created);
         }
@@ -106,7 +111,7 @@ class GameController extends AbstractController
         $em->remove($game);
         $em->flush();
 
-        $this->addFlash('success', 'Partie supprimée');
+        $this->addFlash('success', $this->translator->trans('flash.game.deleted'));
 
         return $this->redirectToRoute('app_referee_game');
     }
@@ -123,7 +128,7 @@ class GameController extends AbstractController
 
         $gameService->regenerateSlug($game);
 
-        $this->addFlash('success', 'Lien de la partie regénéré');
+        $this->addFlash('success', $this->translator->trans('flash.game.link_regenerated'));
 
         return $this->redirectToRoute('app_referee_game_edit', [
             'id' => $game->getId(),

@@ -29,7 +29,7 @@ class GameControllerTest extends ControllerTestCase
         self::assertSame($round->getId(), $game->getRound()->getId());
         self::assertResponseRedirects('/referee/game/edit/' . $game->getId());
         $this->client->followRedirect();
-        self::assertFlash('success', 'Partie enregistrée');
+        self::assertFlash('success', 'Game saved');
     }
 
     public function testRefusesAnIncompleteBingo(): void
@@ -40,7 +40,7 @@ class GameControllerTest extends ControllerTestCase
         $this->submitGameForm('/referee/game/add', $team->getId(), $round->getId());
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('.invalid-feedback', 'Veuillez sélectionner un bingo.');
+        self::assertSelectorTextContains('.invalid-feedback', 'Please select a bingo.');
         self::assertNull($this->em->getRepository(Game::class)->findOneBy(['team' => $team]));
     }
 
@@ -52,7 +52,7 @@ class GameControllerTest extends ControllerTestCase
         $this->submitGameForm('/referee/game/add', $game->getTeam()->getId(), $game->getRound()->getId());
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('.invalid-feedback', 'Cette équipe a déjà une partie sur ce bingo.');
+        self::assertSelectorTextContains('.invalid-feedback', 'This team already has a game on this bingo.');
         self::assertSame($gameCount, $this->em->getRepository(Game::class)->count());
     }
 
@@ -76,8 +76,8 @@ class GameControllerTest extends ControllerTestCase
         $this->client->submit($form);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertAnySelectorTextContains('.invalid-feedback', 'Veuillez sélectionner un bingo.');
-        self::assertAnySelectorTextContains('.invalid-feedback', 'Veuillez sélectionner une équipe.');
+        self::assertAnySelectorTextContains('.invalid-feedback', 'Please select a bingo.');
+        self::assertAnySelectorTextContains('.invalid-feedback', 'Please select a team.');
         self::assertSame($gameCount, $this->em->getRepository(Game::class)->count());
     }
 
@@ -116,8 +116,8 @@ class GameControllerTest extends ControllerTestCase
         $this->client->submit($form);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertAnySelectorTextContains('.invalid-feedback', 'Veuillez sélectionner une équipe.');
-        self::assertAnySelectorTextContains('.invalid-feedback', 'Veuillez sélectionner un bingo.');
+        self::assertAnySelectorTextContains('.invalid-feedback', 'Please select a team.');
+        self::assertAnySelectorTextContains('.invalid-feedback', 'Please select a bingo.');
         $reloaded = $this->reload(Game::class, $game->getId());
         self::assertSame($teamId, $reloaded->getTeam()->getId());
         self::assertSame($roundId, $reloaded->getRound()->getId());

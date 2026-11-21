@@ -25,9 +25,9 @@ class GameDto
     public const array COUNTDOWN_PRESETS = [[0, 30], [1, 0], [1, 30], [2, 0], [2, 30], [3, 0]];
 
     public function __construct(
-        #[Assert\NotNull(message: 'Veuillez sélectionner une équipe.')]
+        #[Assert\NotNull(message: 'game.team_required')]
         public ?Team $team = null,
-        #[Assert\NotNull(message: 'Veuillez sélectionner un bingo.')]
+        #[Assert\NotNull(message: 'game.round_required')]
         public ?GameRound $round = null,
         // Unchecked: no time limit, the timer counts the elapsed time.
         public bool $hasCountdown = true,
@@ -44,13 +44,13 @@ class GameDto
     public function validate(ExecutionContextInterface $context, mixed $payload): void
     {
         if ($this->round !== null && !$this->round->isComplete()) {
-            $context->buildViolation('Le bingo sélectionné est incomplet et ne peut pas être utilisé pour une partie.')
+            $context->buildViolation('game.round_incomplete')
                 ->atPath('round')
                 ->addViolation();
         }
 
         if ($this->team !== null && $this->round !== null && $this->team->getRefereeGroup() !== $this->round->getRefereeGroup()) {
-            $context->buildViolation('L\'équipe et le bingo doivent être du même groupe.')
+            $context->buildViolation('game.group_mismatch')
                 ->atPath('round')
                 ->addViolation();
         }
@@ -63,19 +63,21 @@ class GameDto
         $minutes = $this->countdownMinutes ?? 0;
 
         if ($hours < 0 || $hours > self::MAX_COUNTDOWN_HOURS) {
-            $context->buildViolation(\sprintf('Les heures vont de 0 à %d.', self::MAX_COUNTDOWN_HOURS))
+            $context->buildViolation('game.hours_range')
+                ->setParameter('{{ max }}', (string) self::MAX_COUNTDOWN_HOURS)
                 ->atPath('countdownHours')
                 ->addViolation();
         }
 
         if ($minutes < 0 || $minutes > self::MAX_COUNTDOWN_MINUTES) {
-            $context->buildViolation(\sprintf('Les minutes vont de 0 à %d.', self::MAX_COUNTDOWN_MINUTES))
+            $context->buildViolation('game.minutes_range')
+                ->setParameter('{{ max }}', (string) self::MAX_COUNTDOWN_MINUTES)
                 ->atPath('countdownMinutes')
                 ->addViolation();
         }
 
         if ($hours === 0 && $minutes === 0) {
-            $context->buildViolation('La durée doit être supérieure à zéro.')
+            $context->buildViolation('game.duration_positive')
                 ->atPath('countdownHours')
                 ->addViolation();
         }

@@ -14,5 +14,5 @@ class UniqueTeamCaptain extends Constraint
      * Any public properties become valid options for the annotation.
      * Then, use these in your validator class.
      */
-    public string $message = 'L\'équipe ne peut avoir qu\'un seul capitaine.';
+    public string $message = 'team.one_captain';
 }

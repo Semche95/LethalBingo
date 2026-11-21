@@ -4,6 +4,8 @@
 {% set count = game.highlights|length %}
 <div {{ attributes.defaults({class: 'd-flex align-items-center gap-2'}).defaults(stimulus_controller('game--game-highlights', {
     addUrl: editable ? path('app_referee_game_highlight_add', {id: game.id}) : '',
+    markFailedLabel: 'game.highlights.mark_failed'|trans,
+    deleteFailedLabel: 'game.highlights.delete_failed'|trans,
 })) }} data-live-ignore>
     {% if editable %}
         {{ component('CsrfInput', {

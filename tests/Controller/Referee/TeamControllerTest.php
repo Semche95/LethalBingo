@@ -123,7 +123,7 @@ class TeamControllerTest extends ControllerTestCase
         self::assertResponseRedirects('/referee/team');
         self::assertNull($this->reload(Team::class, $teamId));
         $this->client->followRedirect();
-        self::assertFlash('success', 'Équipe supprimée');
+        self::assertFlash('success', 'Team deleted');
     }
 
     public function testRefusesToDeleteATeamWithGames(): void
@@ -136,7 +136,7 @@ class TeamControllerTest extends ControllerTestCase
         self::assertResponseRedirects('/referee/team');
         self::assertNotNull($this->reload(Team::class, $teamId));
         $this->client->followRedirect();
-        self::assertFlash('error', 'Impossible de supprimer une équipe qui a des parties');
+        self::assertFlash('error', 'Cannot delete a team that has games');
     }
 
     private function fetchDeleteToken(string $url): string

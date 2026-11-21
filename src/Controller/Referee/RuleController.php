@@ -13,11 +13,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/referee/rule')]
 #[IsGranted('ROLE_REFEREE')]
 class RuleController extends AbstractController
 {
+    public function __construct(private readonly TranslatorInterface $translator)
+    {
+    }
+
     #[Route('', name: 'app_referee_rule')]
     public function index(): Response
     {
@@ -60,7 +65,7 @@ class RuleController extends AbstractController
         $csrfGuard->assertValid('delete-rule', $request->getPayload()->getString('token'));
 
         if ($rule->isComputed()) {
-            $this->addFlash('error', 'Impossible de supprimer une règle calculée par l\'application');
+            $this->addFlash('error', $this->translator->trans('flash.rule.delete_computed'));
 
             return $this->redirectToRoute('app_referee_rule');
         }
@@ -68,7 +73,7 @@ class RuleController extends AbstractController
         $em->remove($rule);
         $em->flush();
 
-        $this->addFlash('success', 'Règle supprimée');
+        $this->addFlash('success', $this->translator->trans('flash.rule.deleted'));
 
         return $this->redirectToRoute('app_referee_rule');
     }

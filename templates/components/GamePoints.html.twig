@@ -15,11 +15,11 @@
             {% for ruleScore in score.rules %}
                 {% set rule = ruleScore.rule %}
                 <tr>
-                    <td>{{ rule.label }}</td>
+                    <td>{{ rule|rule_label }}</td>
                     <td class="hud-num">
                         {% if editable and not rule.computed %}
                             <input type="number" step="1" class="form-control form-control-sm game-points-input"
-                                   aria-label="{{ 'game.points.value_of'|trans({'%rule%': rule.label}) }}"
+                                   aria-label="{{ 'game.points.value_of'|trans({'%rule%': rule|rule_label}) }}"
                                    data-model="ruleValues[{{ rule.id }}]"
                                    value="{{ ruleValues[rule.id] ?? 0 }}">
                         {% else %}

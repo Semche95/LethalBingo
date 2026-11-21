@@ -14,11 +14,16 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Security\Http\RememberMe\RememberMeHandlerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/user')]
 #[IsGranted('IS_AUTHENTICATED')]
 class ProfileController extends AbstractController
 {
+    public function __construct(private readonly TranslatorInterface $translator)
+    {
+    }
+
     #[Route('/profile', name: 'app_user_profile')]
     public function index(): Response
     {
@@ -48,7 +53,7 @@ class ProfileController extends AbstractController
             $rememberMe->createRememberMeCookie($user);
         }
 
-        $this->addFlash('success', 'Les autres sessions ont été déconnectées.');
+        $this->addFlash('success', $this->translator->trans('flash.profile.other_sessions_closed'));
 
         return $this->redirectToRoute('app_user_profile');
     }

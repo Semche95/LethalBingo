@@ -7,6 +7,7 @@ namespace App\Form;
 use App\Dto\BingoDto;
 use App\Entity\Rule;
 use App\Repository\RuleRepository;
+use App\Twig\RuleLabelExtension;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
@@ -22,6 +23,7 @@ class BingoFormType extends AbstractType
     public function __construct(
         private readonly RuleRepository $ruleRepository,
         private readonly RefereeGroupField $groupField,
+        private readonly RuleLabelExtension $ruleLabel,
     ) {
     }
 
@@ -38,7 +40,7 @@ class BingoFormType extends AbstractType
                 'help_attr' => ['class' => 'mb-2'],
                 'class' => Rule::class,
                 'choices' => $this->ruleRepository->findAllOrdered(),
-                'choice_label' => static fn (Rule $rule): string => $rule->getLabel(),
+                'choice_label' => $this->ruleLabel->label(...),
                 // The bingo form only shows the rules of the chosen group (referee--bingo-form).
                 'choice_attr' => static fn (Rule $rule): array => ['data-group-id' => $rule->getRefereeGroup()?->getId()],
                 'choice_translation_domain' => false,

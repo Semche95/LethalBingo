@@ -50,8 +50,8 @@ final readonly class RolledBackTeamSubscriber implements EventSubscriberInterfac
 
         $team = new Team()
             ->setRefereeGroup($group)
-            ->setName('Équipe de démo ' . bin2hex(random_bytes(6)))
-            ->addMember(new TeamMember()->setName('Capitaine')->setCaptain(true));
+            ->setName('Demo team ' . bin2hex(random_bytes(6)))
+            ->addMember(new TeamMember()->setName('Captain')->setCaptain(true));
         $this->em->persist($team);
         $this->em->flush();
 

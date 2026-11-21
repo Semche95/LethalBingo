@@ -29,7 +29,7 @@
             {% else %}
                 <div class="col-sm-3 col-form-label">{{ 'form.rule.measure'|trans }}</div>
                 <div class="col-sm-9">
-                    <div class="form-control-plaintext fw-medium">{{ rule.label }}</div>
+                    <div class="form-control-plaintext fw-medium">{{ rule|rule_label }}</div>
                     <small class="form-hint">{{ 'rule.form.computed_hint'|trans }}</small>
                 </div>
             {% endif %}

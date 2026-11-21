@@ -77,7 +77,7 @@ class DemoModeTest extends ControllerTestCase
         self::assertResponseRedirects('/referee/game');
         $this->client->followRedirect();
         self::assertResponseIsSuccessful();
-        self::assertFlash('success', 'Partie enregistrée');
+        self::assertFlash('success', 'Game saved');
     }
 
     public function testCreatingABingoRedirectsToTheListInDemoMode(): void
@@ -95,7 +95,7 @@ class DemoModeTest extends ControllerTestCase
         self::assertResponseRedirects('/referee/bingo');
         $this->client->followRedirect();
         self::assertResponseIsSuccessful();
-        self::assertFlash('success', 'Bingo enregistré');
+        self::assertFlash('success', 'Bingo saved');
     }
 
     public function testEditingAGameStillRedirectsToItsPageInDemoMode(): void
@@ -139,7 +139,7 @@ class DemoModeTest extends ControllerTestCase
         self::assertResponseRedirects('/user/profile');
         $this->client->followRedirect();
         self::assertResponseIsSuccessful();
-        self::assertFlash('success', 'Les autres sessions ont été déconnectées.');
+        self::assertFlash('success', 'Your other sessions have been logged out.');
     }
 
     public function testTheNoteAndTheDeletionOfAHighlightJustMarkedSucceedInDemoMode(): void
@@ -207,7 +207,7 @@ class DemoModeTest extends ControllerTestCase
 
         self::assertResponseRedirects('/referee/game');
         $this->client->followRedirect();
-        self::assertFlash('success', 'Partie enregistrée');
+        self::assertFlash('success', 'Game saved');
     }
 
     public function testATeamThatDoesNotExistStaysAnErrorOutsideDemoMode(): void

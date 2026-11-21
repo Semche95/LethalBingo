@@ -16,7 +16,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 #[ORM\Entity(repositoryClass: RefereeGroupRepository::class)]
 #[ORM\UniqueConstraint(fields: ['name'])]
-#[UniqueEntity(fields: ['name'], message: 'Ce nom de groupe est déjà utilisé')]
+#[UniqueEntity(fields: ['name'], message: 'group.name_taken')]
 class RefereeGroup implements Stringable
 {
     public const int NAME_MAX_LENGTH = 100;
@@ -27,8 +27,8 @@ class RefereeGroup implements Stringable
     private ?int $id = null;
 
     #[ORM\Column(length: self::NAME_MAX_LENGTH)]
-    #[Assert\NotBlank(message: 'Veuillez entrer un nom de groupe')]
-    #[Assert\Length(max: self::NAME_MAX_LENGTH, maxMessage: 'Au plus {{ limit }} caractères')]
+    #[Assert\NotBlank(message: 'group.name_required')]
+    #[Assert\Length(max: self::NAME_MAX_LENGTH, maxMessage: 'group.name_max_length')]
     private string $name = '';
 
     public function getId(): ?int

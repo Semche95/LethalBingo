@@ -31,10 +31,10 @@ class BingoDto implements RefereeGroupOwnerInterface
      * @param list<Rule>      $rules   scoring rules applied to the round
      */
     public function __construct(
-        #[Assert\NotNull(message: 'Veuillez saisir une saison.')]
+        #[Assert\NotNull(message: 'bingo.season_required')]
         #[Assert\Positive]
         public ?int $season = null,
-        #[Assert\NotNull(message: 'Veuillez saisir un numéro de round.')]
+        #[Assert\NotNull(message: 'bingo.round_required')]
         #[Assert\Positive]
         public ?int $round = null,
         public array $squares = [],
@@ -58,13 +58,13 @@ class BingoDto implements RefereeGroupOwnerInterface
     public function validate(ExecutionContextInterface $context, mixed $payload): void
     {
         if ($this->refereeGroup === null) {
-            $context->buildViolation('Veuillez choisir un groupe')
+            $context->buildViolation('group.required')
                 ->atPath('refereeGroup')
                 ->addViolation();
         }
         foreach ($this->rules as $rule) {
             if ($rule->getRefereeGroup() !== $this->refereeGroup) {
-                $context->buildViolation('Les règles doivent être celles du groupe du bingo.')
+                $context->buildViolation('bingo.rules_group_mismatch')
                     ->atPath('rules')
                     ->addViolation();
 
@@ -90,7 +90,7 @@ class BingoDto implements RefereeGroupOwnerInterface
         }
         if ($duplicates !== []) {
             $this->duplicateCoords = array_keys($duplicates);
-            $context->buildViolation('Des labels sont dupliqués dans le bingo.')
+            $context->buildViolation('bingo.duplicate_labels')
                 ->atPath('squares')
                 ->addViolation();
         }

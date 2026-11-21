@@ -71,11 +71,6 @@ class Rule implements RefereeGroupOwnerInterface
         return $this;
     }
 
-    public function getLabel(): string
-    {
-        return $this->computedMeasure?->label() ?? (string) $this->measure;
-    }
-
     public function getCoefficient(): int
     {
         return $this->coefficient;

@@ -6,11 +6,10 @@ use App\Repository\GameRoundRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Stringable;
 use Symfony\Component\Translation\TranslatableMessage;
 
 #[ORM\Entity(repositoryClass: GameRoundRepository::class)]
-class GameRound implements Stringable, RefereeGroupOwnerInterface
+class GameRound implements RefereeGroupOwnerInterface
 {
     use BelongsToRefereeGroupTrait;
     use HasStartedGameTrait;
@@ -210,14 +209,5 @@ class GameRound implements Stringable, RefereeGroupOwnerInterface
         }
 
         return $missing;
-    }
-
-    public function __toString(): string
-    {
-        if (isset($this->number)) {
-            return 'Round ' . $this->number . ' Saison ' . $this->season;
-        }
-
-        return '';
     }
 }

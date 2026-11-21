@@ -17,7 +17,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
 #[ORM\UniqueConstraint(fields: ['username'])]
-#[UniqueEntity(fields: ['username'], message: 'Cet identifiant est déjà utilisé')]
+#[UniqueEntity(fields: ['username'], message: 'user.username_taken')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface, Stringable
 {
     #[ORM\Id]
@@ -26,8 +26,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
-    #[Assert\NotBlank(message: 'Veuillez entrer un identifiant')]
-    #[Assert\Length(min: 3, max: 180, minMessage: 'Au moins 3 caractères', maxMessage: 'Au plus 180 caractères')]
+    #[Assert\NotBlank(message: 'user.username_required')]
+    #[Assert\Length(min: 3, max: 180, minMessage: 'user.username_min_length', maxMessage: 'user.username_max_length')]
     private string $username;
 
     /**

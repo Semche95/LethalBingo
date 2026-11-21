@@ -29,7 +29,7 @@
         {% endblock %}
     {% endcomponent %}
 
-    <div class="row g-4" {{ stimulus_controller('referee--game-form', {playedRoundIdsByTeam: playedRoundIdsByTeam|map(team => team.round_ids|json_decode)}) }} data-action="team:added@document->referee--game-form#onTeamAdded team:updated@document->referee--game-form#onTeamAdded">
+    <div class="row g-4" {{ stimulus_controller('referee--game-form', {playedRoundIdsByTeam: playedRoundIdsByTeam|map(team => team.round_ids|json_decode), linkCopiedLabel: 'game.form.players.copied'|trans}) }} data-action="team:added@document->referee--game-form#onTeamAdded team:updated@document->referee--game-form#onTeamAdded">
         <div class="col-lg-7">
             <div class="card">
                 {{ macros.card_header('game.form.settings.title'|trans, 'adjustments', 'game.form.settings.subtitle'|trans) }}

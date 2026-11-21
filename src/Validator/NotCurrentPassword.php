@@ -13,5 +13,5 @@ use Symfony\Component\Validator\Constraint;
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_METHOD | Attribute::IS_REPEATABLE)]
 class NotCurrentPassword extends Constraint
 {
-    public string $message = 'Différent du mot de passe actuel';
+    public string $message = 'password.different_from_current';
 }

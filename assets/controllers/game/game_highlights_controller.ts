@@ -9,6 +9,8 @@ export default class extends Controller<HTMLDivElement> {
     static override targets = ['token', 'listTooltip', 'listButton', 'badge', 'menu', 'row']
     static override values = {
         addUrl: String,
+        markFailedLabel: String,
+        deleteFailedLabel: String,
     }
 
     declare readonly tokenTarget: HTMLInputElement
@@ -18,6 +20,8 @@ export default class extends Controller<HTMLDivElement> {
     declare readonly menuTarget: HTMLUListElement
     declare readonly rowTargets: HTMLLIElement[]
     declare readonly addUrlValue: string
+    declare readonly markFailedLabelValue: string
+    declare readonly deleteFailedLabelValue: string
 
     private marking = false
     private readonly noteSaves = new Map<HTMLLIElement, ReturnType<typeof debounce>>()
@@ -46,7 +50,7 @@ export default class extends Controller<HTMLDivElement> {
             const response = await this.post(this.addUrlValue)
             this.menuTarget.insertAdjacentHTML('afterbegin', await response.text())
         } catch {
-            showToast('Le temps fort n\'a pas pu être marqué', 'danger')
+            showToast(this.markFailedLabelValue, 'danger')
             return
         } finally {
             this.marking = false
@@ -105,7 +109,7 @@ export default class extends Controller<HTMLDivElement> {
         try {
             await this.post(row.dataset.deleteUrl ?? '')
         } catch {
-            showToast('Le temps fort n\'a pas pu être supprimé', 'danger')
+            showToast(this.deleteFailedLabelValue, 'danger')
             return
         }
 

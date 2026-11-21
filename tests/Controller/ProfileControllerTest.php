@@ -64,7 +64,7 @@ class ProfileControllerTest extends ControllerTestCase
         self::assertResponseRedirects('/user/profile');
         $this->client->followRedirect();
         self::assertResponseIsSuccessful();
-        self::assertFlash('success', 'Les autres sessions ont été déconnectées.');
+        self::assertFlash('success', 'Your other sessions have been logged out.');
 
         $this->client->getCookieJar()->set($otherSession);
         $this->client->request('GET', '/user/profile');

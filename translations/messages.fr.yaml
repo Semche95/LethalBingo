@@ -180,6 +180,10 @@ team:
         empty: "Aucune équipe pour le moment."
 
 rule:
+    computed_measure:
+        validated_squares: "Cases validées"
+        four_square_lines: "Lignes de 4 cases validées"
+        five_square_lines: "Lignes de 5 cases validées"
     modal:
         new: "Nouvelle règle"
         edit: "Modifier la règle"
@@ -232,6 +236,9 @@ game:
         title: "Notes"
         placeholder: "Prenez des notes ici..."
         autosaved: "Notes sauvegardées automatiquement"
+        saving: "Sauvegarde en cours..."
+        saved: "Notes sauvegardées"
+        error: "Erreur lors de la sauvegarde"
         toggle: "Afficher/masquer les notes"
         show: "Afficher les notes"
     status:
@@ -255,6 +262,8 @@ game:
         saved: "Valeurs enregistrées"
     highlights:
         mark: "Marquer un temps fort"
+        mark_failed: "Le temps fort n'a pas pu être marqué"
+        delete_failed: "Le temps fort n'a pas pu être supprimé"
         title: "Temps forts"
         none: "Aucun temps fort"
         since_launch: "Depuis le lancement"
@@ -329,6 +338,7 @@ game:
             subtitle_finished: "Les joueurs retrouvent le récapitulatif avec ce lien."
             link: "Lien de la partie"
             copy: "Copier le lien"
+            copied: "Lien copié"
             new_link: "Nouveau lien"
             join: "Rejoindre la partie"
             summary: "Récapitulatif"
@@ -427,3 +437,39 @@ form:
         current: "Mot de passe actuel"
         new: "Nouveau mot de passe"
         confirm: "Confirmer le nouveau mot de passe"
+
+flash:
+    profile:
+        other_sessions_closed: "Les autres sessions ont été déconnectées."
+    rule:
+        delete_computed: "Impossible de supprimer une règle calculée par l'application"
+        deleted: "Règle supprimée"
+    bingo:
+        saved: "Bingo enregistré"
+        delete_blocked: "Impossible de supprimer un bingo qui a des parties"
+        deleted: "Bingo supprimé"
+        round_created: "Round %round% de la saison %season% créé"
+        season_created: "Saison %season% créée (round 1)"
+        gaps_filled: "Les rounds manquants de la saison %season% ont été ajoutés"
+    team:
+        delete_blocked: "Impossible de supprimer une équipe qui a des parties"
+        deleted: "Équipe supprimée"
+    game:
+        saved: "Partie enregistrée"
+        deleted: "Partie supprimée"
+        link_regenerated: "Lien de la partie regénéré"
+    group:
+        created: "Groupe créé"
+        renamed: "Groupe renommé"
+        deleted: "Groupe supprimé"
+        delete_not_empty: "Impossible de supprimer un groupe qui n'est pas vide"
+    user:
+        created: "Compte arbitre créé"
+        own_role: "Vous ne pouvez pas changer votre propre rôle"
+        group_required: "Choisissez le groupe de l'arbitre"
+        role_changed: "Rôle modifié, les sessions ouvertes du compte sont fermées"
+        own_password: "Changez votre propre mot de passe depuis votre profil"
+        password_reset: "Mot de passe réinitialisé, les sessions ouvertes du compte sont fermées"
+        own_delete: "Vous ne pouvez pas supprimer votre propre compte"
+        deleted: "Compte supprimé"
+    session_expired: "Vous avez été déconnecté après une longue période d'inactivité."

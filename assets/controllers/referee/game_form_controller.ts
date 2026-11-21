@@ -6,7 +6,7 @@ import { focusFirstInput, getTomSelect, showToast } from '../../utils'
 /* stimulusFetch: 'lazy' */
 export default class extends Controller<HTMLDivElement> {
     static override targets = ['team', 'round', 'form', 'hasCountdown', 'countdownHours', 'countdownMinutes']
-    static override values = { playedRoundIdsByTeam: Object }
+    static override values = { playedRoundIdsByTeam: Object, linkCopiedLabel: String }
     declare readonly teamTarget: HTMLElement
     declare readonly roundTarget: HTMLElement
     declare readonly formTarget: HTMLFormElement
@@ -15,6 +15,7 @@ export default class extends Controller<HTMLDivElement> {
     declare readonly countdownMinutesTarget: HTMLInputElement
     // Round ids each team already has a game on, by team id.
     declare readonly playedRoundIdsByTeamValue: Record<string, number[]>
+    declare readonly linkCopiedLabelValue: string
 
     // Rounds disabled by the server (incomplete bingos), whatever the team.
     private incompleteRoundIds = new Set<string>()
@@ -69,7 +70,7 @@ export default class extends Controller<HTMLDivElement> {
 
     async copyGameLink({ params: { url } }: ActionEvent) {
         await navigator.clipboard.writeText(url)
-        showToast('Lien copié')
+        showToast(this.linkCopiedLabelValue)
     }
 
     private roundOptions(): HTMLOptionElement[] {

@@ -37,7 +37,7 @@ final readonly class UserAccountService
     public function createReferee(User $user): string
     {
         if ($user->getRefereeGroup() === null) {
-            throw new DomainException('Un arbitre doit avoir un groupe');
+            throw new DomainException('A referee must have a group');
         }
 
         $user->setRoles([self::ROLE_REFEREE]);
@@ -61,7 +61,7 @@ final readonly class UserAccountService
             throw new InvalidArgumentException(sprintf('Role "%s" cannot be assigned.', $role));
         }
         if ($role === self::ROLE_REFEREE && $group === null) {
-            throw new DomainException('Un arbitre doit avoir un groupe');
+            throw new DomainException('A referee must have a group');
         }
 
         $user->setRoles([$role])

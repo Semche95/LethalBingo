@@ -58,7 +58,7 @@ class SessionIdleTimeoutListenerTest extends ControllerTestCase
 
         self::assertResponseRedirects('/user/login', 303);
         $this->client->followRedirect();
-        self::assertFlash('warning', SessionIdleTimeoutListener::FLASH_MESSAGE);
+        self::assertFlash('warning', 'You were logged out after a long period of inactivity.');
         $this->assertLoggedOut();
     }
 
@@ -94,7 +94,7 @@ class SessionIdleTimeoutListenerTest extends ControllerTestCase
         self::assertResponseRedirects('/user/login', 303);
         self::assertNull($this->client->getCookieJar()->get(self::REMEMBER_ME_COOKIE));
         $this->client->followRedirect();
-        self::assertFlash('warning', SessionIdleTimeoutListener::FLASH_MESSAGE);
+        self::assertFlash('warning', 'You were logged out after a long period of inactivity.');
         $this->assertLoggedOut();
     }
 

@@ -124,7 +124,7 @@
                             <ul class="game-rules">
                                 {% for rule in rules %}
                                     <li>
-                                        <span>{{ rule.label }}</span>
+                                        <span>{{ rule|rule_label }}</span>
                                         <span class="rules-coefficient-cell">{{ macros.coefficient(rule.coefficient) }}</span>
                                     </li>
                                 {% endfor %}

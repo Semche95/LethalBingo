@@ -110,21 +110,6 @@ class GameRoundTest extends TestCase
         $this->assertCount(23, $missing);
     }
 
-    public function testToString(): void
-    {
-        $round = new GameRound();
-        $round->setNumber(3)->setSeason(2);
-
-        $this->assertSame('Round 3 Saison 2', (string) $round);
-    }
-
-    public function testToStringReturnsEmptyStringWhenIncomplete(): void
-    {
-        $round = new GameRound();
-
-        $this->assertSame('', (string) $round);
-    }
-
     public function testDefaultSeasonIsOne(): void
     {
         $round = new GameRound();

@@ -73,7 +73,7 @@ final readonly class GroupService
     public function delete(RefereeGroup $group): void
     {
         if (!$this->groups->isEmpty($group)) {
-            throw new DomainException('Un groupe ne se supprime que s\'il est vide');
+            throw new DomainException('A group can only be deleted when it is empty');
         }
 
         // An empty group only holds its computed rules, which go with it.

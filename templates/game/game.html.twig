@@ -17,6 +17,10 @@
         <div {{ stimulus_controller('game--game-notes', {
             gameId: game.id,
             saveUrl: path('app_game_save_notes', {id: game.id}),
+            savingLabel: 'game.notes.saving'|trans,
+            savedLabel: 'game.notes.saved'|trans,
+            autosavedLabel: 'game.notes.autosaved'|trans,
+            errorLabel: 'game.notes.error'|trans,
         }) }}>
             {{ component('CsrfInput', {
                 tokenId: 'save-notes-' ~ game.id,

@@ -14,12 +14,13 @@ enum ComputedMeasure: string
     case FourSquareLines = 'four_square_lines';
     case FiveSquareLines = 'five_square_lines';
 
-    public function label(): string
+    /** Translation key of the name of the measure */
+    public function translationKey(): string
     {
         return match ($this) {
-            self::ValidatedSquares => 'Cases validées',
-            self::FourSquareLines => 'Lignes de 4 cases validées',
-            self::FiveSquareLines => 'Lignes de 5 cases validées',
+            self::ValidatedSquares => 'rule.computed_measure.validated_squares',
+            self::FourSquareLines => 'rule.computed_measure.four_square_lines',
+            self::FiveSquareLines => 'rule.computed_measure.five_square_lines',
         };
     }
 }

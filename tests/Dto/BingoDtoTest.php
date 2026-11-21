@@ -93,7 +93,7 @@ class BingoDtoTest extends TestCase
 
         $hasDuplicateViolation = false;
         foreach ($violations as $violation) {
-            if (str_contains((string) $violation->getMessage(), 'dupliqués')) {
+            if (str_contains((string) $violation->getMessage(), 'bingo.duplicate_labels')) {
                 $hasDuplicateViolation = true;
                 break;
             }
@@ -115,7 +115,7 @@ class BingoDtoTest extends TestCase
 
         $hasDuplicateViolation = false;
         foreach ($violations as $violation) {
-            if (str_contains((string) $violation->getMessage(), 'dupliqués')) {
+            if (str_contains((string) $violation->getMessage(), 'bingo.duplicate_labels')) {
                 $hasDuplicateViolation = true;
                 break;
             }
@@ -139,7 +139,7 @@ class BingoDtoTest extends TestCase
 
         $hasDuplicateViolation = false;
         foreach ($violations as $violation) {
-            if (str_contains((string) $violation->getMessage(), 'dupliqués')) {
+            if (str_contains((string) $violation->getMessage(), 'bingo.duplicate_labels')) {
                 $hasDuplicateViolation = true;
                 break;
             }
@@ -163,7 +163,7 @@ class BingoDtoTest extends TestCase
 
         $hasDuplicateViolation = false;
         foreach ($violations as $violation) {
-            if (str_contains((string) $violation->getMessage(), 'dupliqués')) {
+            if (str_contains((string) $violation->getMessage(), 'bingo.duplicate_labels')) {
                 $hasDuplicateViolation = true;
                 break;
             }
@@ -191,7 +191,7 @@ class BingoDtoTest extends TestCase
 
         $hasDuplicateViolation = false;
         foreach ($violations as $violation) {
-            if (str_contains((string) $violation->getMessage(), 'dupliqués')) {
+            if (str_contains((string) $violation->getMessage(), 'bingo.duplicate_labels')) {
                 $hasDuplicateViolation = true;
                 break;
             }
@@ -215,7 +215,7 @@ class BingoDtoTest extends TestCase
 
         $hasDuplicateViolation = false;
         foreach ($violations as $violation) {
-            if (str_contains((string) $violation->getMessage(), 'dupliqués')) {
+            if (str_contains((string) $violation->getMessage(), 'bingo.duplicate_labels')) {
                 $hasDuplicateViolation = true;
                 break;
             }

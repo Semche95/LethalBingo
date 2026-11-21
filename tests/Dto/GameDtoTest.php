@@ -62,8 +62,8 @@ class GameDtoTest extends TestCase
             $messages[$violation->getPropertyPath()] = $violation->getMessage();
         }
         $this->assertSame([
-            'team' => 'Veuillez sélectionner une équipe.',
-            'round' => 'Veuillez sélectionner un bingo.',
+            'team' => 'game.team_required',
+            'round' => 'game.round_required',
         ], $messages);
     }
 
@@ -76,7 +76,7 @@ class GameDtoTest extends TestCase
         $this->assertCount(1, $violations);
         $this->assertSame('round', $violations[0]->getPropertyPath());
         $this->assertSame(
-            'Le bingo sélectionné est incomplet et ne peut pas être utilisé pour une partie.',
+            'game.round_incomplete',
             $violations[0]->getMessage(),
         );
     }
@@ -109,11 +109,11 @@ class GameDtoTest extends TestCase
     public static function provideInvalidCountdownDurations(): array
     {
         return [
-            'zero' => [0, 0, ['countdownHours' => 'La durée doit être supérieure à zéro.']],
-            'both empty' => [null, null, ['countdownHours' => 'La durée doit être supérieure à zéro.']],
-            'hours above the maximum' => [100, 0, ['countdownHours' => 'Les heures vont de 0 à 99.']],
-            'negative hours' => [-1, 30, ['countdownHours' => 'Les heures vont de 0 à 99.']],
-            'minutes above 59' => [1, 60, ['countdownMinutes' => 'Les minutes vont de 0 à 59.']],
+            'zero' => [0, 0, ['countdownHours' => 'game.duration_positive']],
+            'both empty' => [null, null, ['countdownHours' => 'game.duration_positive']],
+            'hours above the maximum' => [100, 0, ['countdownHours' => 'game.hours_range']],
+            'negative hours' => [-1, 30, ['countdownHours' => 'game.hours_range']],
+            'minutes above 59' => [1, 60, ['countdownMinutes' => 'game.minutes_range']],
         ];
     }
 

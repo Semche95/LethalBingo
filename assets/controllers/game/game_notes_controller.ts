@@ -7,6 +7,10 @@ export default class extends Controller<HTMLDivElement> {
     static override values = {
         gameId: Number,
         saveUrl: String,
+        savingLabel: String,
+        savedLabel: String,
+        autosavedLabel: String,
+        errorLabel: String,
     }
 
     declare readonly notesTarget: HTMLTextAreaElement
@@ -16,6 +20,10 @@ export default class extends Controller<HTMLDivElement> {
     declare readonly tokenTarget: HTMLInputElement
     declare readonly gameIdValue: number
     declare readonly saveUrlValue: string
+    declare readonly savingLabelValue: string
+    declare readonly savedLabelValue: string
+    declare readonly autosavedLabelValue: string
+    declare readonly errorLabelValue: string
 
     private resizeObserver: ResizeObserver | null = null
     private readonly debouncedSaveNotes = debounce(() => this.doSaveNotes(), 100)
@@ -31,7 +39,7 @@ export default class extends Controller<HTMLDivElement> {
 
     saveNotes(): void {
         this.debouncedSaveNotes()
-        this.statusTarget.textContent = 'Sauvegarde en cours...'
+        this.statusTarget.textContent = this.savingLabelValue
     }
 
     private async doSaveNotes(): Promise<void> {
@@ -40,14 +48,14 @@ export default class extends Controller<HTMLDivElement> {
                 notes: this.notesTarget.value,
             })
 
-            this.statusTarget.textContent = 'Notes sauvegardées'
+            this.statusTarget.textContent = this.savedLabelValue
 
             // Reset status message after 3 seconds
             setTimeout(() => {
-                this.statusTarget.textContent = 'Notes sauvegardées automatiquement'
+                this.statusTarget.textContent = this.autosavedLabelValue
             }, 3000)
         } catch (error) {
-            this.statusTarget.textContent = 'Erreur lors de la sauvegarde'
+            this.statusTarget.textContent = this.errorLabelValue
         }
     }
 

@@ -20,11 +20,16 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/users')]
 #[IsGranted('ROLE_ADMIN')]
 class UserController extends AbstractController
 {
+    public function __construct(private readonly TranslatorInterface $translator)
+    {
+    }
+
     /** Session key holding the generated password until the next display of the page. */
     private const string GENERATED_KEY = 'admin_generated_password';
 
@@ -39,7 +44,7 @@ class UserController extends AbstractController
             /** @var User $user */
             $user = $form->getData();
             $session->set(self::GENERATED_KEY, [$user->getUsername(), $accounts->createReferee($user)]);
-            $this->addFlash('success', 'Compte arbitre créé');
+            $this->addFlash('success', $this->translator->trans('flash.user.created'));
 
             return $this->redirectToRoute('app_admin_user');
         }
@@ -69,7 +74,7 @@ class UserController extends AbstractController
         $csrfGuard->assertValid('user-role', $request->getPayload()->getString('token'));
 
         if ($user === $currentUser) {
-            $this->addFlash('error', 'Vous ne pouvez pas changer votre propre rôle');
+            $this->addFlash('error', $this->translator->trans('flash.user.own_role'));
 
             return $this->redirectToRoute('app_admin_user');
         }
@@ -80,12 +85,12 @@ class UserController extends AbstractController
         } catch (InvalidArgumentException $e) {
             throw new BadRequestHttpException($e->getMessage(), $e);
         } catch (DomainException) {
-            $this->addFlash('error', 'Choisissez le groupe de l\'arbitre');
+            $this->addFlash('error', $this->translator->trans('flash.user.group_required'));
 
             return $this->redirectToRoute('app_admin_user');
         }
 
-        $this->addFlash('success', 'Rôle modifié, les sessions ouvertes du compte sont fermées');
+        $this->addFlash('success', $this->translator->trans('flash.user.role_changed'));
 
         return $this->redirectToRoute('app_admin_user');
     }
@@ -102,13 +107,13 @@ class UserController extends AbstractController
 
         // The reset would log the admin out before the new password is displayed: the profile changes one's own password.
         if ($user === $currentUser) {
-            $this->addFlash('error', 'Changez votre propre mot de passe depuis votre profil');
+            $this->addFlash('error', $this->translator->trans('flash.user.own_password'));
 
             return $this->redirectToRoute('app_admin_user');
         }
 
         $request->getSession()->set(self::GENERATED_KEY, [$user->getUsername(), $accounts->resetPassword($user)]);
-        $this->addFlash('success', 'Mot de passe réinitialisé, les sessions ouvertes du compte sont fermées');
+        $this->addFlash('success', $this->translator->trans('flash.user.password_reset'));
 
         return $this->redirectToRoute('app_admin_user');
     }
@@ -124,13 +129,13 @@ class UserController extends AbstractController
         $csrfGuard->assertValid('delete-user', $request->getPayload()->getString('token'));
 
         if ($user === $currentUser) {
-            $this->addFlash('error', 'Vous ne pouvez pas supprimer votre propre compte');
+            $this->addFlash('error', $this->translator->trans('flash.user.own_delete'));
 
             return $this->redirectToRoute('app_admin_user');
         }
 
         $accounts->delete($user);
-        $this->addFlash('success', 'Compte supprimé');
+        $this->addFlash('success', $this->translator->trans('flash.user.deleted'));
 
         return $this->redirectToRoute('app_admin_user');
     }

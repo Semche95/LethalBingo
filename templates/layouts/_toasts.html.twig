@@ -1,4 +1,4 @@
-<div class="toast-container toast-outline position-fixed p-3">
+<div class="toast-container toast-outline position-fixed p-3" data-close-label="{{ 'common.close'|trans }}">
     {% for type, messages in app.flashes %}
         {% for message in messages %}
             <div class="toast show align-items-center toast-outline toast-outline-{{ type }}" role="alert" aria-live="assertive"

@@ -19,6 +19,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\RememberMeBadge;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Logs the user out after a long period without real activity (docs/SECURITY.md,
@@ -33,7 +34,7 @@ use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
  * seconds since the last interaction in the page ("idle"). The ping runs every
  * few minutes and the timeout is hours long, so that lag does not matter.
  *
- * The timeout is longer (days) when "Se souvenir de moi" was ticked at login.
+ * The timeout is longer (days) when "Remember me" was ticked at login.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, method: 'onRequest', priority: 4)]
 // After CheckRememberMeConditionsListener (-32), which enables the remember-me badge.
@@ -42,11 +43,12 @@ final readonly class SessionIdleTimeoutListener
 {
     /** Unix time of the last activity of the logged-in user */
     public const string LAST_ACTIVITY = '_last_activity';
-    /** Set when "Se souvenir de moi" was ticked at login: longer timeout */
+    /** Set when "Remember me" was ticked at login: longer timeout */
     public const string REMEMBERED = '_remembered';
     /** Left in the new anonymous session so a later ping still gets a 401 */
     public const string LOGGED_OUT_FOR_INACTIVITY = '_logged_out_for_inactivity';
-    public const string FLASH_MESSAGE = 'Vous avez été déconnecté après une longue période d\'inactivité.';
+    /** Translation key of the message shown on the login page after the logout */
+    public const string FLASH_MESSAGE = 'flash.session_expired';
 
     private const string PING_ROUTE = 'app_csrf_tokens';
     /** Requests sent by the page itself, without any user action */
@@ -60,6 +62,7 @@ final readonly class SessionIdleTimeoutListener
         private int $idleTimeout,
         #[Autowire(param: 'app.remembered_session_idle_timeout')]
         private int $rememberedIdleTimeout,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -133,7 +136,7 @@ final readonly class SessionIdleTimeoutListener
         $session = $request->getSession();
         $session->set(self::LOGGED_OUT_FOR_INACTIVITY, true);
         if ($session instanceof FlashBagAwareSessionInterface) {
-            $session->getFlashBag()->add('warning', self::FLASH_MESSAGE);
+            $session->getFlashBag()->add('warning', $this->translator->trans(self::FLASH_MESSAGE));
         }
 
         if ($this->isPing($request)) {

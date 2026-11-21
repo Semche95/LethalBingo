@@ -44,7 +44,7 @@ class GroupControllerTest extends ControllerTestCase
         $this->client->request('POST', '/admin/groups/add', ['token' => $token, 'name' => ' ']);
 
         $this->client->followRedirect();
-        self::assertFlash('error', 'Veuillez entrer un nom de groupe');
+        self::assertFlash('error', 'Please enter a group name');
     }
 
     public function testRenamesAGroup(): void
@@ -83,7 +83,7 @@ class GroupControllerTest extends ControllerTestCase
 
         self::assertResponseRedirects('/admin/users');
         $this->client->followRedirect();
-        self::assertFlash('error', 'Impossible de supprimer un groupe qui n\'est pas vide');
+        self::assertFlash('error', 'Cannot delete a group that is not empty');
         self::assertNotNull($this->reload(RefereeGroup::class, $id));
     }
 

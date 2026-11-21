@@ -180,6 +180,10 @@ team:
         empty: "No teams yet."
 
 rule:
+    computed_measure:
+        validated_squares: "Validated squares"
+        four_square_lines: "Lines of 4 validated squares"
+        five_square_lines: "Lines of 5 validated squares"
     modal:
         new: "New rule"
         edit: "Edit rule"
@@ -232,6 +236,9 @@ game:
         title: "Notes"
         placeholder: "Take notes here..."
         autosaved: "Notes saved automatically"
+        saving: "Saving..."
+        saved: "Notes saved"
+        error: "Error while saving"
         toggle: "Show or hide the notes"
         show: "Show the notes"
     status:
@@ -255,6 +262,8 @@ game:
         saved: "Values saved"
     highlights:
         mark: "Mark a highlight"
+        mark_failed: "The highlight could not be marked"
+        delete_failed: "The highlight could not be deleted"
         title: "Highlights"
         none: "No highlights"
         since_launch: "Since launch"
@@ -329,6 +338,7 @@ game:
             subtitle_finished: "Players find the summary with this link."
             link: "Game link"
             copy: "Copy the link"
+            copied: "Link copied"
             new_link: "New link"
             join: "Join the game"
             summary: "Summary"
@@ -427,3 +437,39 @@ form:
         current: "Current password"
         new: "New password"
         confirm: "Confirm the new password"
+
+flash:
+    profile:
+        other_sessions_closed: "Your other sessions have been logged out."
+    rule:
+        delete_computed: "Cannot delete a rule computed by the application"
+        deleted: "Rule deleted"
+    bingo:
+        saved: "Bingo saved"
+        delete_blocked: "Cannot delete a bingo that has games"
+        deleted: "Bingo deleted"
+        round_created: "Round %round% of season %season% created"
+        season_created: "Season %season% created (round 1)"
+        gaps_filled: "The missing rounds of season %season% have been added"
+    team:
+        delete_blocked: "Cannot delete a team that has games"
+        deleted: "Team deleted"
+    game:
+        saved: "Game saved"
+        deleted: "Game deleted"
+        link_regenerated: "Game link regenerated"
+    group:
+        created: "Group created"
+        renamed: "Group renamed"
+        deleted: "Group deleted"
+        delete_not_empty: "Cannot delete a group that is not empty"
+    user:
+        created: "Referee account created"
+        own_role: "You cannot change your own role"
+        group_required: "Choose the group of the referee"
+        role_changed: "Role changed, the open sessions of the account are closed"
+        own_password: "Change your own password from your profile"
+        password_reset: "Password reset, the open sessions of the account are closed"
+        own_delete: "You cannot delete your own account"
+        deleted: "Account deleted"
+    session_expired: "You were logged out after a long period of inactivity."

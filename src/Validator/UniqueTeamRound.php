@@ -14,7 +14,7 @@ use Symfony\Component\Validator\Constraint;
 #[Attribute(Attribute::TARGET_CLASS)]
 class UniqueTeamRound extends Constraint
 {
-    public string $message = 'Cette équipe a déjà une partie sur ce bingo.';
+    public string $message = 'game.team_round_taken';
 
     public function getTargets(): string
     {

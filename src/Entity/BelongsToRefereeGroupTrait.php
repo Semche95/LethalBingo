@@ -15,7 +15,7 @@ trait BelongsToRefereeGroupTrait
 {
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
-    #[Assert\NotNull(message: 'Veuillez choisir un groupe')]
+    #[Assert\NotNull(message: 'group.required')]
     // Null only before the group is chosen (form data): the column is not nullable.
     // @phpstan-ignore doctrine.associationType
     private ?RefereeGroup $refereeGroup = null;

@@ -25,7 +25,7 @@ class UserFormType extends AbstractType
             ])
             // The form creates referees: every referee has a group.
             ->add('refereeGroup', RefereeGroupType::class, [
-                'constraints' => [new NotNull(message: 'form.user.group_required')],
+                'constraints' => [new NotNull(message: 'group.required')],
             ]);
     }
 

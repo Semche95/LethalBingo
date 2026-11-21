@@ -1,10 +1,39 @@
-form:
-    user:
-        group_required: "Please choose a group"
+group:
+    required: "Please choose a group"
+    name_required: "Please enter a group name"
+    name_taken: "This group name is already used"
+    name_max_length: "At most {{ limit }} characters"
+
+user:
+    username_required: "Please enter a username"
+    username_taken: "This username is already used"
+    username_min_length: "At least {{ limit }} characters"
+    username_max_length: "At most {{ limit }} characters"
+
+team:
+    one_captain: "The team can only have one captain."
+
+game:
+    team_required: "Please select a team."
+    round_required: "Please select a bingo."
+    round_incomplete: "The selected bingo is incomplete and cannot be used for a game."
+    group_mismatch: "The team and the bingo must belong to the same group."
+    hours_range: "Hours range from 0 to {{ max }}."
+    minutes_range: "Minutes range from 0 to {{ max }}."
+    duration_positive: "The duration must be greater than zero."
+    team_round_taken: "This team already has a game on this bingo."
+
+bingo:
+    season_required: "Please enter a season."
+    round_required: "Please enter a round number."
+    rules_group_mismatch: "The rules must belong to the group of the bingo."
+    duplicate_labels: "Some labels are duplicated in the bingo."
 
 password:
     required: "Please enter a password"
     mismatch: "The passwords must match."
+    different_from_current: "Different from the current password"
+    no_username: "Does not contain your username"
     current:
         required: "Please enter your current password"
         incorrect: "The current password is incorrect."

@@ -21,11 +21,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/referee/bingo')]
 #[IsGranted('ROLE_REFEREE')]
 class BingoController extends AbstractController
 {
+    public function __construct(private readonly TranslatorInterface $translator)
+    {
+    }
+
     #[Route('', name: 'app_referee_bingo')]
     public function index(): Response
     {
@@ -47,7 +52,7 @@ class BingoController extends AbstractController
         $maxRound = $gameRoundRepository->findMaxNumberForSeason($group, $season);
         $gameRound = $bingo->createEmptyRound($group, $season, $maxRound + 1);
 
-        $this->addFlash('success', sprintf('Round %d de la saison %d créé', $gameRound->getNumber(), $season));
+        $this->addFlash('success', $this->translator->trans('flash.bingo.round_created', ['%round%' => $gameRound->getNumber(), '%season%' => $season]));
 
         return $this->redirectToRoute('app_referee_bingo');
     }
@@ -61,7 +66,7 @@ class BingoController extends AbstractController
         $newSeason = $gameRoundRepository->findMaxSeason($group) + 1;
         $bingo->createEmptyRound($group, $newSeason, 1);
 
-        $this->addFlash('success', sprintf('Saison %d créée (round 1)', $newSeason));
+        $this->addFlash('success', $this->translator->trans('flash.bingo.season_created', ['%season%' => $newSeason]));
 
         return $this->redirectToRoute('app_referee_bingo');
     }
@@ -73,7 +78,7 @@ class BingoController extends AbstractController
 
         $bingo->fillSeasonGaps($this->actionGroup($request, $currentGroup), $season);
 
-        $this->addFlash('success', sprintf('Les rounds manquants de la saison %d ont été ajoutés', $season));
+        $this->addFlash('success', $this->translator->trans('flash.bingo.gaps_filled', ['%season%' => $season]));
 
         return $this->redirectToRoute('app_referee_bingo');
     }
@@ -112,7 +117,7 @@ class BingoController extends AbstractController
                 $bingo->update($form->getData(), $gameRound);
             }
 
-            $this->addFlash('success', 'Bingo enregistré');
+            $this->addFlash('success', $this->translator->trans('flash.bingo.saved'));
 
             return $redirector->redirect('app_referee_bingo_edit', $gameRound->getId(), 'app_referee_bingo', $created);
         }
@@ -138,7 +143,7 @@ class BingoController extends AbstractController
         $csrfGuard->assertValid('delete-bingo', $request->getPayload()->getString('token'));
 
         if (!$gameRound->getGames()->isEmpty()) {
-            $this->addFlash('error', 'Impossible de supprimer un bingo qui a des parties');
+            $this->addFlash('error', $this->translator->trans('flash.bingo.delete_blocked'));
 
             return $this->redirectToRoute('app_referee_bingo_edit', ['id' => $gameRound->getId()]);
         }
@@ -146,7 +151,7 @@ class BingoController extends AbstractController
         $em->remove($gameRound);
         $em->flush();
 
-        $this->addFlash('success', 'Bingo supprimé');
+        $this->addFlash('success', $this->translator->trans('flash.bingo.deleted'));
 
         return $this->redirectToRoute('app_referee_bingo');
     }

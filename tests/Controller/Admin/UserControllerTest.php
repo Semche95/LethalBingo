@@ -128,7 +128,7 @@ class UserControllerTest extends ControllerTestCase
 
         self::assertResponseRedirects('/admin/users');
         $this->client->followRedirect();
-        self::assertFlash('error', 'Choisissez le groupe de l\'arbitre');
+        self::assertFlash('error', 'Choose the group of the referee');
         self::assertContains('ROLE_ADMIN', $this->reload(User::class, $admin->getId())->getRoles());
     }
 
@@ -171,7 +171,7 @@ class UserControllerTest extends ControllerTestCase
 
         self::assertResponseRedirects('/admin/users');
         $this->client->followRedirect();
-        self::assertFlash('error', 'Vous ne pouvez pas changer votre propre rôle');
+        self::assertFlash('error', 'You cannot change your own role');
         self::assertContains('ROLE_ADMIN', $this->reload(User::class, $this->admin->getId())->getRoles());
     }
 

@@ -28,7 +28,7 @@ class RuleControllerTest extends ControllerTestCase
         $this->client->request('GET', '/referee/rule');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('table', 'Cases validées');
+        self::assertSelectorTextContains('table', 'Validated squares');
         self::assertSelectorTextContains('table', 'Computed by the application');
         self::assertSelectorTextContains('table', 'Jours passés d\'affilée');
         self::assertSelectorTextContains('table', '×−100');
@@ -118,7 +118,7 @@ class RuleControllerTest extends ControllerTestCase
 
         $rule = $this->reload(Rule::class, $rule->getId());
         self::assertSame(150, $rule->getCoefficient());
-        self::assertSame(ComputedMeasure::ValidatedSquares->label(), $rule->getLabel());
+        self::assertSame(ComputedMeasure::ValidatedSquares, $rule->getComputedMeasure());
     }
 
     public function testRejectsAMeasureForAComputedRule(): void
@@ -145,7 +145,7 @@ class RuleControllerTest extends ControllerTestCase
         self::assertResponseRedirects('/referee/rule');
         self::assertNull($this->reload(Rule::class, $ruleId));
         $this->client->followRedirect();
-        self::assertFlash('success', 'Règle supprimée');
+        self::assertFlash('success', 'Rule deleted');
     }
 
     public function testDeletingARuleRemovesItFromTheRounds(): void
@@ -173,7 +173,7 @@ class RuleControllerTest extends ControllerTestCase
         self::assertResponseRedirects('/referee/rule');
         self::assertNotNull($this->reload(Rule::class, $ruleId));
         $this->client->followRedirect();
-        self::assertFlash('error', 'Impossible de supprimer une règle calculée par l\'application');
+        self::assertFlash('error', 'Cannot delete a rule computed by the application');
     }
 
     public function testDeleteWithAnInvalidTokenIsRejected(): void

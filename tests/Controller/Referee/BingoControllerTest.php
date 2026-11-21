@@ -51,7 +51,7 @@ class BingoControllerTest extends ControllerTestCase
         ]);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('.alert-danger', 'Des labels sont dupliqués dans le bingo.');
+        self::assertSelectorTextContains('.alert-danger', 'Some labels are duplicated in the bingo.');
         self::assertNull($this->findRound(12, 4));
     }
 
@@ -66,8 +66,8 @@ class BingoControllerTest extends ControllerTestCase
         $this->client->submit($form);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertAnySelectorTextContains('.invalid-feedback', 'Veuillez saisir une saison.');
-        self::assertAnySelectorTextContains('.invalid-feedback', 'Veuillez saisir un numéro de round.');
+        self::assertAnySelectorTextContains('.invalid-feedback', 'Please enter a season.');
+        self::assertAnySelectorTextContains('.invalid-feedback', 'Please enter a round number.');
     }
 
     public function testEditPageRunsAFixedNumberOfQueries(): void
@@ -223,7 +223,7 @@ class BingoControllerTest extends ControllerTestCase
         self::assertResponseRedirects('/referee/bingo');
         self::assertNotNull($this->findRound(12, 3));
         $this->client->followRedirect();
-        self::assertFlash('success', 'Round 3 de la saison 12 créé');
+        self::assertFlash('success', 'Round 3 of season 12 created');
     }
 
     public function testAddsANewSeasonStartingAtRoundOne(): void
@@ -236,7 +236,7 @@ class BingoControllerTest extends ControllerTestCase
         self::assertResponseRedirects('/referee/bingo');
         self::assertNotNull($this->findRound(13, 1));
         $this->client->followRedirect();
-        self::assertFlash('success', 'Saison 13 créée (round 1)');
+        self::assertFlash('success', 'Season 13 created (round 1)');
     }
 
     #[DataProvider('creationUrlsProvider')]
@@ -318,7 +318,7 @@ class BingoControllerTest extends ControllerTestCase
         self::assertResponseRedirects('/referee/bingo/edit/' . $roundId);
         self::assertNotNull($this->reload(GameRound::class, $roundId));
         $this->client->followRedirect();
-        self::assertFlash('error', 'Impossible de supprimer un bingo qui a des parties');
+        self::assertFlash('error', 'Cannot delete a bingo that has games');
     }
 
     public function testDeleteWithAnInvalidTokenIsRejected(): void

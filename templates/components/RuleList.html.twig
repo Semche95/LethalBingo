@@ -28,7 +28,7 @@
                         {% for rule in rules %}
                             <tr>
                                 {% if is_granted('ROLE_ADMIN') %}<td>{{ rule.refereeGroup }}</td>{% endif %}
-                                <td><span class="fw-medium">{{ rule.label }}</span></td>
+                                <td><span class="fw-medium">{{ rule|rule_label }}</span></td>
                                 <td class="rules-coefficient-cell">{{ macros.coefficient(rule.coefficient) }}</td>
                                 <td>
                                     {% if rule.computed %}
@@ -75,7 +75,7 @@
             tokenId: 'delete-rule',
         } %}
             {% block content %}
-                {{ 'rule.delete.confirm'|trans({'%name%': rule.label|e})|raw }}
+                {{ 'rule.delete.confirm'|trans({'%name%': rule|rule_label|e})|raw }}
             {% endblock %}
         {% endcomponent %}
     {% endfor %}
