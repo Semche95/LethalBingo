@@ -18,7 +18,10 @@
     validate: {label: 'game.history.actions.validate'|trans, icon: 'tabler:check'},
     invalidate: {label: 'game.history.actions.invalidate'|trans, icon: 'mdi:close'},
 } %}
-<div {{ attributes.defaults(stimulus_controller('game--game-history')) }}>
+<div {{ attributes.defaults(stimulus_controller('game--game-history', {
+    showLabel: 'game.history.show'|trans,
+    hideLabel: 'game.history.hide'|trans,
+})) }}>
     <aside class="game-history-panel" aria-label="{{ 'game.history.panel'|trans }}" {{ stimulus_target('game--game-history', 'panel') }}>
         <div class="game-history-header">
             <h3 class="hud-label hud-label-blue d-flex align-items-center gap-2 m-0 me-auto">

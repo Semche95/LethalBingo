@@ -11,7 +11,7 @@ final class Version20260416175336 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Ajout des catégories pour les cases de bingo';
+        return 'Add categories for the bingo squares';
     }
 
     public function up(Schema $schema): void

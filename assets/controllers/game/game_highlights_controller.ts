@@ -11,6 +11,8 @@ export default class extends Controller<HTMLDivElement> {
         addUrl: String,
         markFailedLabel: String,
         deleteFailedLabel: String,
+        titleLabel: String,
+        noneLabel: String,
     }
 
     declare readonly tokenTarget: HTMLInputElement
@@ -22,6 +24,8 @@ export default class extends Controller<HTMLDivElement> {
     declare readonly addUrlValue: string
     declare readonly markFailedLabelValue: string
     declare readonly deleteFailedLabelValue: string
+    declare readonly titleLabelValue: string
+    declare readonly noneLabelValue: string
 
     private marking = false
     private readonly noteSaves = new Map<HTMLLIElement, ReturnType<typeof debounce>>()
@@ -164,7 +168,7 @@ export default class extends Controller<HTMLDivElement> {
         this.badgeTarget.textContent = String(count)
         this.badgeTarget.classList.toggle('d-none', count === 0)
         this.listButtonTarget.disabled = count === 0
-        setTooltipTitle(this.listTooltipTarget, count === 0 ? 'Aucun temps fort' : 'Temps forts')
+        setTooltipTitle(this.listTooltipTarget, count === 0 ? this.noneLabelValue : this.titleLabelValue)
     }
 
     private restoreRow(row: HTMLLIElement): void {

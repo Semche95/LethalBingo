@@ -13,20 +13,20 @@ return RectorConfig::configure()
     ])
     ->withCache(__DIR__ . '/var/cache/rector')
     ->withSymfonyContainerXml(__DIR__ . '/var/cache/dev/App_KernelDevDebugContainer.xml')
-    // Cible PHP 8.5 : syntaxe moderne et dépréciations
+    // Target PHP 8.5: modern syntax and deprecations
     ->withPhpSets(php85: true)
-    // Sets Symfony, Doctrine, PHPUnit et Twig adaptés aux versions installées (composer.lock)
+    // Symfony, Doctrine, PHPUnit and Twig sets matching the installed versions (composer.lock)
     ->withComposerBased(twig: true, doctrine: true, phpunit: true, symfony: true)
-    // Annotations et docblocks remplacés par des attributs PHP
+    // Annotations and docblocks replaced by PHP attributes
     ->withAttributesSets()
-    // Pas de codeQuality : il remplace les `=== null` par des `instanceof` (contraire au style du projet)
+    // No codeQuality: it replaces `=== null` with `instanceof` (against the project style)
     ->withPreparedSets(deadCode: true, typeDeclarations: true)
-    // Imports gérés par Rector pour les classes avec namespace, les classes globales par PHP-CS-Fixer
+    // Imports handled by Rector for namespaced classes, by PHP-CS-Fixer for global classes
     ->withImportNames(importShortClasses: false, removeUnusedImports: true)
     ->withSkip([
-        // Réécrit les extensions Twig en attributs #[AsTwigFunction] : AbstractExtension n'est pas déprécié
+        // Rewrites Twig extensions into #[AsTwigFunction] attributes: AbstractExtension is not deprecated
         GetFiltersAndFunctionsToAsTwigAttributeRector::class,
-        // Les tests passent parfois `null` explicitement pour rendre le cas testé lisible
+        // Tests sometimes pass `null` explicitly to keep the tested case readable
         RemoveNullNamedArgOnNullDefaultParamRector::class,
     ])
 ;

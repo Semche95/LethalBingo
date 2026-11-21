@@ -54,9 +54,9 @@
                 <div class="{{ cellClasses|join(' ') }}" id="square{{ row }}{{ col }}"
                      style="grid-row: {{ row + 1 }}; grid-column: {{ col + 1 }};">
                     {% if firstRow and not firstCol %}
-                        {{ col }} {# Numéro de la colonne #}
+                        {{ col }} {# Column number #}
                     {% elseif not firstRow and firstCol %}
-                        {{ this.rowLetter(row) }} {# Lettre de la ligne #}
+                        {{ this.rowLetter(row) }} {# Row letter #}
                     {% elseif not firstRow and not firstCol %}
                         {% if this.editMode %}
                             {% include 'components/BingoCard/_cell_content_edit.html.twig' with {this, row, col, square} only %}

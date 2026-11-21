@@ -1,4 +1,4 @@
-{# Renvoie « active » si la route courante est `route` (ou commence par `route` quand `prefix` est vrai). #}
+{# Returns "active" if the current route is `route` (or starts with `route` when `prefix` is true). #}
 {% macro active_class(route, prefix = false) -%}
     {%- set current = app.request.attributes.get('_route') -%}
     {%- if prefix ? current starts with route : current == route %}active{% endif -%}

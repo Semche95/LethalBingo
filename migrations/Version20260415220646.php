@@ -11,7 +11,7 @@ final class Version20260415220646 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Création de la base de données';
+        return 'Database creation';
     }
 
     public function up(Schema $schema): void

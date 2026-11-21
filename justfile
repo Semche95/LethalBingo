@@ -1,120 +1,120 @@
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 
-# UID/GID de l'hôte, transmis au build de l'image de dev (compose.override.yaml)
+# Host UID/GID, passed to the dev image build (compose.override.yaml)
 export HOST_UID := `id -u`
 export HOST_GID := `id -g`
 
 # ==============================
-# Justfile LethalBingo (développement)
+# LethalBingo justfile (development)
 # ------------------------------
-# Raccourcis pour le workflow local décrit dans les guidelines.
-# Astuce: `just` sans argument liste toutes les commandes.
+# Shortcuts for the local workflow described in the guidelines.
+# Tip: `just` with no argument lists all commands.
 # ==============================
 
-# Cible par défaut: afficher la liste des commandes
-# Permet à `just` (sans argument) de lister toutes les recettes disponibles
+# Default target: show the list of commands
+# Lets `just` (with no argument) list all available recipes
 default: help
 
-# Démarre les conteneurs Docker en arrière-plan
+# Start the Docker containers in the background
 up *args:
     @docker compose up -d {{args}}
 
-# Arrête et supprime les conteneurs, réseaux…
+# Stop and remove the containers, networks…
 down *args:
     @docker compose down {{args}}
 
-# Affiche les logs des services (ajoutez -f pour suivre en continu)
+# Show the service logs (add -f to follow)
 logs *args:
     @docker compose logs {{args}}
 
-# Construit / reconstruit les images Docker
+# Build / rebuild the Docker images
 build *args:
     @docker compose build {{args}}
 
-# Liste l'état des services
+# List the state of the services
 ps *args:
     @docker compose ps {{args}}
 
-# Redémarre un ou plusieurs services
+# Restart one or more services
 restart *args:
     @docker compose restart {{args}}
 
-# Installe les dépendances pnpm
+# Install the pnpm dependencies
 install:
     @pnpm install --frozen-lockfile
 
-# Proxy pour exécuter des commandes Composer, ex: `just composer install`
+# Proxy to run Composer commands, e.g. `just composer install`
 composer +args:
     @composer {{args}}
 
-# Ouvre un shell dans le conteneur PHP (busybox/ash ou sh)
+# Open a shell in the PHP container (busybox/ash or sh)
 sh:
     @docker compose exec php sh
 
-# Ouvre un shell bash dans le conteneur PHP (si disponible)
+# Open a bash shell in the PHP container (if available)
 bash:
     @docker compose exec php bash
 
-# Proxy pour exécuter des commandes Symfony, ex: `just sf cache:clear`
+# Proxy to run Symfony commands, e.g. `just sf cache:clear`
 sf *args:
     @docker compose exec php bin/console {{args}}
 
-# Vide le cache Symfony
+# Clear the Symfony cache
 cc:
     @just sf cache:clear --no-warmup
 
-# Exécute la suite de tests PHPUnit dans le conteneur PHP
+# Run the PHPUnit test suite in the PHP container
 test *args:
     @docker compose exec php ./bin/phpunit {{args}}
 
-# Analyse statique du code avec PHPStan dans le conteneur PHP
+# Static analysis of the code with PHPStan in the PHP container
 phpstan *args:
     @docker compose exec php ./vendor/bin/phpstan analyse {{args}}
 
-# Vérifie le style du code avec PHP-CS-Fixer (sans modifier, affiche le diff)
+# Check the code style with PHP-CS-Fixer (no changes, shows the diff)
 cs *args:
     @docker compose exec php ./vendor/bin/php-cs-fixer fix --dry-run --diff {{args}}
 
-# Corrige le style du code avec PHP-CS-Fixer
+# Fix the code style with PHP-CS-Fixer
 cs-fix *args:
     @docker compose exec php ./vendor/bin/php-cs-fixer fix {{args}}
 
-# Vérifie le code avec Rector (sans modifier, affiche le diff)
+# Check the code with Rector (no changes, shows the diff)
 rector *args:
     @docker compose exec php ./vendor/bin/rector process --dry-run {{args}}
 
-# Applique les corrections Rector (syntaxe moderne, dépréciations)
+# Apply the Rector fixes (modern syntax, deprecations)
 rector-fix *args:
     @docker compose exec php ./vendor/bin/rector process {{args}}
 
-# Exécute les migrations en base
+# Run the database migrations
 migrate:
     @just sf doctrine:migrations:migrate --no-interaction
 
-# Génère une migration à partir des entités
+# Generate a migration from the entities
 diff:
     @just sf doctrine:migrations:diff
 
-# Recharge les fixtures (si le bundle fixtures est installé), en anglais (en) ou en français (fr)
+# Reload the fixtures (if the fixtures bundle is installed), in English (en) or French (fr)
 fixtures lang='en':
-    @{{ if lang =~ '^(en|fr)$' { "just sf doctrine:fixtures:load --no-interaction --purge-with-truncate --group=default-" + lang } else { error("Langue inconnue '" + lang + "' : en ou fr") } }}
+    @{{ if lang =~ '^(en|fr)$' { "just sf doctrine:fixtures:load --no-interaction --purge-with-truncate --group=default-" + lang } else { error("Unknown language '" + lang + "': en or fr") } }}
 
-# Recharge le jeu de démo à la place des fixtures habituelles (instance démo, DEMO_MODE=true), en anglais (en) ou en français (fr)
+# Reload the demo data set instead of the usual fixtures (demo instance, DEMO_MODE=true), in English (en) or French (fr)
 demo-fixtures lang='en':
-    @{{ if lang =~ '^(en|fr)$' { "just sf doctrine:fixtures:load --no-interaction --purge-with-truncate --group=demo-" + lang } else { error("Langue inconnue '" + lang + "' : en ou fr") } }}
+    @{{ if lang =~ '^(en|fr)$' { "just sf doctrine:fixtures:load --no-interaction --purge-with-truncate --group=demo-" + lang } else { error("Unknown language '" + lang + "': en or fr") } }}
 
-# Exécute une requête SQL brute, ex: `just sql "SELECT * FROM game"`
+# Run a raw SQL query, e.g. `just sql "SELECT * FROM game"`
 sql sql:
     @just sf dbal:run-sql -- "{{quote(sql)}}"
 
-# Lance les conteneurs Docker puis le serveur de dev (Vite) côté frontend
+# Start the Docker containers then the frontend dev server (Vite)
 dev: up
     @pnpm run dev
 
-# Build des assets pour la production
+# Build the assets for production
 build-assets:
     @pnpm run build
 
-# Affiche l'aide de ce justfile
+# Show this justfile's help
 help:
     @just --list

@@ -6,6 +6,8 @@
     addUrl: editable ? path('app_referee_game_highlight_add', {id: game.id}) : '',
     markFailedLabel: 'game.highlights.mark_failed'|trans,
     deleteFailedLabel: 'game.highlights.delete_failed'|trans,
+    titleLabel: 'game.highlights.title'|trans,
+    noneLabel: 'game.highlights.none'|trans,
 })) }} data-live-ignore>
     {% if editable %}
         {{ component('CsrfInput', {

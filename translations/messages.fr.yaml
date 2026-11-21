@@ -241,6 +241,7 @@ game:
         error: "Erreur lors de la sauvegarde"
         toggle: "Afficher/masquer les notes"
         show: "Afficher les notes"
+        hide: "Masquer les notes"
     status:
         finished: "Terminée"
         in_progress: "En cours"
@@ -290,6 +291,7 @@ game:
         no_note: "Sans note"
         toggle: "Afficher/masquer l'historique"
         show: "Afficher l'historique"
+        hide: "Masquer l'historique"
     frame:
         duration: "Durée de la partie"
         started_at: "Partie démarrée le <span class='hud-num'>%date%</span> à <span class='hud-num'>%time%</span>"

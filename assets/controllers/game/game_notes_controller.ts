@@ -11,6 +11,8 @@ export default class extends Controller<HTMLDivElement> {
         savedLabel: String,
         autosavedLabel: String,
         errorLabel: String,
+        showLabel: String,
+        hideLabel: String,
     }
 
     declare readonly notesTarget: HTMLTextAreaElement
@@ -24,6 +26,8 @@ export default class extends Controller<HTMLDivElement> {
     declare readonly savedLabelValue: string
     declare readonly autosavedLabelValue: string
     declare readonly errorLabelValue: string
+    declare readonly showLabelValue: string
+    declare readonly hideLabelValue: string
 
     private resizeObserver: ResizeObserver | null = null
     private readonly debouncedSaveNotes = debounce(() => this.doSaveNotes(), 100)
@@ -102,7 +106,7 @@ export default class extends Controller<HTMLDivElement> {
     private setPanelVisible(visible: boolean): void {
         this.panelTarget.classList.toggle('show', visible)
         this.toggleTarget.setAttribute('aria-expanded', String(visible))
-        this.toggleTarget.setAttribute('title', visible ? 'Masquer les notes' : 'Afficher les notes')
+        this.toggleTarget.setAttribute('title', visible ? this.hideLabelValue : this.showLabelValue)
         localStorage.setItem(this.panelStorageKey, visible ? 'visible' : 'hidden')
     }
 }

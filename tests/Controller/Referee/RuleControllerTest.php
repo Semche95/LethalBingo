@@ -23,14 +23,14 @@ class RuleControllerTest extends ControllerTestCase
 
     public function testListsTheRulesWithTheOriginOfTheirValue(): void
     {
-        $this->createFreeRule('Jours passés d\'affilée', -100);
+        $this->createFreeRule('Days in a row', -100);
 
         $this->client->request('GET', '/referee/rule');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('table', 'Validated squares');
         self::assertSelectorTextContains('table', 'Computed by the application');
-        self::assertSelectorTextContains('table', 'Jours passés d\'affilée');
+        self::assertSelectorTextContains('table', 'Days in a row');
         self::assertSelectorTextContains('table', '×−100');
         self::assertSelectorTextContains('table', 'Entered by the referee');
     }
@@ -73,9 +73,9 @@ class RuleControllerTest extends ControllerTestCase
     public function testCreatesAFreeRuleWithANegativeCoefficient(): void
     {
         $this->createLiveComponent('RuleForm', ['rule' => new Rule()], $this->client)
-            ->submitForm(['rule_form' => ['measure' => 'Morts de l\'équipe', 'coefficient' => '-30']], 'save');
+            ->submitForm(['rule_form' => ['measure' => 'Team deaths', 'coefficient' => '-30']], 'save');
 
-        $rule = $this->em->getRepository(Rule::class)->findOneBy(['measure' => 'Morts de l\'équipe']);
+        $rule = $this->em->getRepository(Rule::class)->findOneBy(['measure' => 'Team deaths']);
         self::assertNotNull($rule);
         self::assertSame(-30, $rule->getCoefficient());
         self::assertFalse($rule->isComputed());

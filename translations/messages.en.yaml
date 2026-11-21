@@ -241,6 +241,7 @@ game:
         error: "Error while saving"
         toggle: "Show or hide the notes"
         show: "Show the notes"
+        hide: "Hide the notes"
     status:
         finished: "Finished"
         in_progress: "In progress"
@@ -290,6 +291,7 @@ game:
         no_note: "No note"
         toggle: "Show or hide the history"
         show: "Show the history"
+        hide: "Hide the history"
     frame:
         duration: "Game duration"
         started_at: "Game started on <span class='hud-num'>%date%</span> at <span class='hud-num'>%time%</span>"

@@ -8,7 +8,10 @@ import { Component, getComponent } from '@symfony/ux-live-component'
 /* stimulusFetch: 'lazy' */
 export default class extends Controller<HTMLDivElement> {
     static override targets = ['panel', 'list', 'toggle']
+    static override values = { showLabel: String, hideLabel: String }
 
+    declare readonly showLabelValue: string
+    declare readonly hideLabelValue: string
     declare readonly panelTarget: HTMLElement
     declare readonly toggleTarget: HTMLButtonElement
     declare readonly hasListTarget: boolean
@@ -50,7 +53,7 @@ export default class extends Controller<HTMLDivElement> {
     private setOpen(open: boolean) {
         this.panelTarget.classList.toggle('show', open)
         this.toggleTarget.setAttribute('aria-expanded', String(open))
-        this.toggleTarget.setAttribute('title', open ? "Masquer l'historique" : "Afficher l'historique")
+        this.toggleTarget.setAttribute('title', open ? this.hideLabelValue : this.showLabelValue)
         if (open) {
             this.scrollToNewest('auto')
         }

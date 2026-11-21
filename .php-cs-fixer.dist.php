@@ -11,12 +11,12 @@ return new PhpCsFixer\Config()
     ->setRules([
         '@Symfony' => true,
         '@PHP8x4Migration' => true,
-        // Style existant du projet : espaces autour de l'opérateur de concaténation
+        // Existing project style: spaces around the concatenation operator
         'concat_space' => ['spacing' => 'one'],
-        // Style existant du projet : classes globales importées via `use` plutôt que préfixées par `\`
+        // Existing project style: global classes imported via `use` rather than prefixed with `\`
         'global_namespace_import' => ['import_classes' => true, 'import_constants' => false, 'import_functions' => false],
-        // Style existant du projet : comparaisons non-yoda (`$value === null`)
-        // Style existant du projet : attributs de paramètres sur la même ligne (`#[LiveArg] int $index`)
+        // Existing project style: non-yoda comparisons (`$value === null`)
+        // Existing project style: parameter attributes on the same line (`#[LiveArg] int $index`)
         'method_argument_space' => ['after_heredoc' => true, 'on_multiline' => 'ignore', 'attribute_placement' => 'same_line'],
         'yoda_style' => ['equal' => false, 'identical' => false, 'less_and_greater' => false],
     ])
