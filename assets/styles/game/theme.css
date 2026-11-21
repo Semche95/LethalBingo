@@ -95,6 +95,12 @@ a.game-coord:hover {
     padding: 0;
 }
 
+/* Icon button holding an icon and a text (language code): same height, width follows the content */
+.game-page .locale-switcher .btn-icon {
+    width: auto;
+    padding: 0 0.65rem;
+}
+
 .game-page .btn-primary {
     --tblr-btn-font-weight: 600;
     --tblr-btn-border-color: transparent;

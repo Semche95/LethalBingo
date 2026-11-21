@@ -75,6 +75,7 @@ This project uses environment variables to store sensitive information like pass
 - Every route that changes data outside a form (deletions, round and season creation, game notes) requires `POST` and checks a dedicated CSRF token
 - Logging out is a `POST` form with a CSRF token, so another site cannot log a user out
 - On long-lived pages, the `csrf-refresh` Stimulus controller fetches fresh session tokens from `/csrf-tokens` (authenticated users only, `no-store`) every 10 minutes, which keeps the PHP session alive while the page stays open; each ping also reports how long the page has gone without a click or key press, so it cannot keep an unattended tab logged in (see Session Inactivity)
+- The language switch (`POST /locale/{locale}`, token `locale`) is protected like any mutation; it only sets the `locale` cookie (`SameSite=Lax`, `HttpOnly`, one year) and redirects to the referer only when it is on the same host, else to the home page
 - Never change data on a `GET` route
 
 ### Session Inactivity

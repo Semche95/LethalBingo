@@ -1,10 +1,10 @@
 ---
 id: TASK-35
 title: Traduire l'application en anglais avec le français en seconde langue
-status: To Do
+status: In Progress
 assignee: []
 created_date: 2026-10-02 23:06
-updated_date: '2026-11-21T11:22:00Z'
+updated_date: '2026-11-21T16:43:00Z'
 labels:
   - ui
   - traduction
@@ -49,3 +49,9 @@ L'interface et une partie des fichiers sources (textes, commentaires) sont aujou
 - [ ] #7 `just cs` passe
 - [ ] #8 `just rector` passe
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-21 orchestration arrêtée avant toute modification : l'implémenteur attend la validation de sa conception (fichiers translations/ messages, validators, security en en/fr ; LocaleListener cookie puis Accept-Language puis en ; LocaleController POST /locale/{locale} avec CSRF ; composant LocaleSwitcher ; groupes de fixtures default-en/default-fr/demo-en/demo-fr et paramètre lang de just fixtures et just demo-fixtures ; textes JS passés par des attributs data-*). Questions ouvertes : découpage de la tâche en étapes (infrastructure et choix de langue, gabarits et messages PHP, fixtures, commentaires et code, docs .claude et .backlog) ; réécriture sur place des tâches et documents existants de .backlog/.
+<!-- SECTION:NOTES:END -->

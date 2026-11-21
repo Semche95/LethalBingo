@@ -1,0 +1,20 @@
+{# EN/FR language choice, for everyone (players have no account). The choice is stored in a cookie by LocaleController. #}
+{% props buttonClass = 'btn', iconSize = 18 %}
+
+<div{{ attributes.defaults({class: 'dropdown locale-switcher'}) }}>
+    <button type="button" class="{{ buttonClass }}" data-bs-toggle="dropdown" aria-expanded="false"
+            aria-label="{{ 'locale.switcher.label'|trans }}" title="{{ 'locale.switcher.label'|trans }}">
+        {{ ux_icon('tabler:language', {height: iconSize, width: iconSize}) }}
+        <span class="ms-1 text-uppercase">{{ app.request.locale }}</span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end">
+        {% for locale in enabled_locales %}
+            <twig:PostForm :action="path('app_locale', {locale: locale})" :tokenId="constant('App\\Controller\\LocaleController::TOKEN_ID')">
+                <button type="submit" class="dropdown-item{{ locale == app.request.locale ? ' active' }}"
+                        lang="{{ locale }}"{% if locale == app.request.locale %} aria-current="true"{% endif %}>
+                    <span class="text-uppercase me-2">{{ locale }}</span>{{ ('locale.' ~ locale)|trans }}
+                </button>
+            </twig:PostForm>
+        {% endfor %}
+    </div>
+</div>

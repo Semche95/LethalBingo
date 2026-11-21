@@ -1,0 +1,5 @@
+locale:
+    switcher:
+        label: Language
+    en: English
+    fr: French

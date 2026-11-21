@@ -89,6 +89,12 @@ assets/controllers/ (component/ = UX), styles/ (importés par app.css), icons/, 
 - `DEMO_MODE=true` (instance dédiée) : chaque requête s'exécute dans une transaction annulée (`DemoTransactionListener`), rien n'est jamais enregistré. Bandeau sur toutes les pages, identifiants de démo sur la page de connexion. Détail dans `docs/DEMO.md`.
 - Les fixtures du jeu habituel héritent de `DefaultFixture` (groupe `default`), celles de la démo sont dans `DemoFixtures` (groupe `demo`) : les deux jeux ne se chargent jamais ensemble.
 
+## Langues
+
+- Langues activées : `en` (défaut) et `fr`, textes dans `translations/<domaine>.<locale>.yaml` ; un test vérifie que `en` et `fr` ont exactement les mêmes clés pour chaque domaine.
+- Locale de la requête (`LocaleListener`) : cookie `locale` s'il est valide, sinon meilleure correspondance d'`Accept-Language`, sinon `en`.
+- Le composant `LocaleSwitcher` (en-têtes de tous les layouts et page de partie, joueurs compris) poste vers `LocaleController` (`POST /locale/{locale}`, CSRF), qui pose le cookie pour un an et revient à la page d'origine.
+
 ## Sécurité et erreurs
 
 - Tokens Mercure dans `.env.local` (jamais commité), secrets Docker dans `compose.prod.yaml`.
