@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use InvalidArgumentException;
 use Symfony\Bridge\Doctrine\Validator\Constraints as DoctrineAssert;
 use Symfony\Component\String\ByteString;
 
@@ -28,7 +29,7 @@ class Game implements RefereeGroupOwnerInterface
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: self::SLUG_LENGTH)]
     private string $slug;
 
     #[ORM\ManyToOne(inversedBy: 'games')]
@@ -129,6 +130,10 @@ class Game implements RefereeGroupOwnerInterface
 
     public function setSlug(string $slug): static
     {
+        if (preg_match('/^' . self::SLUG_PATTERN . '$/D', $slug) !== 1) {
+            throw new InvalidArgumentException(sprintf('A game slug is %d alphanumeric characters.', self::SLUG_LENGTH));
+        }
+
         $this->slug = $slug;
 
         return $this;

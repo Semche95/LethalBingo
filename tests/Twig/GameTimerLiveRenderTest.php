@@ -27,7 +27,7 @@ class GameTimerLiveRenderTest extends KernelTestCase
         $em = self::getContainer()->get(EntityManagerInterface::class);
 
         $suffix = bin2hex(random_bytes(6));
-        $slug = 'live-render-' . $suffix;
+        $slug = $suffix;
         $group = new RefereeGroup()->setName('Test group ' . $suffix);
         $team = new Team();
         $team->setRefereeGroup($group);

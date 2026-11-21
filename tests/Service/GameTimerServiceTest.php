@@ -76,7 +76,7 @@ class GameTimerServiceTest extends TestCase
 
     public function testStartSetsTheCountdownZeroMomentAfterTheCountdownDuration(): void
     {
-        $game = new Game()->setSlug('test');
+        $game = new Game();
 
         $this->timerService->start($game, self::START_MS + 0.25);
 
@@ -86,7 +86,7 @@ class GameTimerServiceTest extends TestCase
 
     public function testStartUsesTheCountdownDurationOfTheGame(): void
     {
-        $game = new Game()->setSlug('test')->setCountdownDurationSeconds(1800);
+        $game = new Game()->setCountdownDurationSeconds(1800);
 
         $this->timerService->start($game, self::START_MS);
 
@@ -95,7 +95,7 @@ class GameTimerServiceTest extends TestCase
 
     public function testStartOfAStopwatchSetsNoCountdownZeroMoment(): void
     {
-        $game = new Game()->setSlug('test')->setTimerMode(TimerMode::Stopwatch);
+        $game = new Game()->setTimerMode(TimerMode::Stopwatch);
 
         $this->timerService->start($game, self::START_MS);
 
@@ -152,12 +152,12 @@ class GameTimerServiceTest extends TestCase
 
     public function testElapsedSecondsOfAStopwatchStopAtTheEndOfTheGame(): void
     {
-        $game = $this->createRunningStopwatch()->setSlug('test');
+        $game = $this->createRunningStopwatch();
         $this->timerService->stop($game, self::START_MS + 3_725_000);
 
         $this->assertSame(3725, $this->timerService->elapsedSeconds($game, self::START_MS + 9_000_000));
 
-        $paused = $this->createRunningStopwatch()->setSlug('test');
+        $paused = $this->createRunningStopwatch();
         $this->timerService->pause($paused, self::START_MS + 600_000);
         $this->timerService->stop($paused, self::START_MS + 900_000);
 
@@ -166,7 +166,7 @@ class GameTimerServiceTest extends TestCase
 
     public function testStopOfAStopwatchEndsTheGameNow(): void
     {
-        $game = $this->createRunningStopwatch()->setSlug('test');
+        $game = $this->createRunningStopwatch();
 
         $this->timerService->stop($game, self::START_MS + 172_800_000);
 
@@ -307,7 +307,7 @@ class GameTimerServiceTest extends TestCase
 
     public function testStopBeforeZeroEndsTheGameNow(): void
     {
-        $game = $this->createRunningGame()->setSlug('test');
+        $game = $this->createRunningGame();
 
         $this->timerService->stop($game, self::START_MS + 1_000_500);
 
@@ -316,7 +316,7 @@ class GameTimerServiceTest extends TestCase
 
     public function testStopAfterZeroEndsTheGameWhenTheCountdownReachedZero(): void
     {
-        $game = $this->createRunningGame()->setSlug('test');
+        $game = $this->createRunningGame();
 
         $this->timerService->stop($game, self::START_MS + 3_600_000 + 172_800_000);
 
@@ -325,7 +325,7 @@ class GameTimerServiceTest extends TestCase
 
     public function testStopDuringAPauseEndsTheGameNow(): void
     {
-        $game = $this->createRunningGame()->setSlug('test');
+        $game = $this->createRunningGame();
         $this->timerService->pause($game, self::START_MS + 1_000_000);
 
         $this->timerService->stop($game, self::START_MS + 9_000_000);

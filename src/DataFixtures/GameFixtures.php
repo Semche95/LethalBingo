@@ -45,7 +45,7 @@ class GameFixtures extends DefaultFixture implements DependentFixtureInterface
 
                 $game = new Game();
                 // Same format as Game::generateSlug(), but stable across fixture loads.
-                $game->setSlug($faker->regexify('[A-Za-z0-9]{12}'));
+                $game->setSlug($faker->regexify(Game::SLUG_PATTERN));
                 $game->setTeam($team);
                 $game->setRound($gameRound);
                 // Some games have no time limit: their timer counts the elapsed time.

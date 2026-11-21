@@ -135,13 +135,13 @@ class GameServiceTest extends TestCase
     public function testRefreshGameFramePublishesMercureUpdate(): void
     {
         $game = new Game();
-        $game->setSlug('my-game-slug');
+        $game->setSlug('MyGameSlug01');
 
         $hub = $this->createMock(HubInterface::class);
         $hub->expects($this->once())
             ->method('publish')
             ->with($this->callback(function ($update): bool {
-                $this->assertSame(['game/my-game-slug'], $update->getTopics());
+                $this->assertSame(['game/MyGameSlug01'], $update->getTopics());
 
                 $data = json_decode($update->getData(), true, 512, JSON_THROW_ON_ERROR);
                 $this->assertSame('gameFrameRefresh', $data['event']);
@@ -156,7 +156,6 @@ class GameServiceTest extends TestCase
     public function testRefreshGameFrameWithCustomEvent(): void
     {
         $game = new Game();
-        $game->setSlug('my-game');
 
         $hub = $this->createMock(HubInterface::class);
         $hub->expects($this->once())
@@ -175,7 +174,6 @@ class GameServiceTest extends TestCase
     public function testStartSetsTheTimerAndResetsPauseState(): void
     {
         $game = new Game();
-        $game->setSlug('test');
         $startedAt = new DateTimeImmutable();
         $countdownZeroAt = $startedAt->modify('+1 hour');
 
@@ -198,7 +196,6 @@ class GameServiceTest extends TestCase
     {
         $startedAt = new DateTimeImmutable('-10 minutes');
         $game = new Game();
-        $game->setSlug('test');
         $game->setStartedAt($startedAt);
         $game->setFinishedAt(new DateTimeImmutable());
 
@@ -295,7 +292,6 @@ class GameServiceTest extends TestCase
     public function testStopSetsFinishedAt(): void
     {
         $game = new Game();
-        $game->setSlug('test');
         $game->setStartedAt(new DateTimeImmutable());
 
         $em = $this->createMock(EntityManagerInterface::class);
@@ -336,7 +332,6 @@ class GameServiceTest extends TestCase
     public function testResetClearsAllGameState(): void
     {
         $game = new Game();
-        $game->setSlug('test');
         $game->setStartedAt(new DateTimeImmutable());
         $game->setFinishedAt(new DateTimeImmutable());
         $game->setIsPaused(true);
@@ -373,7 +368,6 @@ class GameServiceTest extends TestCase
     public function testResetRemovesRevealedSquares(): void
     {
         $game = new Game();
-        $game->setSlug('test');
         $game->setStartedAt(new DateTimeImmutable());
         $game->getBingoSquareRevealed()->add(new BingoSquareRevealed());
         $game->getBingoSquareRevealed()->add(new BingoSquareRevealed());
@@ -397,7 +391,6 @@ class GameServiceTest extends TestCase
     public function testResetRemovesTheHistoryOfTheSquareActions(): void
     {
         $game = new Game();
-        $game->setSlug('test');
         $game->setStartedAt(new DateTimeImmutable());
         $game->getSquareActions()->add(new GameSquareAction($game, new BingoSquare(), SquareActionType::Reveal));
         $game->getSquareActions()->add(new GameSquareAction($game, new BingoSquare(), SquareActionType::Validate));
@@ -421,7 +414,6 @@ class GameServiceTest extends TestCase
     public function testResetRemovesTheValuesOfTheFreeRules(): void
     {
         $game = new Game();
-        $game->setSlug('test');
         $game->setStartedAt(new DateTimeImmutable());
         $game->getRuleValues()->add(new GameRuleValue($game, new Rule()));
 
@@ -444,7 +436,6 @@ class GameServiceTest extends TestCase
     public function testResetRemovesTheHighlights(): void
     {
         $game = new Game();
-        $game->setSlug('test');
         $game->setStartedAt(new DateTimeImmutable());
         $game->getHighlights()->add(new GameHighlight($game));
         $game->getHighlights()->add(new GameHighlight($game));

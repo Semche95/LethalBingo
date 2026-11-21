@@ -126,7 +126,6 @@ class GameSquareServiceTest extends TestCase
     public function testRefreshBingoCardDispatchesBothEvents(): void
     {
         $game = new Game();
-        $game->setSlug('test-slug');
 
         $hub = $this->createMock(HubInterface::class);
         $hub->expects($this->exactly(2))->method('publish');
@@ -139,7 +138,6 @@ class GameSquareServiceTest extends TestCase
         $em = $this->createMock(EntityManagerInterface::class);
 
         $game = new Game();
-        $game->setSlug('test-slug');
         $squareId = 42;
 
         $round = new GameRound();
@@ -172,7 +170,6 @@ class GameSquareServiceTest extends TestCase
         $revealedRepository = $this->createMock(BingoSquareRevealedRepository::class);
 
         $game = new Game();
-        $game->setSlug('test-slug');
         $squareId = 42;
 
         $revealedSquare = new BingoSquareRevealed()->setBingoSquare($square = new BingoSquare());
@@ -210,7 +207,6 @@ class GameSquareServiceTest extends TestCase
         $revealedRepository = $this->createMock(BingoSquareRevealedRepository::class);
 
         $game = new Game();
-        $game->setSlug('test-slug');
 
         $revealedRepository->expects($this->once())
             ->method('findOneBy')
@@ -228,7 +224,6 @@ class GameSquareServiceTest extends TestCase
         $em = $this->createMock(EntityManagerInterface::class);
 
         $game = new Game();
-        $game->setSlug('test-slug');
         $game->setStartedAt(new DateTimeImmutable());
         $squareId = 10;
 
@@ -262,7 +257,6 @@ class GameSquareServiceTest extends TestCase
         $validatedRepository = $this->createMock(BingoSquareValidatedRepository::class);
 
         $game = new Game();
-        $game->setSlug('test-slug');
         $game->setStartedAt(new DateTimeImmutable());
         $squareId = 10;
 
@@ -301,7 +295,6 @@ class GameSquareServiceTest extends TestCase
         $validatedRepository = $this->createMock(BingoSquareValidatedRepository::class);
 
         $game = new Game();
-        $game->setSlug('test-slug');
         $game->setStartedAt(new DateTimeImmutable());
 
         $validatedRepository->expects($this->once())

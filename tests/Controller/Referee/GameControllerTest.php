@@ -194,7 +194,7 @@ class GameControllerTest extends ControllerTestCase
         self::assertResponseRedirects('/referee/game/edit/' . $game->getId());
         $newSlug = $this->reload(Game::class, $game->getId())->getSlug();
         self::assertNotSame($oldSlug, $newSlug);
-        self::assertMatchesRegularExpression('/^[a-zA-Z0-9]{12}$/', $newSlug);
+        self::assertMatchesRegularExpression('/^' . Game::SLUG_PATTERN . '$/', $newSlug);
     }
 
     public function testPlayRedirectsTheRefereeToTheGamePageOnTheCurrentLink(): void

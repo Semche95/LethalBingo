@@ -8,6 +8,8 @@ use App\DataFixtures\DemoFixtures;
 use App\Entity\Game;
 use App\Entity\TimerMode;
 use DateTimeImmutable;
+use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class GameTest extends TestCase
@@ -66,9 +68,30 @@ class GameTest extends TestCase
     public function testSetSlugOverridesGeneratedSlug(): void
     {
         $game = new Game();
-        $game->setSlug('custom-slug');
+        $game->setSlug('CustomSlug12');
 
-        $this->assertSame('custom-slug', $game->getSlug());
+        $this->assertSame('CustomSlug12', $game->getSlug());
+    }
+
+    #[DataProvider('invalidSlugs')]
+    public function testSetSlugRejectsAnInvalidSlug(string $slug): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Game()->setSlug($slug);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function invalidSlugs(): iterable
+    {
+        yield 'empty' => [''];
+        yield 'too short' => ['test'];
+        yield 'too long' => ['TooLongSlug123'];
+        yield 'dash' => ['custom-slug1'];
+        yield 'accent' => ['CustomSlugé1'];
+        yield 'trailing newline' => ["CustomSlug12\n"];
     }
 
     public function testDefaultValues(): void
