@@ -1,10 +1,10 @@
 ---
 id: TASK-38
 title: Ajouter une page d'administration des comptes
-status: To Do
+status: Done
 assignee: []
 created_date: 2026-10-09 21:10
-updated_date: '2026-11-21T11:22:00Z'
+updated_date: '2026-11-21T11:56:00Z'
 labels:
   - comptes
 dependencies: []
@@ -30,14 +30,15 @@ Les comptes arbitres ne se gèrent pas depuis l'application. Une page réservée
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La page n'est accessible qu'aux administrateurs
-- [ ] #2 Un administrateur peut créer un compte arbitre
-- [ ] #3 Un administrateur peut changer le rôle d'un compte
-- [ ] #4 Un administrateur peut réinitialiser le mot de passe d'un compte
-- [ ] #5 Un administrateur peut supprimer un compte, avec confirmation, sauf le sien
-- [ ] #6 Le mot de passe créé ou réinitialisé est généré et affiché une seule fois
-- [ ] #7 Un administrateur ne peut pas changer son propre rôle
-- [ ] #8 Un changement de rôle ou une réinitialisation ferme les sessions ouvertes du compte
+- [x] #1 La page n'est accessible qu'aux administrateurs
+- [x] #2 Un administrateur peut créer un compte arbitre
+- [x] #3 Un administrateur peut changer le rôle d'un compte
+- [x] #4 Un administrateur peut réinitialiser le mot de passe d'un compte
+- [x] #5 Un administrateur peut supprimer un compte, avec confirmation, sauf le sien
+- [x] #6 Le mot de passe créé ou réinitialisé est généré et affiché une seule fois
+- [x] #7 Un administrateur ne peut pas changer son propre rôle
+- [x] #8 Un changement de rôle ou une réinitialisation ferme les sessions ouvertes du compte
+- [x] #9 Un administrateur ne peut pas réinitialiser son propre mot de passe depuis cette page (il le change dans son profil)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -51,3 +52,13 @@ Les comptes arbitres ne se gèrent pas depuis l'application. Une page réservée
 - [ ] #7 `just cs` passe
 - [ ] #8 `just rector` passe
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Orchestration arrêtée : point ouvert signalé par l'implémenteur. Il a bloqué (interface et serveur) la réinitialisation de son propre mot de passe par un administrateur, non prévue par la tâche, sinon l'admin serait déconnecté avant de voir le mot de passe généré ; il change le sien depuis son profil. Ajouts non demandés également : lien « Comptes » dans la barre de navigation (admins seulement), contraintes NotBlank, Length(3, 180) et UniqueEntity sur User::username. Page : /admin/users. Vérifications just test (531), lint:container, phpstan, cs, rector OK. Pas encore relue ni vérifiée visuellement.
+
+Décision de l'utilisateur : garder le blocage de la réinitialisation de son propre mot de passe.
+
+Relecture PASS. Vérification visuelle sur /admin/users (bracken) : lien Comptes dans la barre, création d'un compte avec mot de passe affiché une seule fois, rôle et réinitialisation désactivés sur son propre compte, suppression confirmée par ConfirmModal, aucune erreur console. Remarque mineure : docs/SECURITY.md dit « never stored in clear » alors que le mot de passe est en clair en session le temps d'un affichage.
+<!-- SECTION:NOTES:END -->

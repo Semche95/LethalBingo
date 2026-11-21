@@ -8,13 +8,16 @@ use App\Repository\UserRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Stringable;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
 #[ORM\UniqueConstraint(fields: ['username'])]
+#[UniqueEntity(fields: ['username'], message: 'Cet identifiant est déjà utilisé')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface, Stringable
 {
     #[ORM\Id]
@@ -23,6 +26,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
+    #[Assert\NotBlank(message: 'Veuillez entrer un identifiant')]
+    #[Assert\Length(min: 3, max: 180, minMessage: 'Au moins 3 caractères', maxMessage: 'Au plus 180 caractères')]
     private string $username;
 
     /**

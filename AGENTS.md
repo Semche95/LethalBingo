@@ -51,9 +51,9 @@ Avant de modifier un fichier, lire la ou les règles de `.claude/rules/` qui cou
 ## Structure
 
 ```
-src/Controller/ (Referee/ = espace arbitre), DataFixtures/, Dto/, Entity/, Form/,
+src/Controller/ (Referee/ = espace arbitre, Admin/ = espace administrateur), DataFixtures/, Dto/, Entity/, Form/,
     Repository/, LiveComponent/ (extensions d'hydratation Live), Service/, Twig/Components/ (Live Components), Validator/
-templates/components/, layouts/ (base, main, referee), referee/, game/, security/
+templates/components/, layouts/ (base, main, referee), referee/, admin/, game/, security/
 assets/controllers/ (component/ = UX), styles/ (importés par app.css), icons/, sounds/
 ```
 

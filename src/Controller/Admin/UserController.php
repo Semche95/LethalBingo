@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller\Admin;
+
+use App\Entity\User;
+use App\Form\UserFormType;
+use App\Repository\UserRepository;
+use App\Service\CsrfGuard;
+use App\Service\UserAccountService;
+use InvalidArgumentException;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+#[Route('/admin/users')]
+#[IsGranted('ROLE_ADMIN')]
+class UserController extends AbstractController
+{
+    /** Session key holding the generated password until the next display of the page. */
+    private const string GENERATED_KEY = 'admin_generated_password';
+
+    #[Route('', name: 'app_admin_user')]
+    public function index(Request $request, UserRepository $users, UserAccountService $accounts): Response
+    {
+        $session = $request->getSession();
+        $form = $this->createForm(UserFormType::class, new User());
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var User $user */
+            $user = $form->getData();
+            $session->set(self::GENERATED_KEY, [$user->getUsername(), $accounts->createReferee($user)]);
+            $this->addFlash('success', 'Compte arbitre créé');
+
+            return $this->redirectToRoute('app_admin_user');
+        }
+
+        // Read once: the password is gone as soon as the page has been displayed.
+        $generated = $form->isSubmitted() ? null : $session->remove(self::GENERATED_KEY);
+
+        return $this->render('admin/user/index.html.twig', [
+            'users' => $users->findBy([], ['username' => 'ASC']),
+            'form' => $form,
+            'generated' => $generated,
+            'roles' => UserAccountService::ASSIGNABLE_ROLES,
+        ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+    }
+
+    #[Route('/{id}/role', name: 'app_admin_user_role', requirements: ['id' => '\d+'], methods: [Request::METHOD_POST])]
+    public function changeRole(
+        Request $request,
+        User $user,
+        #[CurrentUser] User $currentUser,
+        UserAccountService $accounts,
+        CsrfGuard $csrfGuard,
+    ): RedirectResponse {
+        $csrfGuard->assertValid('user-role', $request->getPayload()->getString('token'));
+
+        if ($user === $currentUser) {
+            $this->addFlash('error', 'Vous ne pouvez pas changer votre propre rôle');
+
+            return $this->redirectToRoute('app_admin_user');
+        }
+
+        try {
+            $accounts->changeRole($user, $request->getPayload()->getString('role'));
+        } catch (InvalidArgumentException $e) {
+            throw new BadRequestHttpException($e->getMessage(), $e);
+        }
+
+        $this->addFlash('success', 'Rôle modifié, les sessions ouvertes du compte sont fermées');
+
+        return $this->redirectToRoute('app_admin_user');
+    }
+
+    #[Route('/{id}/reset-password', name: 'app_admin_user_reset_password', requirements: ['id' => '\d+'], methods: [Request::METHOD_POST])]
+    public function resetPassword(
+        Request $request,
+        User $user,
+        #[CurrentUser] User $currentUser,
+        UserAccountService $accounts,
+        CsrfGuard $csrfGuard,
+    ): RedirectResponse {
+        $csrfGuard->assertValid('user-reset-password', $request->getPayload()->getString('token'));
+
+        // The reset would log the admin out before the new password is displayed: the profile changes one's own password.
+        if ($user === $currentUser) {
+            $this->addFlash('error', 'Changez votre propre mot de passe depuis votre profil');
+
+            return $this->redirectToRoute('app_admin_user');
+        }
+
+        $request->getSession()->set(self::GENERATED_KEY, [$user->getUsername(), $accounts->resetPassword($user)]);
+        $this->addFlash('success', 'Mot de passe réinitialisé, les sessions ouvertes du compte sont fermées');
+
+        return $this->redirectToRoute('app_admin_user');
+    }
+
+    #[Route('/{id}/delete', name: 'app_admin_user_delete', requirements: ['id' => '\d+'], methods: [Request::METHOD_POST])]
+    public function delete(
+        Request $request,
+        User $user,
+        #[CurrentUser] User $currentUser,
+        UserAccountService $accounts,
+        CsrfGuard $csrfGuard,
+    ): RedirectResponse {
+        $csrfGuard->assertValid('delete-user', $request->getPayload()->getString('token'));
+
+        if ($user === $currentUser) {
+            $this->addFlash('error', 'Vous ne pouvez pas supprimer votre propre compte');
+
+            return $this->redirectToRoute('app_admin_user');
+        }
+
+        $accounts->delete($user);
+        $this->addFlash('success', 'Compte supprimé');
+
+        return $this->redirectToRoute('app_admin_user');
+    }
+}

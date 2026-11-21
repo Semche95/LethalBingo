@@ -17,6 +17,15 @@
     </div>
 {% endmacro %}
 
+{# Badge of an account role: administrator or referee. #}
+{% macro role_badge(admin) %}
+    {% if admin %}
+        <span class="badge bg-red text-red-fg">{{ ux_icon('tabler:shield-star', {class: 'w-3 h-3 me-1'}) }}Administrateur</span>
+    {% else %}
+        <span class="badge bg-green text-green-fg">{{ ux_icon('tabler:gavel', {class: 'w-3 h-3 me-1'}) }}Arbitre</span>
+    {% endif %}
+{% endmacro %}
+
 {# Message shown in place of an empty list. #}
 {% macro empty_state(message, centered = true) %}
     <p class="{{ centered ? 'text-center text-body-secondary py-5' : 'text-secondary' }}">{{ message }}</p>

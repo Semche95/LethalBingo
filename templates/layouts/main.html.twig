@@ -35,6 +35,9 @@
                             {% if is_granted('ROLE_REFEREE') %}
                                 <twig:NavbarItem route="app_referee_dashboard" label="Tableau de bord" icon="layout-dashboard" activePrefix="app_referee" />
                             {% endif %}
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <twig:NavbarItem route="app_admin_user" label="Comptes" icon="users-group" activePrefix="app_admin" />
+                            {% endif %}
                         </div>
                     </div>
                 </div>

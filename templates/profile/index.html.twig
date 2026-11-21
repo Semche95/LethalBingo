@@ -8,10 +8,8 @@
                 <div class="card-body text-center py-4">
                     <span class="avatar avatar-xl avatar-rounded profile-avatar mb-3">{{ ux_icon('tabler:user', {class: 'w-6 h-6'}) }}</span>
                     <h2 class="profile-name mb-2">{{ app.user }}</h2>
-                    {% if is_granted('ROLE_ADMIN') %}
-                        <span class="badge bg-red text-red-fg">{{ ux_icon('tabler:shield-star', {class: 'w-3 h-3 me-1'}) }}Administrateur</span>
-                    {% elseif is_granted('ROLE_REFEREE') %}
-                        <span class="badge bg-green text-green-fg">{{ ux_icon('tabler:gavel', {class: 'w-3 h-3 me-1'}) }}Arbitre</span>
+                    {% if is_granted('ROLE_REFEREE') %}
+                        {{ macros.role_badge(is_granted('ROLE_ADMIN')) }}
                     {% endif %}
                 </div>
                 <div class="card-footer text-secondary small text-center">

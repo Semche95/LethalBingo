@@ -1,0 +1,106 @@
+{% extends 'layouts/main.html.twig' %}
+{% import 'macros.html.twig' as macros %}
+
+{% block title %}Comptes | {{ parent() }}{% endblock %}
+
+{% block content %}
+    <twig:PageHeader title="Comptes" subtitle="Créez les comptes arbitres, changez leur rôle et réinitialisez leur mot de passe" />
+
+    {% if generated %}
+        <twig:Alert type="warning" icon="lock" class="admin-generated-password">
+            Mot de passe de <strong>{{ generated[0] }}</strong>, affiché une seule fois : transmettez-le à son titulaire, qui le changera depuis son profil.
+            <div class="mt-2"><code class="fs-3 user-select-all">{{ generated[1] }}</code></div>
+        </twig:Alert>
+    {% endif %}
+
+    <div class="card mb-4">
+        {{ macros.card_header('Nouveau compte arbitre', 'plus', 'Le mot de passe est généré et affiché une seule fois après la création.') }}
+        {{ form_start(form, {attr: {class: 'card-body'}}) }}
+            {{ form_row(form.username) }}
+            <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary">
+                    {{ ux_icon('tabler:plus', {height: '18', width: '18'}) }}&nbsp;Créer le compte
+                </button>
+            </div>
+        {{ form_end(form) }}
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th>Identifiant</th>
+                        <th>Rôle</th>
+                        <th class="w-1"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        {% set own = user.id == app.user.id %}
+                        <tr>
+                            <td><span class="fw-medium">{{ user.username }}</span></td>
+                            <td>
+                                {% if own %}
+                                    {{ macros.role_badge(true) }}
+                                    <span class="text-secondary small ms-2">Votre rôle ne se change pas</span>
+                                {% else %}
+                                    <twig:PostForm :action="path('app_admin_user_role', {id: user.id})" tokenId="user-role" class="d-flex gap-2">
+                                        <select name="role" class="form-select form-select-sm w-auto" aria-label="Rôle de {{ user.username }}">
+                                            {% for role in roles %}
+                                                <option value="{{ role }}"{{ role in user.roles ? ' selected' }}>{{ role == 'ROLE_ADMIN' ? 'Administrateur' : 'Arbitre' }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Changer le rôle</button>
+                                    </twig:PostForm>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-end gap-2">
+                                    {% if own %}
+                                        {# A disabled button emits no mouse event: the wrapper carries the tooltip. #}
+                                        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="Changez votre mot de passe depuis votre profil">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                                                {{ ux_icon('tabler:lock', {height: '18', width: '18'}) }}&nbsp;Réinitialiser le mot de passe
+                                            </button>
+                                        </span>
+                                        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="Vous ne pouvez pas supprimer votre propre compte">
+                                            <button type="button" class="btn btn-sm btn-delete-icon" disabled>
+                                                {{ ux_icon('tabler:trash', {height: '18', width: '18'}) }}
+                                            </button>
+                                        </span>
+                                    {% else %}
+                                        <twig:PostForm :action="path('app_admin_user_reset_password', {id: user.id})" tokenId="user-reset-password">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                {{ ux_icon('tabler:lock', {height: '18', width: '18'}) }}&nbsp;Réinitialiser le mot de passe
+                                            </button>
+                                        </twig:PostForm>
+                                        <button type="button" class="btn btn-sm btn-delete-icon" title="Supprimer le compte"
+                                                data-bs-toggle="modal" data-bs-target="#delete-user-modal-{{ user.id }}">
+                                            {{ ux_icon('tabler:trash', {height: '18', width: '18'}) }}
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% for user in users|filter(user => user.id != app.user.id) %}
+        {% component ConfirmModal with {
+            id: 'delete-user-modal-' ~ user.id,
+            title: 'Supprimer le compte',
+            confirmLabel: 'Supprimer',
+            confirmIcon: 'trash',
+            action: path('app_admin_user_delete', {id: user.id}),
+            tokenId: 'delete-user',
+        } %}
+            {% block content %}
+                Supprimer le compte de <strong>{{ user.username }}</strong>&nbsp;? Cette action est irréversible.
+            {% endblock %}
+        {% endcomponent %}
+    {% endfor %}
+{% endblock %}

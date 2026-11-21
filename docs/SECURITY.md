@@ -60,6 +60,8 @@ This project uses environment variables to store sensitive information like pass
 
 - Roles follow the hierarchy `ROLE_ADMIN` > `ROLE_REFEREE` > `ROLE_USER` (`config/packages/security.yaml`)
 - `/referee` and `/admin` are protected by `access_control`, and every referee controller also carries `#[IsGranted]`
+- The accounts page (`/admin/users`, `Admin\UserController`, administrators only) creates referee accounts, changes a role (referee or administrator) and resets a password; an administrator can neither change their own role, nor reset their own password (the profile does it), nor delete their own account
+- A password created or reset there is generated randomly (`UserAccountService`), kept in the session of the administrator only until the page is displayed once, and never stored in clear; a role change or a reset bumps `User::sessionVersion`, which closes the open sessions and remember-me cookies of the account
 - Live Component actions that change a game (start, stop, timer, squares) carry `#[IsGranted]` on the action itself: the component endpoint is public, so the check must never rely on the page that rendered the component
 
 ### CSRF Protection
