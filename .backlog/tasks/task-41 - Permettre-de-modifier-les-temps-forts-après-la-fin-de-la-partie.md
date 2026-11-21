@@ -4,7 +4,7 @@ title: Permettre de modifier les temps forts après la fin de la partie
 status: To Do
 assignee: []
 created_date: '2026-11-04T16:45:00Z'
-updated_date: '2026-11-18T22:11:00Z'
+updated_date: '2026-11-21T11:22:00Z'
 labels:
   - historique
 dependencies: []
@@ -20,12 +20,16 @@ Une fois la partie terminée, la liste des temps forts reste consultable mais n'
 
 **Renvois**
 - TASK-17 : Permettre de marquer un temps fort pendant la partie
+
+**Clarifications**
+- Décision : seule la note d'un temps fort reste modifiable après la fin de la partie. La suppression d'un temps fort reste interdite après la fin.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 La décision de permettre ou non la modification des temps forts après la fin de la partie est prise
-- [ ] #2 Si elle est retenue, l'arbitre peut modifier la note d'un temps fort et le supprimer, avec confirmation, après la fin de la partie
+- [ ] #2 Après la fin de la partie, l'arbitre peut modifier la note d'un temps fort
+- [ ] #3 Après la fin de la partie, la suppression d'un temps fort reste impossible
 <!-- AC:END -->
 
 ## Definition of Done

@@ -4,7 +4,7 @@ title: Ajouter une page d'administration des comptes
 status: To Do
 assignee: []
 created_date: 2026-10-09 21:10
-updated_date: '2026-11-18T22:11:00Z'
+updated_date: '2026-11-21T11:22:00Z'
 labels:
   - comptes
 dependencies: []
@@ -20,6 +20,12 @@ Les comptes arbitres ne se gèrent pas depuis l'application. Une page réservée
 
 **Renvois**
 - TASK-37 : Restreindre la visibilité des équipes, bingos et parties à des groupes d'arbitres
+
+**Clarifications**
+- Création d'un compte et réinitialisation : le mot de passe est généré aléatoirement et affiché une seule fois à l'administrateur, qui le transmet ; l'arbitre le change ensuite dans son profil.
+- Rôles attribuables : arbitre ou administrateur. Un administrateur ne peut ni changer son propre rôle ni supprimer son propre compte.
+- Un changement de rôle ou une réinitialisation du mot de passe ferme les sessions ouvertes du compte concerné (incrément de `sessionVersion`).
+- La page permet aussi de supprimer un compte, avec confirmation (`ConfirmModal`).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -28,6 +34,10 @@ Les comptes arbitres ne se gèrent pas depuis l'application. Une page réservée
 - [ ] #2 Un administrateur peut créer un compte arbitre
 - [ ] #3 Un administrateur peut changer le rôle d'un compte
 - [ ] #4 Un administrateur peut réinitialiser le mot de passe d'un compte
+- [ ] #5 Un administrateur peut supprimer un compte, avec confirmation, sauf le sien
+- [ ] #6 Le mot de passe créé ou réinitialisé est généré et affiché une seule fois
+- [ ] #7 Un administrateur ne peut pas changer son propre rôle
+- [ ] #8 Un changement de rôle ou une réinitialisation ferme les sessions ouvertes du compte
 <!-- AC:END -->
 
 ## Definition of Done

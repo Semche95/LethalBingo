@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-21T10:24:00Z'
+updated_date: '2026-11-21T11:22:00Z'
 labels:
   - gestion-parties
 dependencies: []
@@ -22,6 +23,9 @@ Régénérer le lien unique d'une partie sert à exclure quelqu'un qui ne doit p
 **Renvois**
 - TASK-6 : Ajouter un bouton permettant de régénérer le lien unique d'une partie
 - TASK-31 : Permettre l'affichage des cases visibles du bingo avant le début de la partie
+
+**Clarifications**
+- Dès la régénération, une page joueur ouverte avec l'ancien lien se rafraîchit immédiatement et affiche donc la page 404 habituelle, puisque l'ancien lien n'est plus valide.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -29,6 +33,7 @@ Régénérer le lien unique d'une partie sert à exclure quelqu'un qui ne doit p
 - [ ] #1 Après la régénération du lien, une page joueur ouverte avec l'ancien lien ne reçoit plus aucune mise à jour de la partie (cases, timer, titre)
 - [ ] #2 Une page joueur ouverte avec l'ancien lien ne peut plus obtenir le nouveau lien
 - [ ] #3 L'arbitre connecté continue de suivre la partie normalement après la régénération
+- [ ] #4 Dès la régénération, une page joueur ouverte avec l'ancien lien se rafraîchit et affiche la page 404
 <!-- AC:END -->
 
 ## Definition of Done
