@@ -15,7 +15,6 @@
 
 .game-page .bingo-grid {
     grid-template-columns: 1.75rem repeat(5, minmax(0, 1fr));
-    grid-template-rows: auto;
     gap: 0;
 }
 
