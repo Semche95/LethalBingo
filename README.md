@@ -40,11 +40,23 @@
 
 ### Home
 
-<img src="assets/img/screenshots/homepage.png" alt="Home" width="600" />
+<img src="docs/screenshots/homepage.png" alt="Home page of the application" width="600" />
 
-### Referee view
+### Player view
 
-<img src="assets/img/screenshots/referee-dashboard.png" alt="Referee dashboard" width="600" />
+The bingo grid as players see it during a game: elapsed time, revealed and validated squares, rules.
+
+<img src="docs/screenshots/player-grid.png" alt="Bingo grid on the player side during a game" width="600" />
+
+### Referee view of a game in progress
+
+The same game seen by the referee: timer controls, stop button, and reveal/validate toggles on every square.
+
+<img src="docs/screenshots/referee-game.png" alt="Referee dashboard during a game in progress" width="600" />
+
+### Referee dashboard
+
+<img src="docs/screenshots/referee-dashboard.png" alt="Referee dashboard" width="600" />
 
 ## Features
 

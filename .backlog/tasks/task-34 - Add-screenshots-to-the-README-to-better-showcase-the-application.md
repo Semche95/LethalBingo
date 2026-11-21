@@ -1,10 +1,10 @@
 ---
 id: TASK-34
 title: Add screenshots to the README to better showcase the application
-status: To Do
+status: Done
 assignee: []
 created_date: 2026-10-02 23:06
-updated_date: '2026-11-21T17:19:00Z'
+updated_date: '2026-11-21T17:35:00Z'
 labels:
   - contenu
 dependencies:
@@ -28,20 +28,26 @@ The README currently only shows the home page and the referee dashboard, with de
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The README shows the bingo grid on the player side during a game
-- [ ] #2 The README shows the referee dashboard during a game in progress
-- [ ] #3 The screenshots display credible data, without fake Latin text
-- [ ] #4 The home and dashboard screenshots are redone with the English demo set
+- [x] #1 The README shows the bingo grid on the player side during a game
+- [x] #2 The README shows the referee dashboard during a game in progress
+- [x] #3 The screenshots display credible data, without fake Latin text
+- [x] #4 The home and dashboard screenshots are redone with the English demo set
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Every new class in `src/Service/`, `src/Controller/` or `src/Repository/` comes with its test
-- [ ] #2 Every entity change comes with its migration and updated fixtures
-- [ ] #3 The docs affected by the change (`docs/`, `AGENTS.md`, `.claude/`) are updated
-- [ ] #4 `just test` passes
-- [ ] #5 `just sf lint:container` passes
-- [ ] #6 `just phpstan` passes
-- [ ] #7 `just cs` passes
-- [ ] #8 `just rector` passes
+- [x] #1 Every new class in `src/Service/`, `src/Controller/` or `src/Repository/` comes with its test
+- [x] #2 Every entity change comes with its migration and updated fixtures
+- [x] #3 The docs affected by the change (`docs/`, `AGENTS.md`, `.claude/`) are updated
+- [x] #4 `just test` passes
+- [x] #5 `just sf lint:container` passes
+- [x] #6 `just phpstan` passes
+- [x] #7 `just cs` passes
+- [x] #8 `just rector` passes
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-21: 4 screenshots taken with Playwright on the English demo set (homepage, referee-dashboard redone; player-grid, referee-game added), README section rewritten (dde2b7d), caption fixed (cb802f3). Review 2 PASS.
+<!-- SECTION:NOTES:END -->

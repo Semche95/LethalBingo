@@ -33,6 +33,7 @@ just rector                   # Rector dry-run (rector-fix to apply)
 ## Documentation
 
 - Any code change updates, in the same commit, the docs it concerns (`docs/`, `AGENTS.md`, `.claude/`): a doc never describes a behavior that no longer exists.
+- README screenshots live in `docs/screenshots/`: always taken on the English demo set (`just demo-fixtures`), interface in English, dark theme.
 
 ## Rules by topic
 
