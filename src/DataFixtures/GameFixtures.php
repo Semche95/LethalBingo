@@ -16,7 +16,6 @@ use App\Entity\SquareActionType;
 use App\Entity\Team;
 use App\Entity\TimerMode;
 use DateTimeImmutable;
-use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 use Faker\Generator;
@@ -24,7 +23,7 @@ use Faker\Generator;
 /**
  * Fixture for loading games data.
  */
-class GameFixtures extends Fixture implements DependentFixtureInterface
+class GameFixtures extends DefaultFixture implements DependentFixtureInterface
 {
     use FakerTrait;
 

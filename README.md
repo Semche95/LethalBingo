@@ -168,6 +168,8 @@ See [docs/SECURITY.md](docs/SECURITY.md) for details.
 
 The fixtures create three accounts, all using the `FIXTURES_PASSWORD` password: `bracken` (admin, no group), `yippee` (referee, Compagnie Alpha) and `coilhead` (referee, Compagnie Beta).
 
+A demo instance (`DEMO_MODE=true`, nothing saved) loads its own data set with `just demo-fixtures`: see [docs/DEMO.md](docs/DEMO.md).
+
 ## Development
 
 ### Common Commands
@@ -184,7 +186,8 @@ Run `just` to list every available recipe.
 | `just composer <cmd>` | Runs a Composer command |
 | `just diff` | Generates a migration from the entity changes |
 | `just migrate` | Applies the migrations |
-| `just fixtures` | Resets the database with the demo data |
+| `just fixtures` | Resets the database with the development data |
+| `just demo-fixtures` | Resets the database with the data set of the demo instance |
 | `just sql "<query>"` | Runs a SQL query |
 | `just cc` | Clears the Symfony cache |
 
@@ -211,11 +214,11 @@ Tasks (completed and upcoming) are managed with [Backlog.md](https://github.com/
 src/
 ├── Controller/              # HTTP controllers
 │   └── Referee/             # Referee area
-├── DataFixtures/            # Demo data
+├── DataFixtures/            # Development and demo data
 ├── Dql/                     # Custom DQL functions
 ├── Dto/                     # Form data objects
 ├── Entity/                  # Doctrine entities
-├── EventListener/           # Security headers, session inactivity, server time
+├── EventListener/           # Security headers, session inactivity, server time, demo transaction
 ├── Form/                    # Form types
 ├── Repository/              # Doctrine repositories
 ├── Service/                 # Business logic

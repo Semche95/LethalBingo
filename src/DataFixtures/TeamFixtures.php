@@ -7,14 +7,13 @@ namespace App\DataFixtures;
 use App\Entity\RefereeGroup;
 use App\Entity\Team;
 use App\Entity\TeamMember;
-use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 
 /**
  * Fixture for loading teams data.
  */
-class TeamFixtures extends Fixture implements DependentFixtureInterface
+class TeamFixtures extends DefaultFixture implements DependentFixtureInterface
 {
     /**
      * Load teams data.

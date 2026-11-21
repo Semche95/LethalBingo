@@ -20,6 +20,8 @@ class Game implements RefereeGroupOwnerInterface
     use BelongsToRefereeGroupTrait;
 
     public const int DEFAULT_COUNTDOWN_DURATION_SECONDS = 5400;
+    public const int SLUG_LENGTH = 12;
+    public const string SLUG_PATTERN = '[a-zA-Z0-9]{' . self::SLUG_LENGTH . '}';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -134,7 +136,7 @@ class Game implements RefereeGroupOwnerInterface
 
     public function generateSlug(): static
     {
-        $this->slug = (string) ByteString::fromRandom(12);
+        $this->slug = (string) ByteString::fromRandom(self::SLUG_LENGTH);
 
         return $this;
     }

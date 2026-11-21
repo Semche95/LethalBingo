@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity;
 
+use App\DataFixtures\DemoFixtures;
 use App\Entity\Game;
 use App\Entity\TimerMode;
 use DateTimeImmutable;
@@ -118,5 +119,19 @@ class GameTest extends TestCase
         $game->setNotes(null);
 
         $this->assertNull($game->getNotes());
+    }
+
+    public function testGeneratedSlugMatchesSlugPattern(): void
+    {
+        $game = new Game()->generateSlug();
+
+        $this->assertMatchesRegularExpression('/^' . Game::SLUG_PATTERN . '$/', $game->getSlug());
+    }
+
+    public function testDemoSlugsMatchSlugPattern(): void
+    {
+        foreach ([DemoFixtures::SLUG_FINISHED, DemoFixtures::SLUG_IN_PROGRESS, DemoFixtures::SLUG_NOT_STARTED, DemoFixtures::SLUG_NEXT_ROUND] as $slug) {
+            $this->assertMatchesRegularExpression('/^' . Game::SLUG_PATTERN . '$/', $slug);
+        }
     }
 }

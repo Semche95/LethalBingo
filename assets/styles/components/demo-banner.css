@@ -1,0 +1,11 @@
+/* Demo mode banner: stays at the top of the page, and the fixed elements start below it */
+:root {
+    /* Height of the banner, set by the app controller; 0 outside the demo mode */
+    --app-demo-banner-height: 0px;
+}
+
+.demo-banner {
+    position: sticky;
+    top: 0;
+    z-index: 1100;
+}

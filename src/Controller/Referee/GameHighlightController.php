@@ -10,6 +10,7 @@ use App\Entity\GameHighlight;
 use App\Service\CsrfGuard;
 use App\Service\GameService;
 use App\Service\RefreshEvent;
+use App\Service\RolledBackEntities;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -32,6 +33,7 @@ class GameHighlightController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly CsrfGuard $csrfGuard,
         private readonly GameService $gameService,
+        private readonly RolledBackEntities $rolledBack,
     ) {
     }
 
@@ -67,8 +69,12 @@ class GameHighlightController extends AbstractController
         requirements: ['id' => '\d+'],
         methods: [Request::METHOD_POST],
     )]
-    public function note(Request $request, #[MapEntity(expr: 'repository.findOneWithGame(id)')] GameHighlight $highlight, #[MapRequestPayload] GameHighlightNoteDto $payload): Response
+    public function note(Request $request, #[MapEntity(expr: 'repository.findOneWithGame(id)')] ?GameHighlight $highlight, #[MapRequestPayload] GameHighlightNoteDto $payload): Response
     {
+        if ($highlight === null) {
+            return $this->noContentIfRolledBack($request);
+        }
+
         $this->assertEditable($request, $highlight->getGame());
 
         $highlight->setNote($payload->note === '' ? null : $payload->note);
@@ -84,14 +90,32 @@ class GameHighlightController extends AbstractController
         requirements: ['id' => '\d+'],
         methods: [Request::METHOD_POST],
     )]
-    public function delete(Request $request, #[MapEntity(expr: 'repository.findOneWithGame(id)')] GameHighlight $highlight): Response
+    public function delete(Request $request, #[MapEntity(expr: 'repository.findOneWithGame(id)')] ?GameHighlight $highlight): Response
     {
+        if ($highlight === null) {
+            return $this->noContentIfRolledBack($request);
+        }
+
         $this->assertEditable($request, $highlight->getGame());
 
         $game = $highlight->getGame();
         $this->em->remove($highlight);
         $this->em->flush();
         $this->gameService->refreshGameFrame($game, RefreshEvent::GameHistory);
+
+        return new Response(status: Response::HTTP_NO_CONTENT);
+    }
+
+    /**
+     * A highlight that is not found is a 404, except in demo mode when it was created by a
+     * request that was rolled back (docs/DEMO.md): the action succeeds as it would for real.
+     * A highlight out of the group of the referee still exists, so it stays a 404.
+     */
+    private function noContentIfRolledBack(Request $request): Response
+    {
+        if (!$this->rolledBack->isRolledBack(GameHighlight::class, $request->attributes->getInt('id'))) {
+            throw $this->createNotFoundException();
+        }
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

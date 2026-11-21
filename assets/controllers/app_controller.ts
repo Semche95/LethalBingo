@@ -3,6 +3,12 @@ import { disposeTooltips, initToasts, initTooltips } from '../utils'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller<HTMLBodyElement> {
+    static override targets = ['demoBanner']
+
+    declare readonly demoBannerTarget: HTMLElement
+    declare readonly hasDemoBannerTarget: boolean
+
+    private demoBannerObserver: ResizeObserver | null = null
     private boundOnBeforeCache: (() => void) | null = null
     private boundOnRender: (() => void) | null = null
 
@@ -15,9 +21,24 @@ export default class extends Controller<HTMLBodyElement> {
         document.addEventListener('turbo:render', this.boundOnRender)
 
         performance.addEventListener('resourcetimingbufferfull', this.onResourceTimingBufferFull)
+
+        if (this.hasDemoBannerTarget) {
+            // The fixed elements start below the demo banner, whose height changes when its text wraps
+            const banner = this.demoBannerTarget
+            const publishHeight = (): void => {
+                document.documentElement.style.setProperty('--app-demo-banner-height', `${banner.offsetHeight}px`)
+            }
+            this.demoBannerObserver = new ResizeObserver(publishHeight)
+            this.demoBannerObserver.observe(banner)
+            publishHeight()
+        }
     }
 
     override disconnect() {
+        this.demoBannerObserver?.disconnect()
+        this.demoBannerObserver = null
+        document.documentElement.style.removeProperty('--app-demo-banner-height')
+
         if (this.boundOnBeforeCache) {
             document.removeEventListener('turbo:before-cache', this.boundOnBeforeCache)
             this.boundOnBeforeCache = null

@@ -129,3 +129,13 @@
     border: 1px solid rgba(var(--app-yellow-rgb), 0.5);
     border-radius: var(--app-radius-sm);
 }
+
+/* Floating buttons at the top right, below the demo banner */
+.game-top-actions {
+    top: calc(var(--app-demo-banner-height) + 1rem);
+}
+
+/* Leave the right end of the floating buttons to the history one: its width (2.5rem) and the gap (0.5rem); the utility classes of the buttons are !important */
+.game-top-actions-beside-history {
+    right: 3rem !important;
+}

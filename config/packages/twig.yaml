@@ -2,6 +2,12 @@ twig:
     file_name_pattern: '*.twig'
     form_themes: ['bootstrap_5_horizontal_layout.html.twig']
     globals:
+        # Demo instance (docs/DEMO.md): banner on every page, credentials on the login page
+        demo:
+            enabled: '%env(bool:DEMO_MODE)%'
+            accounts:
+                - { role: Arbitre, username: !php/const App\DataFixtures\DemoAccounts::REFEREE_USERNAME, password: !php/const App\DataFixtures\DemoAccounts::PASSWORD }
+                - { role: Administrateur, username: !php/const App\DataFixtures\DemoAccounts::ADMIN_USERNAME, password: !php/const App\DataFixtures\DemoAccounts::PASSWORD }
         # Sections of the referee area, shared by its tabs and the profile shortcuts
         referee_sections:
             - { route: app_referee_dashboard, icon: layout-dashboard, label: 'Tableau de bord' }

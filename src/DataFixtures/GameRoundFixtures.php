@@ -7,7 +7,6 @@ namespace App\DataFixtures;
 use App\Entity\GameRound;
 use App\Entity\RefereeGroup;
 use App\Entity\Rule;
-use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 
@@ -15,7 +14,7 @@ use Doctrine\Persistence\ObjectManager;
  * Fixture for loading game rounds data: every round applies the computed
  * rules, and a round more free rules than the previous one.
  */
-class GameRoundFixtures extends Fixture implements DependentFixtureInterface
+class GameRoundFixtures extends DefaultFixture implements DependentFixtureInterface
 {
     public const int SEASON_COUNT = 1;
     public const int ROUND_COUNT = 4;

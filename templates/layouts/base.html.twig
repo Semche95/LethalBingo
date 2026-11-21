@@ -28,6 +28,12 @@
 <body {{ stimulus_controller('app') }} data-turbo-prefetch="false" class="{% block body_classes %}{% endblock %}">
 {% include 'layouts/_toasts.html.twig' only %}
 
+{% if demo.enabled %}
+    <twig:Alert type="warning" icon="alert-triangle" :spaced="false" data-app-target="demoBanner" class="demo-banner text-warning-emphasis rounded-0 border-0 py-2 justify-content-center align-items-center d-print-none" role="status">
+        <strong>Mode démo</strong> : aucune donnée n'est enregistrée, les modifications disparaissent dès la page suivante.
+    </twig:Alert>
+{% endif %}
+
 {% if app.user %}
     <div hidden {{ stimulus_controller('csrf-refresh', {url: path('app_csrf_tokens'), loginUrl: path('app_login')}) }}></div>
 {% endif %}

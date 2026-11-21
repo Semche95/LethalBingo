@@ -6,7 +6,6 @@ namespace App\DataFixtures;
 
 use App\Entity\RefereeGroup;
 use App\Entity\User;
-use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 use LogicException;
@@ -17,7 +16,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 /**
  * Fixture for loading users data.
  */
-class UserFixtures extends Fixture implements DependentFixtureInterface
+class UserFixtures extends DefaultFixture implements DependentFixtureInterface
 {
     /**
      * @param UserPasswordHasherInterface $passwordHasher Service to hash user passwords

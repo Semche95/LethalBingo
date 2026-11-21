@@ -7,6 +7,7 @@
 @import "./styles/components/teams.css";
 @import "./styles/components/rules.css";
 @import "./styles/components/toasts.css";
+@import "./styles/components/demo-banner.css";
 @import "./styles/components/tom-select.css";
 @import "./styles/components/theme-switcher.css";
 @import "./styles/game/notes.css";

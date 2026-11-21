@@ -7,7 +7,6 @@ namespace App\DataFixtures;
 use App\Entity\ComputedMeasure;
 use App\Entity\RefereeGroup;
 use App\Entity\Rule;
-use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 
@@ -15,7 +14,7 @@ use Doctrine\Persistence\ObjectManager;
  * Scoring rules: the default ones (the fixtures
  * truncate the table), then other free rules of the referee.
  */
-class RuleFixtures extends Fixture implements DependentFixtureInterface
+class RuleFixtures extends DefaultFixture implements DependentFixtureInterface
 {
     public const int RULE_COUNT = 6;
 

@@ -30,8 +30,13 @@ class GameFormType extends AbstractType
         ],
     ];
 
+    public function __construct(private readonly RolledBackTeamSubscriber $rolledBackTeamSubscriber)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $builder->addEventSubscriber($this->rolledBackTeamSubscriber);
         // The game takes the group of its team: only the teams and rounds of that group are offered.
         $inGroup = static fn (EntityRepository $repository): QueryBuilder => $repository->createQueryBuilder('o')
             ->where('o.refereeGroup = :group')

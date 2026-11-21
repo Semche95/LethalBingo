@@ -12,6 +12,7 @@ use App\Repository\GameRoundRepository;
 use App\Service\BingoService;
 use App\Service\CsrfGuard;
 use App\Service\CurrentRefereeGroup;
+use App\Service\SavedEntityRedirector;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -32,9 +33,9 @@ class BingoController extends AbstractController
     }
 
     #[Route('/add', name: 'app_referee_bingo_add')]
-    public function add(Request $request, BingoService $bingo): Response
+    public function add(Request $request, BingoService $bingo, SavedEntityRedirector $redirector): Response
     {
-        return $this->handleForm($request, $bingo, new BingoDto(), null);
+        return $this->handleForm($request, $bingo, $redirector, new BingoDto(), null);
     }
 
     #[Route('/add-round/{season}', name: 'app_referee_bingo_add_round', requirements: ['season' => '\d+'], methods: [Request::METHOD_POST])]
@@ -81,9 +82,10 @@ class BingoController extends AbstractController
     public function edit(
         Request $request,
         BingoService $bingo,
+        SavedEntityRedirector $redirector,
         #[MapEntity(expr: 'repository.findOneWithSquares(id)')] GameRound $gameRound,
     ): Response {
-        return $this->handleForm($request, $bingo, $bingo->entityToFormDto($gameRound), $gameRound);
+        return $this->handleForm($request, $bingo, $redirector, $bingo->entityToFormDto($gameRound), $gameRound);
     }
 
     // The group of a bingo list action: the referee's own, or the one the administrator picked in the list (query "group").
@@ -93,7 +95,7 @@ class BingoController extends AbstractController
     }
 
     // Shared by add ($gameRound null) and edit: a round with a started game can no longer be changed.
-    private function handleForm(Request $request, BingoService $bingo, BingoDto $bingoDto, ?GameRound $gameRound): Response
+    private function handleForm(Request $request, BingoService $bingo, SavedEntityRedirector $redirector, BingoDto $bingoDto, ?GameRound $gameRound): Response
     {
         $locked = $gameRound?->hasStartedGame() ?? false;
         $form = $this->createForm(BingoFormType::class, $bingoDto, [
@@ -103,7 +105,8 @@ class BingoController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid() && !$locked) {
-            if ($gameRound === null) {
+            $created = $gameRound === null;
+            if ($created) {
                 $gameRound = $bingo->create($form->getData());
             } else {
                 $bingo->update($form->getData(), $gameRound);
@@ -111,9 +114,7 @@ class BingoController extends AbstractController
 
             $this->addFlash('success', 'Bingo enregistré');
 
-            return $this->redirectToRoute('app_referee_bingo_edit', [
-                'id' => $gameRound->getId(),
-            ]);
+            return $redirector->redirect('app_referee_bingo_edit', $gameRound->getId(), 'app_referee_bingo', $created);
         }
 
         return $this->render('referee/bingo/form.html.twig', [

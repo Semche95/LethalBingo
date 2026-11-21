@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace App\DataFixtures;
 
 use App\Entity\BingoSquareCategory;
-use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 
 /**
  * Fixture for loading bingo square categories data.
  */
-class BingoSquareCategoryFixtures extends Fixture
+class BingoSquareCategoryFixtures extends DefaultFixture
 {
     public static function reference(int $index): string
     {

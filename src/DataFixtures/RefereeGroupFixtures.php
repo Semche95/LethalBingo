@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace App\DataFixtures;
 
 use App\Entity\RefereeGroup;
-use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 
 /**
  * Two groups of referees, to see that each one only sees its own content.
  */
-class RefereeGroupFixtures extends Fixture
+class RefereeGroupFixtures extends DefaultFixture
 {
     public const array NAMES = ['Compagnie Alpha', 'Compagnie Beta'];
 

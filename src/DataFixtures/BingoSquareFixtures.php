@@ -8,14 +8,13 @@ use App\Entity\BingoSquare;
 use App\Entity\BingoSquareCategory;
 use App\Entity\GameRound;
 use App\Service\BingoService;
-use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 
 /**
  * Fixture for loading bingo squares data.
  */
-class BingoSquareFixtures extends Fixture implements DependentFixtureInterface
+class BingoSquareFixtures extends DefaultFixture implements DependentFixtureInterface
 {
     use FakerTrait;
 

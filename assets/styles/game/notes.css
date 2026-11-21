@@ -7,7 +7,7 @@
 
 .notes-toggle-btn {
     position: fixed;
-    top: 1rem;
+    top: calc(var(--app-demo-banner-height) + 1rem);
     left: 1rem;
     z-index: 1000;
     transition: left var(--app-drawer-transition);
@@ -21,9 +21,9 @@
 /* Notes sidebar styles */
 .notes-sidebar {
     position: fixed;
-    top: 0;
+    top: var(--app-demo-banner-height);
     left: 0;
-    height: 100vh;
+    height: calc(100vh - var(--app-demo-banner-height));
     width: min(var(--notes-width), 100vw);
     z-index: 999;
     display: flex;

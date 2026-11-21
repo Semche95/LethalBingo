@@ -6,7 +6,7 @@
 /* Drawer opened on demand over the page, at the right like the notes one at the left */
 .game-history-panel {
     position: fixed;
-    top: 0;
+    top: var(--app-demo-banner-height);
     right: 0;
     bottom: 0;
     z-index: 1030;
@@ -51,7 +51,7 @@
 
 .game-history-open {
     position: fixed;
-    top: 1rem;
+    top: calc(var(--app-demo-banner-height) + 1rem);
     right: 1rem;
     z-index: 1031;
     transition: right var(--app-drawer-transition);
@@ -60,11 +60,6 @@
 /* Keep the button at the left of the opened history, like the notes one */
 .game-history-panel.show ~ .game-history-open {
     right: calc(min(var(--game-history-width), 100vw - 3.5rem) + 0.5rem);
-}
-
-/* Leave the right end of the floating buttons to the history one: its width (2.5rem) and the gap (0.5rem); the utility classes of the buttons are !important */
-.game-top-actions-beside-history {
-    right: 3rem !important;
 }
 
 .game-history-list {

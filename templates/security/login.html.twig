@@ -11,6 +11,17 @@
                 <p class="login-subtitle">Accédez à votre espace Lethal Bingo</p>
             </div>
 
+            {% if demo.enabled %}
+                <twig:Alert type="info">
+                    <strong>Comptes de démonstration</strong>
+                    <ul class="list-unstyled mb-0">
+                        {% for account in demo.accounts %}
+                            <li>{{ account.role }} : <code>{{ account.username }}</code> / <code>{{ account.password }}</code></li>
+                        {% endfor %}
+                    </ul>
+                </twig:Alert>
+            {% endif %}
+
             {% if error %}
                 <twig:Alert>{{ error.messageKey|trans(error.messageData, 'security') }}</twig:Alert>
             {% endif %}

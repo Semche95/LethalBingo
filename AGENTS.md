@@ -16,7 +16,8 @@
 
 ```bash
 just dev / just up            # Docker + Vite / Docker seul
-just fixtures                 # rechargement complet de la base de dev
+just fixtures                 # rechargement complet de la base de dev (groupe default)
+just demo-fixtures            # jeu de démo (groupe demo), pour l'instance DEMO_MODE=true
 just test                     # PHPUnit (Docker)
 just sf lint:container
 just phpstan
@@ -82,6 +83,11 @@ assets/controllers/ (component/ = UX), styles/ (importés par app.css), icons/, 
 - Aucun pseudo de compte n'est jamais affiché aux joueurs : rien de ce qui est visible côté joueur ne dépend du `username`.
 - Le temps qui arrive à zéro ne termine jamais la partie : l'arrêt dévoile toutes les cases aux joueurs, seul l'arbitre le décide. À zéro, la partie reste en cours et l'arbitre peut encore remettre du temps.
 - À zéro, le décompte s'arrête : le temps restant n'est jamais négatif, et le temps passé à zéro n'est ni du temps de jeu ni une pause. Les temps forts sont datés depuis le lancement, pauses et temps passé à zéro compris. Détail dans `docs/TIMER.md`, section 3.
+
+## Mode démo
+
+- `DEMO_MODE=true` (instance dédiée) : chaque requête s'exécute dans une transaction annulée (`DemoTransactionListener`), rien n'est jamais enregistré. Bandeau sur toutes les pages, identifiants de démo sur la page de connexion. Détail dans `docs/DEMO.md`.
+- Les fixtures du jeu habituel héritent de `DefaultFixture` (groupe `default`), celles de la démo sont dans `DemoFixtures` (groupe `demo`) : les deux jeux ne se chargent jamais ensemble.
 
 ## Sécurité et erreurs
 

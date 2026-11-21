@@ -97,7 +97,11 @@ diff:
 
 # Recharge les fixtures (si le bundle fixtures est installé)
 fixtures:
-    @just sf doctrine:fixtures:load --no-interaction --purge-with-truncate
+    @just sf doctrine:fixtures:load --no-interaction --purge-with-truncate --group=default
+
+# Recharge le jeu de démo à la place des fixtures habituelles (instance démo, DEMO_MODE=true)
+demo-fixtures:
+    @just sf doctrine:fixtures:load --no-interaction --purge-with-truncate --group=demo
 
 # Exécute une requête SQL brute, ex: `just sql "SELECT * FROM game"`
 sql sql:

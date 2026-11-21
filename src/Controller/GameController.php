@@ -15,7 +15,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/game')]
 class GameController extends AbstractController
 {
-    #[Route('/{slug}', name: 'app_game', requirements: ['slug' => '[a-zA-Z0-9]{12}'])]
+    #[Route('/{slug}', name: 'app_game', requirements: ['slug' => Game::SLUG_PATTERN])]
     public function game(#[MapEntity(expr: 'repository.findOneForPlay(slug)')] Game $game): Response
     {
         return $this->render('game/game.html.twig', [
