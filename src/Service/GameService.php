@@ -27,15 +27,35 @@ readonly class GameService
     {
         $serverTime = microtime(true);
 
+        $this->publish($game->getSlug(), $event, $serverTime);
+
+        return $serverTime;
+    }
+
+    private function publish(string $slug, RefreshEvent $event, float $serverTime): void
+    {
         $this->hub->publish(new Update(
-            'game/' . $game->getSlug(),
+            'game/' . $slug,
             json_encode([
                 'event' => $event->value,
                 'serverTime' => $serverTime,
             ], JSON_THROW_ON_ERROR),
         ));
+    }
 
-        return $serverTime;
+    /**
+     * Replaces the link of the game and tells the pages still open on the old
+     * link (topic of the old slug) to leave, once the new slug is saved.
+     */
+    public function regenerateSlug(Game $game): void
+    {
+        $oldSlug = $game->getSlug();
+
+        $game->generateSlug();
+        $this->em->persist($game);
+        $this->em->flush();
+
+        $this->publish($oldSlug, RefreshEvent::LinkRevoked, microtime(true));
     }
 
     public function entityToDto(Game $game): GameDto

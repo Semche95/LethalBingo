@@ -145,7 +145,7 @@ Panneau latéral de l'arbitre, masqué par défaut :
 
 ## 5. Temps réel
 
-Toute mutation de la partie est diffusée par Mercure sur le topic `game/<slug>`, et seul `GameService::refreshGameFrame()` publie. **Le message ne contient aucune donnée de partie** : seulement le nom d'un événement et l'heure du serveur. Chaque client recharge alors les composants concernés, et le serveur refiltre ce que chacun a le droit de voir.
+Toute mutation de la partie est diffusée par Mercure sur le topic `game/<slug>`, publiée uniquement par `GameService::refreshGameFrame()` et, pour `gameLinkRevoked` sur l'ancien topic, par `GameService::regenerateSlug()`. **Le message ne contient aucune donnée de partie** : seulement le nom d'un événement et l'heure du serveur. Chaque client recharge alors les composants concernés, et le serveur refiltre ce que chacun a le droit de voir.
 
 | Événement | Publié après | Composants rechargés |
 |---|---|---|
@@ -153,6 +153,9 @@ Toute mutation de la partie est diffusée par Mercure sur le topic `game/<slug>`
 | `bingoCardRefresh`, `gameStepsRefresh` | action sur une case | grille, historique, étapes |
 | `gameHistoryRefresh` | ajout, note ou suppression d'un temps fort | historique |
 | `gameTimerRefresh` | action sur le timer (`docs/TIMER.md`) | timer |
+| `gameLinkRevoked` | régénération du lien de la partie, publiée sur l'ancien topic | aucun : la page se recharge (404), l'arbitre est renvoyé vers la page de jeu, sur le nouveau lien (route `app_referee_game_play`, par id : le message Mercure ne porte jamais le nouveau slug, lisible par le joueur exclu) |
+
+**Régénération du lien.** Le slug voyage dans l'état signé de chaque propriété Live `Game` (`GameLinkHydrationExtension`). Une page joueur ouverte avec l'ancien lien est refusée en 404 par tout composant qui se recharge (même après une veille manquée) : elle ne reçoit ni donnée ni nouveau lien. Les arbitres ne sont jamais refusés : une page arbitre qui a raté `gameLinkRevoked` se rouvre sur le nouveau topic dès que le rechargement rend la nouvelle URL Mercure (`mercureUrlValueChanged`). `GameService::regenerateSlug()` publie `gameLinkRevoked` sur l'ancien topic pour que ces pages se rechargent aussitôt.
 
 Après une veille, un retour du réseau ou une reconnexion à Mercure, la connexion est rouverte puis toute la partie rechargée (`gameFrameRefresh` émis localement), pour rattraper les messages manqués (`docs/TIMER.md`, section 1).
 

@@ -106,6 +106,43 @@ describe('game_frame_controller', () => {
         expect(emit).toHaveBeenCalledWith('gameFrameRefresh', {})
     })
 
+    it('leaves the page and stops listening when the game link is revoked', async () => {
+        const reload = vi.fn()
+        vi.stubGlobal('location', { reload, assign: vi.fn() })
+        await connectController()
+        const source = FakeEventSource.instances[0]
+
+        source.onmessage!({ data: JSON.stringify({ event: 'gameLinkRevoked', serverTime: 1 }) })
+
+        expect(reload).toHaveBeenCalled()
+        expect(source.close).toHaveBeenCalled()
+        expect(emit).not.toHaveBeenCalled()
+    })
+
+    it('sends a referee back to the game page when the game link is revoked', async () => {
+        const assign = vi.fn()
+        vi.stubGlobal('location', { reload: vi.fn(), assign })
+        await connectController()
+        element.setAttribute('data-game--game-frame-leave-url-value', '/referee/game/play/3')
+
+        FakeEventSource.instances[0].onmessage!({ data: JSON.stringify({ event: 'gameLinkRevoked', serverTime: 1 }) })
+
+        expect(assign).toHaveBeenCalledWith('/referee/game/play/3')
+    })
+
+    it('follows the new topic when the reloaded game renders another Mercure URL', async () => {
+        await connectController()
+        const first = FakeEventSource.instances[0]
+
+        element.setAttribute('data-game--game-frame-mercure-url-value', 'https://hub/.well-known/mercure?topic=game-new')
+        await Promise.resolve()
+        await Promise.resolve()
+
+        expect(first.close).toHaveBeenCalled()
+        expect(FakeEventSource.instances).toHaveLength(2)
+        expect(FakeEventSource.instances[1].url).toBe('https://hub/.well-known/mercure?topic=game-new')
+    })
+
     it('stops listening once disconnected', async () => {
         await connectController()
         element.remove()

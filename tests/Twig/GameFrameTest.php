@@ -8,6 +8,8 @@ use App\Entity\Game;
 use App\Entity\TimerMode;
 use App\Tests\Controller\ControllerTestCase;
 use DateTimeImmutable;
+use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 
 class GameFrameTest extends ControllerTestCase
@@ -26,6 +28,45 @@ class GameFrameTest extends ControllerTestCase
 
         self::assertCount(0, $crawler->filter('#timer-display'));
         self::assertStringContainsString('Durée de la partie 01:46:50', $crawler->filter('.card-body')->first()->text());
+    }
+
+    public function testAPlayerPageOpenedWithARegeneratedLinkIsRefusedButNotTheReferee(): void
+    {
+        $game = $this->createGame();
+        $crawler = $this->createLiveComponent('GameFrame', ['game' => $game], $this->client)->render()->crawler();
+        $props = $crawler->filter('[data-live-props-value]')->attr('data-live-props-value');
+        $game->generateSlug();
+        $this->em->flush();
+
+        $refresh = fn (): Crawler => $this->client->request(
+            'POST',
+            '/_components/GameFrame',
+            ['data' => json_encode(['props' => json_decode($props, true)], JSON_THROW_ON_ERROR)],
+            server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html'],
+        );
+
+        $this->client->loginUser($this->createUser(['ROLE_REFEREE']));
+        $refresh();
+        self::assertResponseIsSuccessful();
+
+        $this->client->getCookieJar()->clear();
+        $this->expectException(NotFoundHttpException::class);
+        $refresh();
+    }
+
+    public function testTheRefereeLeavesARevokedLinkForTheGamePageAndNotThePlayer(): void
+    {
+        $game = $this->createGame();
+        $leaveUrl = fn (Crawler $crawler): ?string => $crawler->filter('[data-live-props-value]')->attr('data-game--game-frame-leave-url-value');
+
+        $refereeView = $this->createLiveComponent('GameFrame', ['game' => $game], $this->client)
+            ->actingAs($this->createUser(['ROLE_REFEREE']))
+            ->render()
+            ->crawler();
+        $playerView = $this->createLiveComponent('GameFrame', ['game' => $game])->render()->crawler();
+
+        self::assertSame('/referee/game/play/' . $game->getId(), $leaveUrl($refereeView));
+        self::assertSame('', $leaveUrl($playerView));
     }
 
     public function testTheRefereeOpensThePointsOfAFinishedGameNextToTheHighlights(): void

@@ -1,6 +1,7 @@
 {% import 'macros.html.twig' as macros %}
 <div {{ attributes.defaults(stimulus_controller('game--game-frame', {
-    mercureUrl: mercure('game/' ~ this.game.slug)
+    mercureUrl: mercure('game/' ~ this.game.slug),
+    leaveUrl: is_granted('ROLE_REFEREE') ? path('app_referee_game_play', {id: this.game.id}) : ''
 })) }}>
     <div class="page">
         <div class="container game-container my-auto">

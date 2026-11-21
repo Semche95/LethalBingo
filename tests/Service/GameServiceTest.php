@@ -25,6 +25,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\Mercure\Update;
 
 class GameServiceTest extends TestCase
 {
@@ -56,6 +57,22 @@ class GameServiceTest extends TestCase
         $game = new Game()->setRound(new GameRound()->setSeason(1)->setNumber($number));
 
         return $this->createGameService(gameRepository: $gameRepository)->previousRoundStatus($game);
+    }
+
+    public function testRegeneratingTheLinkTellsTheOldTopicToLeave(): void
+    {
+        $game = new Game();
+        $oldSlug = $game->getSlug();
+
+        $hub = $this->createMock(HubInterface::class);
+        $hub->expects($this->once())->method('publish')->with($this->callback(
+            static fn (Update $update): bool => ['game/' . $oldSlug] === $update->getTopics()
+                && RefreshEvent::LinkRevoked->value === json_decode($update->getData(), true)['event'],
+        ))->willReturn('id');
+
+        $this->createGameService(hub: $hub)->regenerateSlug($game);
+
+        self::assertNotSame($oldSlug, $game->getSlug());
     }
 
     public function testTheFirstRoundOfASeasonNeverWarnsNorQueries(): void

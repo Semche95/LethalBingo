@@ -3,10 +3,10 @@ id: TASK-44
 title: >-
   Couper l'accès d'un joueur qui a déjà la page ouverte quand le lien de la
   partie est régénéré
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-21T10:24:00Z'
-updated_date: '2026-11-21T11:22:00Z'
+updated_date: '2026-11-21T11:43:00Z'
 labels:
   - gestion-parties
 dependencies: []
@@ -30,10 +30,10 @@ Régénérer le lien unique d'une partie sert à exclure quelqu'un qui ne doit p
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Après la régénération du lien, une page joueur ouverte avec l'ancien lien ne reçoit plus aucune mise à jour de la partie (cases, timer, titre)
-- [ ] #2 Une page joueur ouverte avec l'ancien lien ne peut plus obtenir le nouveau lien
-- [ ] #3 L'arbitre connecté continue de suivre la partie normalement après la régénération
-- [ ] #4 Dès la régénération, une page joueur ouverte avec l'ancien lien se rafraîchit et affiche la page 404
+- [x] #1 Après la régénération du lien, une page joueur ouverte avec l'ancien lien ne reçoit plus aucune mise à jour de la partie (cases, timer, titre)
+- [x] #2 Une page joueur ouverte avec l'ancien lien ne peut plus obtenir le nouveau lien
+- [x] #3 L'arbitre connecté continue de suivre la partie normalement après la régénération
+- [x] #4 Dès la régénération, une page joueur ouverte avec l'ancien lien se rafraîchit et affiche la page 404
 <!-- AC:END -->
 
 ## Definition of Done
@@ -47,3 +47,11 @@ Régénérer le lien unique d'une partie sert à exclure quelqu'un qui ne doit p
 - [ ] #7 `just cs` passe
 - [ ] #8 `just rector` passe
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Orchestration arrêtée après 3 vérifications. Dernier rapport du relecteur (FAIL, point 6 docs) : docs/GAME.md:148 dit encore que seul GameService::refreshGameFrame() publie, alors que regenerateSlug() publie gameLinkRevoked sur l'ancien topic ; docs/SECURITY.md:90 même phrase, et la section Mercure/accès joueur ne décrit pas la révocation (slug dans l'état Live signé via GameLinkHydrationExtension, 404 pour les non-arbitres, route app_referee_game_play par id). Points 1 à 5 et 7 satisfaits. Non vérifié de bout en bout : la mise à jour de data-game--game-frame-mercure-url-value au rechargement Live (simulée en Vitest). Défaut mineur : après une révocation manquée, la barre d'adresse de l'arbitre garde l'ancien slug (F5 = 404). Vérification visuelle non faite.
+
+Reprise : docs/GAME.md et docs/SECURITY.md corrigés, relecture PASS. Vérification visuelle sur lethalbingo.localhost : la page joueur ouverte sur l'ancien lien passe en 404 dès la régénération, la page de jeu arbitre est renvoyée sur le nouveau lien et écoute le nouveau topic, aucune erreur console.
+<!-- SECTION:NOTES:END -->

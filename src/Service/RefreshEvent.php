@@ -14,4 +14,5 @@ enum RefreshEvent: string
     case GameHistory = 'gameHistoryRefresh';
     case TeamList = 'teamListRefresh';
     case RuleList = 'ruleListRefresh';
+    case LinkRevoked = 'gameLinkRevoked';
 }

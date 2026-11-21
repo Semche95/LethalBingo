@@ -197,6 +197,15 @@ class GameControllerTest extends ControllerTestCase
         self::assertMatchesRegularExpression('/^[a-zA-Z0-9]{12}$/', $newSlug);
     }
 
+    public function testPlayRedirectsTheRefereeToTheGamePageOnTheCurrentLink(): void
+    {
+        $game = $this->createGame();
+
+        $this->client->request('GET', '/referee/game/play/' . $game->getId());
+
+        self::assertResponseRedirects('/game/' . $game->getSlug());
+    }
+
     public function testRegenerateWithAnInvalidTokenIsRejected(): void
     {
         $game = $this->createGame();

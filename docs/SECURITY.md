@@ -87,8 +87,10 @@ This project uses environment variables to store sensitive information like pass
 ### Real-Time Updates (Mercure)
 
 - Anonymous subscribers are allowed on purpose: players follow a game without an account, knowing only its 12-character slug
-- A Mercure message (`{"event": ..., "serverTime": ...}` on topic `game/{slug}`, published only by `GameService::refreshGameFrame()`) only tells the open pages of a game which part to refresh (bingo card, timer, steps…); it carries no game data itself
+- A Mercure message (`{"event": ..., "serverTime": ...}` on topic `game/{slug}`, published only by `GameService::refreshGameFrame()`, and by `GameService::regenerateSlug()` for `gameLinkRevoked` on the old topic) only tells the open pages of a game which part to refresh (bingo card, timer, steps…); it carries no game data itself
 - The page then reloads that part through its Live Component: this request is where game content reaches players, including the label of a square that has just been revealed
 - The server filters that response (`BingoService::gameSquares()`): until the game is over, players only get the labels of the always-visible squares and of the squares already revealed; referees get every square
 - A hidden square's label is therefore never sent to a player, neither through Mercure nor through the Live Components
 - Never put game content (square labels, notes, teams) in a Mercure message: anyone who knows the game slug can subscribe anonymously
+- Regenerating the game link revokes the old one: the slug travels in the signed state of every Live `Game` prop (`GameLinkHydrationExtension`), so any Live Component re-render with the old slug gets a `404` for anyone but a referee; `gameLinkRevoked`, published on the old topic, makes open player pages reload into that `404`
+- The new slug is never sent to a page opened with the old link: the `gameLinkRevoked` message carries none, and referees reach the new link through `app_referee_game_play`, which takes the game id and is restricted to referees

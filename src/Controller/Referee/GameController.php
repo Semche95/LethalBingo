@@ -41,6 +41,13 @@ class GameController extends AbstractController
         return $this->handleForm($request, $gameService, $teamRepository, $gameService->entityToDto($game), $game);
     }
 
+    // Stable entry to the game page by id: it follows the link when it is regenerated.
+    #[Route('/play/{id}', name: 'app_referee_game_play', requirements: ['id' => '\d+'])]
+    public function play(Game $game): RedirectResponse
+    {
+        return $this->redirectToRoute('app_game', ['slug' => $game->getSlug()]);
+    }
+
     // Shared by add ($game null) and edit: a started game can no longer be changed.
     private function handleForm(Request $request, GameService $gameService, TeamRepository $teamRepository, GameDto $gameDto, ?Game $game): Response
     {
@@ -97,13 +104,11 @@ class GameController extends AbstractController
         requirements: ['id' => '\d+'],
         methods: [Request::METHOD_POST]
     )]
-    public function regenerateSlug(Request $request, EntityManagerInterface $em, Game $game, CsrfGuard $csrfGuard): RedirectResponse
+    public function regenerateSlug(Request $request, GameService $gameService, Game $game, CsrfGuard $csrfGuard): RedirectResponse
     {
         $csrfGuard->assertValid('regenerate-slug', $request->getPayload()->getString('token'));
 
-        $game->generateSlug();
-        $em->persist($game);
-        $em->flush();
+        $gameService->regenerateSlug($game);
 
         $this->addFlash('success', 'Lien de la partie regénéré');
 
