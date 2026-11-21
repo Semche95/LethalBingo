@@ -1,5 +1,5 @@
 {% props game %}
-{# Referee only: highlights are marked while the game is in progress, read-only once it is over #}
+{# Referee only: highlights are marked, annotated and deleted while the game is in progress, read-only once it is over #}
 {% set editable = game.inProgress %}
 {% set count = game.highlights|length %}
 <div {{ attributes.defaults({class: 'd-flex align-items-center gap-2'}).defaults(stimulus_controller('game--game-highlights', {

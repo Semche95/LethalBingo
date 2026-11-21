@@ -140,6 +140,7 @@ class GameHighlightControllerTest extends ControllerTestCase
         self::assertResponseStatusCodeSame(400);
 
         self::assertSame('Kept', $this->reload(GameHighlight::class, $highlight->getId())->getNote());
+        self::assertCount(1, $this->findHighlights($game));
     }
 
     public function testFinishedGameListsTheHighlightsReadOnly(): void
