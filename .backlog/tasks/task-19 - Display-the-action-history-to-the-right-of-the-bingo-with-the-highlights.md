@@ -6,7 +6,7 @@ assignee: []
 created_date: 2026-09-30 16:16
 updated_date: '2026-11-21T17:19:00Z'
 labels:
-  - historique
+  - history
 dependencies:
   - TASK-17
   - TASK-18

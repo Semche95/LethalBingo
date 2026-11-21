@@ -6,7 +6,7 @@ assignee: []
 created_date: 2026-10-10 01:53
 updated_date: '2026-11-21T17:19:00Z'
 labels:
-  - gestion-parties
+  - game-management
 dependencies: []
 priority: medium
 type: enhancement

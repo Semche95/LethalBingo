@@ -6,7 +6,7 @@ assignee: []
 created_date: 2026-09-30 16:16
 updated_date: '2026-11-21T17:19:00Z'
 labels:
-  - contenu
+  - content
 dependencies: []
 priority: medium
 type: feature

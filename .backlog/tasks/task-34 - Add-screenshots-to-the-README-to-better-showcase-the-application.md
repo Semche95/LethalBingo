@@ -6,7 +6,7 @@ assignee: []
 created_date: 2026-10-02 23:06
 updated_date: '2026-11-21T17:35:00Z'
 labels:
-  - contenu
+  - content
 dependencies:
   - TASK-35
   - TASK-39

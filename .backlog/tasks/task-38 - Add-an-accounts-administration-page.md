@@ -6,7 +6,7 @@ assignee: []
 created_date: 2026-10-09 21:10
 updated_date: '2026-11-21T17:19:00Z'
 labels:
-  - comptes
+  - accounts
 dependencies: []
 priority: medium
 type: feature

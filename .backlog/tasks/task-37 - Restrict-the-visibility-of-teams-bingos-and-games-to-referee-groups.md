@@ -4,11 +4,11 @@ title: Restrict the visibility of teams, bingos and games to referee groups
 status: Done
 assignee: []
 created_date: 2026-10-09 21:10
-updated_date: '2026-11-21T17:19:00Z'
+updated_date: '2026-11-22T18:41:00Z'
 labels:
-  - gestion-parties
-  - dashboard-arbitre
-  - comptes
+  - game-management
+  - referee-dashboard
+  - accounts
 dependencies:
   - TASK-38
 priority: medium
@@ -54,14 +54,14 @@ Chosen rules:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Every new class in `src/Service/`, `src/Controller/` or `src/Repository/` comes with its test
-- [ ] #2 Every entity change comes with its migration and updated fixtures
-- [ ] #3 The docs affected by the change (`docs/`, `AGENTS.md`, `.claude/`) are updated
-- [ ] #4 `just test` passes
-- [ ] #5 `just sf lint:container` passes
-- [ ] #6 `just phpstan` passes
-- [ ] #7 `just cs` passes
-- [ ] #8 `just rector` passes
+- [x] #1 Every new class in `src/Service/`, `src/Controller/` or `src/Repository/` comes with its test
+- [x] #2 Every entity change comes with its migration and updated fixtures
+- [x] #3 The docs affected by the change (`docs/`, `AGENTS.md`, `.claude/`) are updated
+- [x] #4 `just test` passes
+- [x] #5 `just sf lint:container` passes
+- [x] #6 `just phpstan` passes
+- [x] #7 `just cs` passes
+- [x] #8 `just rector` passes
 <!-- DOD:END -->
 
 ## Implementation Notes

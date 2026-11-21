@@ -7,7 +7,7 @@ created_date: 2026-10-02 23:06
 updated_date: '2026-11-21T17:30:00Z'
 labels:
   - ui
-  - traduction
+  - translation
 dependencies:
   - TASK-39
 priority: low

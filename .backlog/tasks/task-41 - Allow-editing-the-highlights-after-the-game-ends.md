@@ -6,7 +6,7 @@ assignee: []
 created_date: '2026-11-04T16:45:00Z'
 updated_date: '2026-11-21T17:19:00Z'
 labels:
-  - historique
+  - history
 dependencies: []
 priority: low
 type: feature

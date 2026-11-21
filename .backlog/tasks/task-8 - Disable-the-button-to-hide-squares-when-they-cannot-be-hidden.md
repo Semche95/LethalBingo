@@ -6,7 +6,7 @@ assignee: []
 created_date: 2026-09-30 16:15
 updated_date: '2026-11-21T17:19:00Z'
 labels:
-  - dashboard-arbitre
+  - referee-dashboard
 dependencies: []
 ordinal: 8000
 ---

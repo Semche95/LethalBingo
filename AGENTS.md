@@ -74,7 +74,7 @@ assets/controllers/ (component/ = UX), styles/ (imported by app.css), icons/, so
 - Definition of Done (`config.yml`): test for any new `src/Service/`, `src/Controller/` or `src/Repository/` class, migration and fixtures for any entity change, update of the docs concerned, then `just test`, `just sf lint:container`, `just phpstan`, `just cs`, `just rector`.
 - Visual check on https://lethalbingo.localhost mandatory before finishing a task whose change is visible in the interface.
 - Task language: English.
-- Common labels: `timer`, `gestion-parties`, `dashboard-arbitre`, `ui`, `regles-scoring`, `historique`, `contenu`, `rounds`, `preparation`, `comptes`, `traduction`.
+- Common labels: `timer`, `game-management`, `referee-dashboard`, `ui`, `scoring-rules`, `history`, `content`, `rounds`, `preparation`, `accounts`, `translation`.
 - Existing cross-cutting document: scoring rules scale (doc-1).
 
 ## Domain

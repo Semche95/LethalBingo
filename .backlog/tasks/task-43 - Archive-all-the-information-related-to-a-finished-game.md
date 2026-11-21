@@ -6,8 +6,8 @@ assignee: []
 created_date: '2026-11-05T19:56:00Z'
 updated_date: '2026-11-21T17:19:00Z'
 labels:
-  - historique
-  - gestion-parties
+  - history
+  - game-management
 dependencies: []
 priority: low
 type: feature
