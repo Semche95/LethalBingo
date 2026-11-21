@@ -10,7 +10,7 @@ namespace App\DataFixtures;
  */
 final class DemoAccounts
 {
-    public const string REFEREE_USERNAME = 'arbitre-demo';
+    public const string REFEREE_USERNAME = 'referee-demo';
     public const string ADMIN_USERNAME = 'admin-demo';
     public const string PASSWORD = 'demo';
 

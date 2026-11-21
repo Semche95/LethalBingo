@@ -26,5 +26,5 @@ A creation (game, bingo) usually redirects to the page of the created entity, wh
 
 - `just demo-fixtures` purges the database and loads the `demo-en` fixture group (`DemoFixtures`), or `demo-fr` with `just demo-fixtures fr`: a "Demo Company" referee group ("Compagnie Démo" in French), three teams, three 25-square bingos and four games, one of them finished, one in progress (stopwatch, never at zero) and two upcoming. The player links are stable (`SLUG_*` constants of `DemoFixtures`, in the format of generated links: `Game::SLUG_PATTERN`, 12 alphanumeric characters).
 - `just fixtures` loads the `default-en` group (`DefaultFixture`), or `default-fr` with `just fixtures fr`: the two data sets are never loaded together.
-- Accounts (`DemoAccounts`): `arbitre-demo` (referee) and `admin-demo` (administrator), password `demo`.
+- Accounts (`DemoAccounts`): `referee-demo` (referee) and `admin-demo` (administrator), password `demo`.
 - The fixtures bundle is only installed in `dev` and `test`: the command runs in an environment that includes it.
