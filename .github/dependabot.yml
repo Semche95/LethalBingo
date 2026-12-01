@@ -10,6 +10,10 @@ updates:
           interval: weekly
       commit-message:
           prefix: chore(config)
+      # Pins every Symfony component to the release (Dependabot ignores Flex):
+      # a Symfony release (8.1 -> 8.2) is changed by hand.
+      ignore:
+          - dependency-name: ruudk/symfony-pinned
       groups:
           composer:
               patterns: ['*']

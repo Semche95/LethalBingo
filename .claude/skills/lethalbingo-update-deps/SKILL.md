@@ -11,9 +11,10 @@ Direct request: no Backlog.md task.
 
 1. `docker compose exec -T php composer outdated --direct` then `composer outdated` for the transitive ones.
 2. Minors: `docker compose exec -T php composer update -W`.
-3. Majors blocked by a constraint (`^0.6`, `^4`…): widen the constraint in `composer.json`, `composer update <package> -W`, read the changelog (UPGRADE.md in `vendor/`) and adapt the code.
-4. Recipes: `docker compose exec -T php composer recipes`; apply updates through `composer recipes:update <package>`, never hand-written config.
-5. `docker compose exec -T php composer audit`.
+3. The Symfony release (8.1 -> 8.2) only changes on explicit request: the constraint of `ruudk/symfony-pinned` in `composer.json` (it pins every component, Dependabot included), then `composer update ruudk/symfony-pinned 'symfony/*' -W`.
+4. Majors blocked by a constraint (`^0.6`, `^4`…): widen the constraint in `composer.json`, `composer update <package> -W`, read the changelog (UPGRADE.md in `vendor/`) and adapt the code.
+5. Recipes: `docker compose exec -T php composer recipes`; apply updates through `composer recipes:update <package>`, never hand-written config.
+6. `docker compose exec -T php composer audit`.
 
 ## pnpm (on the host)
 
