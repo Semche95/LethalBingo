@@ -8,6 +8,7 @@ use App\Entity\Game;
 use App\Entity\GameSquareAction;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /**
  * @extends ServiceEntityRepository<GameSquareAction>
@@ -32,8 +33,8 @@ class GameSquareActionRepository extends ServiceEntityRepository
             ->join('a.bingoSquare', 's')
             ->where('a.game = :game')
             ->setParameter('game', $game)
-            ->orderBy('a.occurredAt', 'ASC')
-            ->addOrderBy('a.id', 'ASC')
+            ->orderBy('a.occurredAt', SortDirection::Ascending)
+            ->addOrderBy('a.id', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }

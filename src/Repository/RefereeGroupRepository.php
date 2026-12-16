@@ -13,6 +13,7 @@ use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /**
  * @extends ServiceEntityRepository<RefereeGroup>
@@ -41,7 +42,7 @@ class RefereeGroupRepository extends ServiceEntityRepository
     public function findAllWithCounts(): array
     {
         return $this->countsQuery()
-            ->orderBy('g.name', 'ASC')
+            ->orderBy('g.name', SortDirection::Ascending)
             ->getQuery()
             ->getScalarResult();
     }

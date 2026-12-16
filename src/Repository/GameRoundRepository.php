@@ -8,6 +8,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /**
  * @extends ServiceEntityRepository<GameRound>
@@ -55,7 +56,7 @@ class GameRoundRepository extends ServiceEntityRepository
             ->select('IDENTITY(r.refereeGroup) AS group_id', 'r.season AS season')
             ->addSelect("JSON_AGG(JSON_BUILD_OBJECT('id', r.id, 'number', r.number) ORDER BY r.number) AS rounds")
             ->groupBy('r.refereeGroup, r.season')
-            ->orderBy('r.season', 'DESC')
+            ->orderBy('r.season', SortDirection::Descending)
             ->getQuery()
             ->getScalarResult();
     }
@@ -106,7 +107,7 @@ class GameRoundRepository extends ServiceEntityRepository
     public function findRecent(int $limit = 5): array
     {
         return $this->createQueryBuilder('gr')
-            ->orderBy('gr.id', 'DESC')
+            ->orderBy('gr.id', SortDirection::Descending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();

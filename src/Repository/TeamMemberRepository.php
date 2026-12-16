@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\TeamMember;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /**
  * @extends ServiceEntityRepository<TeamMember>
@@ -25,8 +26,8 @@ class TeamMemberRepository extends ServiceEntityRepository
             ->select('m.name')
             ->where('m.team = :teamId')
             ->setParameter('teamId', $teamId)
-            ->orderBy('m.captain', 'DESC')
-            ->addOrderBy('m.name', 'ASC')
+            ->orderBy('m.captain', SortDirection::Descending)
+            ->addOrderBy('m.name', SortDirection::Ascending)
             ->getQuery()
             ->getSingleColumnResult();
     }

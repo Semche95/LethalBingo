@@ -5,6 +5,9 @@ parameters:
         - tests/
     excludePaths:
         - tests/object-manager.php
+    # Smaller batches per worker: a full analysis stays within PHP's 128M memory_limit
+    parallel:
+        jobSize: 10
     symfony:
         containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
     doctrine:

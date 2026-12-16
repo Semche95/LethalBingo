@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use Rector\DeadCode\Rector\MethodCall\RemoveNullNamedArgOnNullDefaultParamRector;
 use Rector\Symfony\Symfony73\Rector\Class_\GetFiltersAndFunctionsToAsTwigAttributeRector;
 
 return RectorConfig::configure()
@@ -26,7 +25,5 @@ return RectorConfig::configure()
     ->withSkip([
         // Rewrites Twig extensions into #[AsTwigFunction] attributes: AbstractExtension is not deprecated
         GetFiltersAndFunctionsToAsTwigAttributeRector::class,
-        // Tests sometimes pass `null` explicitly to keep the tested case readable
-        RemoveNullNamedArgOnNullDefaultParamRector::class,
     ])
 ;

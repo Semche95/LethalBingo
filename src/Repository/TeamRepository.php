@@ -6,6 +6,7 @@ use App\Entity\Game;
 use App\Entity\Team;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /**
  * @extends ServiceEntityRepository<Team>
@@ -30,7 +31,7 @@ class TeamRepository extends ServiceEntityRepository
             ->join('t.refereeGroup', 'g')
             ->leftJoin('t.members', 'm')
             ->groupBy('t.id, t.name, g.name')
-            ->orderBy('t.name', 'ASC');
+            ->orderBy('t.name', SortDirection::Ascending);
 
         if ($search !== null && $search !== '') {
             $normalizedTerm = '%' . mb_strtolower($search) . '%';
@@ -79,7 +80,7 @@ class TeamRepository extends ServiceEntityRepository
     public function findRecent(int $limit = 5): array
     {
         return $this->createQueryBuilder('t')
-            ->orderBy('t.id', 'DESC')
+            ->orderBy('t.id', SortDirection::Descending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();

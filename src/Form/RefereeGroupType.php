@@ -7,6 +7,7 @@ namespace App\Form;
 use App\Entity\RefereeGroup;
 use App\Repository\RefereeGroupRepository;
 use Doctrine\ORM\QueryBuilder;
+use SortDirection;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -26,7 +27,7 @@ class RefereeGroupType extends AbstractType
             'placeholder' => 'form.placeholder.choose',
             'choice_label' => 'name',
             'choice_translation_domain' => false,
-            'query_builder' => static fn (RefereeGroupRepository $groups): QueryBuilder => $groups->createQueryBuilder('g')->orderBy('g.name', 'ASC'),
+            'query_builder' => static fn (RefereeGroupRepository $groups): QueryBuilder => $groups->createQueryBuilder('g')->orderBy('g.name', SortDirection::Ascending),
         ]);
     }
 

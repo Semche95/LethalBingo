@@ -6,6 +6,7 @@ use App\Entity\Game;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /**
  * @extends ServiceEntityRepository<Game>
@@ -45,9 +46,9 @@ class GameRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('g')
             ->join('g.round', 'r')
             ->join('g.team', 't')
-            ->orderBy('r.number', 'ASC')
-            ->addOrderBy('r.season', 'ASC')
-            ->addOrderBy('t.name', 'ASC')
+            ->orderBy('r.number', SortDirection::Ascending)
+            ->addOrderBy('r.season', SortDirection::Ascending)
+            ->addOrderBy('t.name', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }
@@ -74,9 +75,9 @@ class GameRepository extends ServiceEntityRepository
             )
             ->join('g.round', 'r')
             ->join('g.team', 't')
-            ->orderBy('r.season', 'DESC')
-            ->addOrderBy('r.number', 'ASC')
-            ->addOrderBy('t.name', 'ASC')
+            ->orderBy('r.season', SortDirection::Descending)
+            ->addOrderBy('r.number', SortDirection::Ascending)
+            ->addOrderBy('t.name', SortDirection::Ascending)
             ->getQuery()
             ->getScalarResult();
     }
@@ -114,7 +115,7 @@ class GameRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('g')
             ->join('g.round', 'r')
             ->join('g.team', 't')
-            ->orderBy('g.id', 'DESC')
+            ->orderBy('g.id', SortDirection::Descending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();

@@ -7,6 +7,7 @@ use App\Entity\Game;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /**
  * @extends ServiceEntityRepository<BingoSquare>
@@ -37,8 +38,8 @@ class BingoSquareRepository extends ServiceEntityRepository
             ->andWhere($qb->expr()->isNull('v.id'))
             ->setParameter('game', $game)
             ->setParameter('round', $game->getRound())
-            ->orderBy('s.row', 'ASC')
-            ->addOrderBy('s.col', 'ASC')
+            ->orderBy('s.row', SortDirection::Ascending)
+            ->addOrderBy('s.col', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }

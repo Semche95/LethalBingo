@@ -7,6 +7,7 @@ use App\Validator as AppAssert;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use SortDirection;
 use Stringable;
 use Symfony\Bridge\Doctrine\Validator\Constraints as DoctrineAssert;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -32,7 +33,7 @@ class Team implements Stringable, RefereeGroupOwnerInterface
      * @var Collection<int, TeamMember>
      */
     #[ORM\OneToMany(targetEntity: TeamMember::class, mappedBy: 'team', cascade: ['persist', 'remove'], orphanRemoval: true)]
-    #[ORM\OrderBy(['captain' => 'DESC', 'name' => 'ASC'])]
+    #[ORM\OrderBy(['captain' => SortDirection::Descending, 'name' => SortDirection::Ascending])]
     #[Assert\Valid]
     #[AppAssert\UniqueTeamCaptain]
     private Collection $members;

@@ -6,6 +6,7 @@ use App\Repository\GameRoundRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use SortDirection;
 use Symfony\Component\Translation\TranslatableMessage;
 
 #[ORM\Entity(repositoryClass: GameRoundRepository::class)]
@@ -49,7 +50,7 @@ class GameRound implements RefereeGroupOwnerInterface
      * @var Collection<int, Rule>
      */
     #[ORM\ManyToMany(targetEntity: Rule::class)]
-    #[ORM\OrderBy(['id' => 'ASC'])]
+    #[ORM\OrderBy(['id' => SortDirection::Ascending])]
     #[ORM\InverseJoinColumn(onDelete: 'CASCADE')]
     private Collection $rules;
 

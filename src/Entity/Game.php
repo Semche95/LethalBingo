@@ -9,6 +9,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use InvalidArgumentException;
+use SortDirection;
 use Symfony\Bridge\Doctrine\Validator\Constraints as DoctrineAssert;
 use Symfony\Component\String\ByteString;
 
@@ -56,14 +57,14 @@ class Game implements RefereeGroupOwnerInterface
      * @var Collection<int, GameSquareAction>
      */
     #[ORM\OneToMany(targetEntity: GameSquareAction::class, mappedBy: 'game')]
-    #[ORM\OrderBy(['occurredAt' => 'ASC', 'id' => 'ASC'])]
+    #[ORM\OrderBy(['occurredAt' => SortDirection::Ascending, 'id' => SortDirection::Ascending])]
     private Collection $squareActions;
 
     /**
      * @var Collection<int, GameHighlight>
      */
     #[ORM\OneToMany(targetEntity: GameHighlight::class, mappedBy: 'game')]
-    #[ORM\OrderBy(['markedAt' => 'DESC', 'id' => 'DESC'])]
+    #[ORM\OrderBy(['markedAt' => SortDirection::Descending, 'id' => SortDirection::Descending])]
     private Collection $highlights;
 
     /**

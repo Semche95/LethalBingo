@@ -6,9 +6,9 @@ use App\Repository\BingoSquareCategoryRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
-use Doctrine\Common\Collections\Order;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use SortDirection;
 use Stringable;
 
 #[ORM\Entity(repositoryClass: BingoSquareCategoryRepository::class)]
@@ -98,7 +98,7 @@ class BingoSquareCategory implements Stringable
     {
         $criteria = Criteria::create()
             ->andWhere(Criteria::expr()->eq('round', $gameRound))
-            ->orderBy(['row' => Order::Ascending, 'col' => Order::Ascending]);
+            ->orderBy(['row' => SortDirection::Ascending, 'col' => SortDirection::Ascending]);
 
         return $this->bingoSquares->matching($criteria);
     }

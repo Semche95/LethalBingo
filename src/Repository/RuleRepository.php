@@ -8,6 +8,7 @@ use App\Entity\GameRound;
 use App\Entity\Rule;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /**
  * @extends ServiceEntityRepository<Rule>
@@ -30,9 +31,9 @@ class RuleRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('r')
             ->addSelect('g', 'CASE WHEN r.computedMeasure IS NULL THEN 1 ELSE 0 END AS HIDDEN freeRule')
             ->join('r.refereeGroup', 'g')
-            ->orderBy('g.name', 'ASC')
-            ->addOrderBy('freeRule', 'ASC')
-            ->addOrderBy('r.id', 'ASC')
+            ->orderBy('g.name', SortDirection::Ascending)
+            ->addOrderBy('freeRule', SortDirection::Ascending)
+            ->addOrderBy('r.id', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }
