@@ -4,6 +4,13 @@ const nameCheck = /^[-_a-zA-Z0-9]{4,22}$/
 const tokenCheck = /^[-_\/+a-zA-Z0-9]{24,}$/
 const csrfFieldSelector = 'input[data-controller="csrf-protection"], input[name="_csrf_token"]'
 
+// Form elements include the fields attached through the `form` attribute, outside the <form> tag
+function getCsrfField(formElement: HTMLFormElement): HTMLInputElement | undefined {
+    return Array.from(formElement.elements).find(
+        (field): field is HTMLInputElement => field instanceof HTMLInputElement && field.matches(csrfFieldSelector),
+    )
+}
+
 function randomCsrfToken(): string {
     return btoa(String.fromCharCode(...window.crypto.getRandomValues(new Uint8Array(18))))
 }
@@ -42,7 +49,7 @@ document.addEventListener('live:connect', (event: Event) => {
 })
 
 export function generateCsrfToken(formElement: HTMLFormElement): void {
-    const csrfField = formElement.querySelector<HTMLInputElement>(csrfFieldSelector)
+    const csrfField = getCsrfField(formElement)
 
     if (!csrfField) {
         return
@@ -59,37 +66,6 @@ export function generateCsrfToken(formElement: HTMLFormElement): void {
 
     if (csrfCookie && tokenCheck.test(csrfToken)) {
         writeCsrfCookie(csrfCookie, csrfToken, csrfCookie)
-    }
-}
-
-export function generateCsrfHeaders(formElement: HTMLFormElement): Record<string, string> {
-    const headers: Record<string, string> = {}
-    const csrfField = formElement.querySelector<HTMLInputElement>(csrfFieldSelector)
-
-    if (!csrfField) {
-        return headers
-    }
-
-    const csrfCookie: string | null = csrfField.getAttribute('data-csrf-protection-cookie-value')
-
-    if (csrfCookie && tokenCheck.test(csrfField.value) && nameCheck.test(csrfCookie)) {
-        headers[csrfCookie] = csrfField.value
-    }
-
-    return headers
-}
-
-export function removeCsrfToken(formElement: HTMLFormElement): void {
-    const csrfField = formElement.querySelector<HTMLInputElement>(csrfFieldSelector)
-
-    if (!csrfField) {
-        return
-    }
-
-    const csrfCookie: string | null = csrfField.getAttribute('data-csrf-protection-cookie-value')
-
-    if (csrfCookie && tokenCheck.test(csrfField.value) && nameCheck.test(csrfCookie)) {
-        writeCsrfCookie(csrfCookie, csrfField.value, '0', '; max-age=0')
     }
 }
 
