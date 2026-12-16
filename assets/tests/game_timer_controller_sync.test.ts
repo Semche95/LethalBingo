@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { SERVER_TIME, START_SEC, buildElement, connectController, connectWithAnchor, useTimerControllerApp } from './game_timer_controller_setup'
 
 describe('game_timer_controller server sync', () => {
@@ -62,10 +62,6 @@ describe('game_timer_controller server sync', () => {
             Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
             document.dispatchEvent(new Event('visibilitychange'))
         }
-
-        afterEach(() => {
-            vi.unstubAllGlobals()
-        })
 
         it('catches up on the server time after a sleep once the tab is visible again', async () => {
             const controller = await connectWithAnchor({ gameStartedAt: START_SEC, serverTimeUrl: SERVER_TIME_URL })

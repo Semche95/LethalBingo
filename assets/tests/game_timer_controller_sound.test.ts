@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { FakeAudioContext } from './fake_audio_context'
 import { TimerSound } from '../controllers/game/game_timer_sound'
 import { SERVER_TIME, START_SEC, spyOnSounds, buildElement, connectController, connectWithAnchor, useTimerControllerApp } from './game_timer_controller_setup'
@@ -67,10 +67,6 @@ describe('game_timer_controller sounds', () => {
         beforeEach(() => {
             FakeAudioContext.initialState = 'running'
             vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, arrayBuffer: async () => url })))
-        })
-
-        afterEach(() => {
-            vi.unstubAllGlobals()
         })
 
         it('schedules the upcoming alerts on the audio clock once the page is hidden', async () => {
@@ -154,10 +150,6 @@ describe('game_timer_controller sounds', () => {
             vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, arrayBuffer: async () => url })))
         })
 
-        afterEach(() => {
-            vi.unstubAllGlobals()
-        })
-
         it.each(['countdown', 'stopwatch'] as const)('plays the start sound when the %s is launched on an open page', async (timerMode) => {
             const controller = await connectWithAnchor({ timerMode, gameStartedAt: null })
             const playCount = spyOnSounds(controller)
@@ -219,10 +211,6 @@ describe('game_timer_controller sounds', () => {
             vi.stubGlobal('fetch', vi.fn(async (url: string) => url.includes('end.mp3')
                 ? { ok: false, status: 404, arrayBuffer: async () => 'Not Found' }
                 : { ok: true, arrayBuffer: async () => url }))
-        })
-
-        afterEach(() => {
-            vi.unstubAllGlobals()
         })
 
         it('reports it in the console only, while the countdown, its colour and the other sounds go on', async () => {

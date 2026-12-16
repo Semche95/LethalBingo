@@ -114,6 +114,9 @@ export function useTimerControllerApp(): void {
         })
 
         installFakeAudioContext()
+        // No real network: a request left pending by a test would otherwise fail
+        // later, in the middle of another test. Tests that need answers stub their own fetch.
+        vi.stubGlobal('fetch', vi.fn(() => new Promise<never>(() => {})))
 
         app = new Application(document.documentElement)
         app.register('game--game-timer', GameTimerController)
@@ -126,6 +129,7 @@ export function useTimerControllerApp(): void {
         document.body.innerHTML = ''
         vi.runOnlyPendingTimers()
         vi.useRealTimers()
+        vi.unstubAllGlobals()
         vi.clearAllMocks()
     })
 }
