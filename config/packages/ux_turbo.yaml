@@ -1,4 +1,4 @@
-# Enable stateless CSRF protection for forms and logins/logouts
+# Also accept the CSRF token sent in a header (forms here send it in their field)
 framework:
     csrf_protection:
         check_header: true
