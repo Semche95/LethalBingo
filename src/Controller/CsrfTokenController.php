@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
@@ -17,7 +18,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * stores) alive, and the returned tokens replace the ones rendered in the page,
  * which are cleared when the user logs in again in another tab.
  */
-final class CsrfTokenController
+final class CsrfTokenController extends AbstractController
 {
     private const int MAX_TOKENS = 20;
 
